@@ -1,6 +1,6 @@
 // `npm run check:names` (and the pre-commit hook): blocks a commit whose staged files
 // contain any name from your private names list. The list lives OUTSIDE this repo and is
-// never copied in: C:\dev\private\names.txt by default, or the file named by the
+// never copied in: C:\dev\private\names.txt (or names.txt.txt) by default, or the file named by the
 // BBC_NAMES_FILE environment variable. One name per line; blank lines and lines starting
 // with # are skipped. When the list isn't there (CI, another computer), the check says so
 // and passes. Its report gives file and line only, never the name, so no log repeats it.
@@ -9,6 +9,9 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 
 export const DEFAULT_NAMES_FILE = 'C:/dev/private/names.txt';
+/** Where the list may be: Windows hides ".txt", so "names.txt" saved from Notepad can
+ * really be "names.txt.txt". The first one that exists is used. */
+export const NAMES_FILES = [DEFAULT_NAMES_FILE, 'C:/dev/private/names.txt.txt'];
 
 /** The names in the list's text. */
 export function parseNames(text: string): string[] {
@@ -35,8 +38,8 @@ function git(args: string[]): string {
 }
 
 function main(): void {
-  const file = process.env.BBC_NAMES_FILE || DEFAULT_NAMES_FILE;
-  if (!existsSync(file)) {
+  const file = process.env.BBC_NAMES_FILE || NAMES_FILES.find((f) => existsSync(f));
+  if (!file || !existsSync(file)) {
     console.log('Names check: no private names list on this computer, so nothing to check.');
     return;
   }
