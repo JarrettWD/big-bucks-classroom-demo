@@ -1,0 +1,20 @@
+[
+  {
+    "id": "big",
+    "name": "Big Companies",
+    "colour": "#146DE4",
+    "sort_order": 1
+  },
+  {
+    "id": "tech",
+    "name": "Tech",
+    "colour": "#F06008",
+    "sort_order": 2
+  },
+  {
+    "id": "canada",
+    "name": "Canada",
+    "colour": "#074945",
+    "sort_order": 3
+  }
+]

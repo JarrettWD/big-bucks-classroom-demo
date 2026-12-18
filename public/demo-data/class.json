@@ -1,0 +1,65 @@
+{
+  "className": "Ms. Lee's Grade 8",
+  "students": [
+    {
+      "id": "s01",
+      "name": "Jordan",
+      "look": {
+        "on": true,
+        "badges_on": true,
+        "theme": "#00695C",
+        "animal": "fox",
+        "accessory": "grad_cap"
+      },
+      "view_mode": "detailed",
+      "features": {
+        "inflation": true,
+        "statements": true,
+        "viewmodes": true,
+        "reflection": false,
+        "whatif": false,
+        "markets": false
+      }
+    },
+    {
+      "id": "s02",
+      "name": "Priya",
+      "look": {
+        "on": true,
+        "badges_on": true,
+        "theme": "#3949AB",
+        "animal": "owl",
+        "accessory": null
+      },
+      "view_mode": "detailed",
+      "features": {
+        "inflation": true,
+        "statements": true,
+        "viewmodes": true,
+        "reflection": false,
+        "whatif": false,
+        "markets": false
+      }
+    },
+    {
+      "id": "s03",
+      "name": "Sam",
+      "look": {
+        "on": false,
+        "badges_on": false,
+        "theme": "#5B3FD1",
+        "animal": null,
+        "accessory": null
+      },
+      "view_mode": "detailed",
+      "features": {
+        "inflation": true,
+        "statements": true,
+        "viewmodes": true,
+        "reflection": false,
+        "whatif": false,
+        "markets": false
+      }
+    }
+  ]
+}

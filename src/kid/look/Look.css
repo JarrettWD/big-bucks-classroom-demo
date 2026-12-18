@@ -1,0 +1,105 @@
+/* Badges and the avatar card. Sizes in rem so the large-text setting scales everything;
+   grids wrap, so nothing is cut off from 360 px up. */
+
+.look {
+  display: grid;
+  gap: 1rem;
+  max-width: 760px;
+  margin: 0 auto;
+}
+.look__title {
+  margin: 0;
+  font-family: var(--bb-font-heading);
+  color: var(--bb-purple);
+  font-size: 1.6rem;
+}
+.look__msg {
+  margin: 0;
+  min-height: 1.4em;
+  color: var(--bb-up);
+  font-weight: 600;
+}
+
+/* Badges */
+.badges {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.75rem;
+}
+.badge {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+.badge__emoji {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  background: var(--bb-purple-tint);
+  font-size: 1.6rem;
+}
+.badge__words {
+  min-width: 0;
+  display: grid;
+  gap: 0.2rem;
+}
+.badge__name {
+  margin: 0;
+  font-family: var(--bb-font-heading);
+  font-size: 1.15rem;
+  color: var(--bb-ink);
+}
+.badge__date,
+.badge__line,
+.badge__wearing {
+  margin: 0;
+  line-height: 1.4;
+}
+.badge__date {
+  color: var(--bb-ink-soft);
+  font-size: 0.95rem;
+}
+.badge__wearing {
+  color: var(--bb-up);
+  font-weight: 600;
+}
+.badge--todo .badge__emoji {
+  opacity: 0.55;
+  filter: grayscale(0.6);
+}
+.badge--todo .badge__name {
+  color: var(--bb-ink-soft);
+}
+
+/* Home: the avatar card */
+.card.me {
+  flex-direction: row;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1rem;
+}
+.me__avatar {
+  display: inline-flex;
+  border-radius: 50%;
+}
+.me__words {
+  flex: 1 1 10rem;
+  min-width: 0;
+  display: grid;
+  gap: 0.25rem;
+}
+.me .me__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.me .me__links .btn {
+  flex: 0 1 auto;
+}

@@ -1,0 +1,63 @@
+{
+  "app_today": "2101-03-15",
+  "kid_close_days": {
+    "last_market_day": "2101-03-14",
+    "later": {}
+  },
+  "current_rates": [
+    {
+      "vehicle": "savings",
+      "gic_term": null,
+      "rate": "2.000",
+      "is_special": false,
+      "special_ends": null,
+      "next_rate": null,
+      "next_effective": null
+    },
+    {
+      "vehicle": "gic",
+      "gic_term": 1,
+      "rate": "2.500",
+      "is_special": false,
+      "special_ends": null,
+      "next_rate": null,
+      "next_effective": null
+    },
+    {
+      "vehicle": "gic",
+      "gic_term": 3,
+      "rate": "3.000",
+      "is_special": false,
+      "special_ends": null,
+      "next_rate": null,
+      "next_effective": null
+    },
+    {
+      "vehicle": "gic",
+      "gic_term": 6,
+      "rate": "3.500",
+      "is_special": false,
+      "special_ends": null,
+      "next_rate": null,
+      "next_effective": null
+    },
+    {
+      "vehicle": "gic",
+      "gic_term": 12,
+      "rate": "4.000",
+      "is_special": false,
+      "special_ends": null,
+      "next_rate": null,
+      "next_effective": null
+    },
+    {
+      "vehicle": "gic",
+      "gic_term": 24,
+      "rate": "4.250",
+      "is_special": false,
+      "special_ends": null,
+      "next_rate": null,
+      "next_effective": null
+    }
+  ]
+}

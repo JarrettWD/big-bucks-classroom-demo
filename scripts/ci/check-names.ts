@@ -1,0 +1,64 @@
+// `npm run check:names` (and the pre-commit hook): blocks a commit whose staged files
+// contain any name from your private names list. The list lives OUTSIDE this repo and is
+// never copied in: C:\dev\private\names.txt by default, or the file named by the
+// BBC_NAMES_FILE environment variable. One name per line; blank lines and lines starting
+// with # are skipped. When the list isn't there (CI, another computer), the check says so
+// and passes. Its report gives file and line only, never the name, so no log repeats it.
+
+import { execFileSync } from 'node:child_process';
+import { existsSync, readFileSync } from 'node:fs';
+
+export const DEFAULT_NAMES_FILE = 'C:/dev/private/names.txt';
+
+/** The names in the list's text. */
+export function parseNames(text: string): string[] {
+  return text
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .filter((l) => l && !l.startsWith('#'));
+}
+
+const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/** The 1-based line numbers where any name appears as a whole word (any case). */
+export function linesWithNames(text: string, names: string[]): number[] {
+  if (names.length === 0) return [];
+  const re = new RegExp(
+    `(?<![\\p{L}\\p{N}])(${names.map(escape).join('|')})(?![\\p{L}\\p{N}])`,
+    'iu',
+  );
+  return text.split('\n').flatMap((line, i) => (re.test(line) ? [i + 1] : []));
+}
+
+function git(args: string[]): string {
+  return execFileSync('git', args, { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+}
+
+function main(): void {
+  const file = process.env.BBC_NAMES_FILE || DEFAULT_NAMES_FILE;
+  if (!existsSync(file)) {
+    console.log('Names check: no private names list on this computer, so nothing to check.');
+    return;
+  }
+  const names = parseNames(readFileSync(file, 'utf8'));
+  const staged = git(['diff', '--cached', '--name-only', '--diff-filter=ACMR', '-z'])
+    .split('\0')
+    .filter(Boolean);
+  const bad: string[] = [];
+  for (const path of staged) {
+    const blob = execFileSync('git', ['show', `:${path}`], { maxBuffer: 64 * 1024 * 1024 });
+    if (blob.includes(0)) continue; // a picture or other binary file
+    const lines = linesWithNames(blob.toString('utf8'), names);
+    if (lines.length) bad.push(`${path}: line ${lines.slice(0, 10).join(', ')}`);
+    // The file name itself counts too.
+    if (linesWithNames(path, names).length) bad.push(`${path}: its name`);
+  }
+  if (bad.length) {
+    console.error(
+      `Names check: a name from your private list is in this commit. Remove it and try again:\n  ${bad.join('\n  ')}`,
+    );
+    process.exitCode = 1;
+  } else console.log(`Names check: none of the ${names.length} names is in this commit.`);
+}
+
+if (process.argv[1]?.endsWith('check-names.ts')) main();

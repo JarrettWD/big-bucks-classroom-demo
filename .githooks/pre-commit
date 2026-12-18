@@ -1,0 +1,4 @@
+#!/bin/sh
+# Before each commit: a GitHub noreply email, and none of your private names.
+node scripts/ci/check-commit-emails.ts --staged || exit 1
+exec node scripts/ci/check-names.ts

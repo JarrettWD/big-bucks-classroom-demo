@@ -1,0 +1,61 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # The whole history, for the commit email check.
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      # The repo is public: every commit must use a GitHub noreply email.
+      - name: Commit emails are GitHub noreply addresses
+        run: npm run check:emails
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Type-check
+        run: npx tsc -b
+
+      - name: Unit tests
+        run: npm test
+
+      - name: Build
+        run: npm run build
+
+      # The welcome screen, Home and Graphs at six screen sizes, normal and large text.
+      - name: Install the test browser
+        run: npx playwright install --with-deps chromium
+
+      - name: Layout tests
+        run: npm run test:e2e
+
+      - name: Upload the layout screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: layout-screenshots
+          path: test-results/
+          if-no-files-found: ignore

@@ -1,0 +1,112 @@
+/* The demo's own screens: the banner, the welcome screen and the student picker.
+   Sizes in rem so large text scales everything; nothing has a fixed height. */
+
+.demo-banner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0.35rem 1rem;
+  background: var(--bb-gold);
+  color: var(--bb-ink);
+  font-weight: 700;
+  font-size: 0.95rem;
+  text-align: center;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.demo-banner:hover {
+  text-decoration: underline;
+}
+
+.welcome {
+  min-height: 100dvh;
+  display: grid;
+  align-content: start;
+  gap: 1rem;
+  padding: 1.5rem 1rem 3rem;
+  background: var(--bb-page);
+  color: var(--bb-ink);
+}
+.welcome__card {
+  width: 100%;
+  max-width: 40rem;
+  margin: 0 auto;
+  display: grid;
+  gap: 0.75rem;
+  padding: 1.25rem;
+  border-radius: 20px;
+  background: var(--bb-white);
+  box-shadow: 0 2px 10px rgb(31 22 64 / 6%);
+}
+.welcome__card p {
+  margin: 0;
+  line-height: 1.5;
+}
+.welcome__title {
+  margin: 0;
+  font-family: var(--bb-font-heading);
+  font-weight: 600;
+  font-size: 1.8rem;
+  color: var(--bb-purple);
+}
+.welcome__sub {
+  margin: 0;
+  font-family: var(--bb-font-heading);
+  font-weight: 600;
+  font-size: 1.3rem;
+}
+.welcome__body {
+  font-size: 1.1rem;
+}
+.welcome__students {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 11rem), 1fr));
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.welcome__student {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 64px;
+  padding: 0.5rem 0.75rem;
+  border: 2px solid var(--bb-purple-tint);
+  border-radius: 16px;
+  color: var(--bb-ink);
+  text-decoration: none;
+  font-weight: 700;
+  font-size: 1.15rem;
+}
+.welcome__student:hover {
+  border-color: var(--bb-purple);
+}
+.welcome__initial {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--bb-purple);
+  color: var(--bb-white);
+  font-family: var(--bb-font-heading);
+  font-size: 1.5rem;
+}
+.welcome__name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.welcome__retry {
+  justify-self: start;
+  min-height: 48px;
+  padding: 0 1.25rem;
+  border: 0;
+  border-radius: 12px;
+  background: var(--bb-purple);
+  color: var(--bb-white);
+  font-weight: 700;
+}

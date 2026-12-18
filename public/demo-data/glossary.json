@@ -1,0 +1,92 @@
+[
+  {
+    "term": "Total worth",
+    "kid_text": "Everything you have added up: your savings, your GICs and what your fund units are worth today."
+  },
+  {
+    "term": "Savings account",
+    "kid_text": "A safe place for money that pays a little interest. You can take money out any time."
+  },
+  {
+    "term": "On hold",
+    "kid_text": "Money set aside for something that is waiting to go through, so it can't be used twice."
+  },
+  { "term": "Available", "kid_text": "The money in your savings that you can use right now." },
+  {
+    "term": "Interest rate",
+    "kid_text": "How much a bank pays you for keeping your money there, written as a percent per year."
+  },
+  {
+    "term": "Inflation",
+    "kid_text": "Prices slowly going up over time, so the same money buys a little less later."
+  },
+  {
+    "term": "GIC",
+    "kid_text": "A Guaranteed Investment Certificate. You lock money away for a set time and get a set interest rate. Taking it out early means losing the interest."
+  },
+  {
+    "term": "Matures",
+    "kid_text": "When a GIC's time is up and you get your money back with its interest."
+  },
+  {
+    "term": "Maturity",
+    "kid_text": "The day a GIC's time is up and it pays you back with interest."
+  },
+  {
+    "term": "GIC ladder",
+    "kid_text": "Having several GICs that are ready on different dates, so some money is always coming free soon."
+  },
+  {
+    "term": "Stock fund",
+    "kid_text": "A basket of many companies' shares. When those companies do well the fund usually goes up, and when they don't it goes down."
+  },
+  {
+    "term": "Diversification",
+    "kid_text": "Spreading your money across different places so one bad day doesn't hit all of it."
+  },
+  {
+    "term": "Daily change",
+    "kid_text": "How much a fund's price went up or down on its last market day."
+  },
+  {
+    "term": "Growth",
+    "kid_text": "How much your money went up or down, compared with what you put in."
+  },
+  {
+    "term": "Risk",
+    "kid_text": "How much something can go up and down. More risk can mean more growth, and bigger drops too."
+  },
+  {
+    "term": "Net deposits",
+    "kid_text": "All the money put into your account, minus any money taken out."
+  },
+  {
+    "term": "Money earned",
+    "kid_text": "What your money made on its own: your total worth minus your net deposits."
+  },
+  {
+    "term": "Unit price",
+    "kid_text": "What one piece (unit) of a fund costs. Funds are bought and sold in units."
+  },
+  { "term": "Volatility", "kid_text": "How much and how quickly a price jumps up and down." },
+  {
+    "term": "Rate of return",
+    "kid_text": "How much your money grew or shrank, as a percent of what you put in."
+  },
+  {
+    "term": "Price fixed",
+    "kid_text": "A price that was corrected after it was first recorded. Your trade uses the price that is fairer to you."
+  },
+  {
+    "term": "Big Companies Fund",
+    "kid_text": "A made-up fund that follows a group of very large, well-known companies. Its prices in this demo are invented."
+  },
+  {
+    "term": "Tech Fund",
+    "kid_text": "A made-up fund that follows technology companies. It tends to move up and down more than the others. Its prices in this demo are invented."
+  },
+  {
+    "term": "Canada Fund",
+    "kid_text": "A made-up fund that follows many Canadian companies. Its prices in this demo are invented."
+  }
+]

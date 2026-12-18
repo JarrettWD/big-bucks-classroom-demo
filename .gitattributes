@@ -1,0 +1,6 @@
+# LF everywhere (Prettier and the shell hooks expect it).
+* text=auto eol=lf
+*.png binary
+*.ico binary
+*.woff binary
+*.woff2 binary

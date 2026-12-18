@@ -1,0 +1,16 @@
+node_modules
+dist
+*.local
+# Secrets: any .env file, anywhere. This demo needs none.
+.env
+.env.*
+*.env
+**/.env*
+# Stray notes can hold secrets or private lists: .txt files are never committed.
+*.txt
+coverage
+playwright-report
+test-results
+.vscode/*
+!.vscode/extensions.json
+.DS_Store

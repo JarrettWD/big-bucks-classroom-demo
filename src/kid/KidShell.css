@@ -1,0 +1,88 @@
+.kid {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--bb-page);
+  color: var(--bb-ink);
+}
+
+/* The name and "Switch student" stay on top, under the demo banner. */
+.kid__head {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+.kid__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.5rem;
+  padding: 0.5rem 0.5rem 0.5rem 1rem;
+  background: var(--bb-purple);
+  color: var(--bb-white);
+}
+.kid__hi {
+  flex: 1;
+  min-width: 0;
+  font-family: var(--bb-font-heading);
+  font-weight: 600;
+  font-size: 1.35rem;
+  overflow-wrap: anywhere;
+}
+.kid__switch {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 0.75rem;
+  border-radius: 10px;
+  color: var(--bb-white);
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+.kid__main {
+  flex: 1;
+  padding: 1rem 1rem 6rem;
+}
+
+.kid__tabs {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 10;
+  display: flex;
+  padding-bottom: env(safe-area-inset-bottom);
+  background: var(--bb-white);
+  border-top: 1px solid var(--bb-purple-tint);
+  box-shadow: 0 -4px 16px rgb(31 22 64 / 8%);
+}
+.kid__tab {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 64px;
+  color: var(--bb-ink-soft);
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+.kid__tab-icon {
+  font-size: 1.4rem;
+}
+.kid__tab.active {
+  color: var(--bb-purple);
+  box-shadow: inset 0 3px 0 var(--bb-purple);
+}
+
+/* The student's theme colour. Only the brand purple and its shades follow it; every
+   theme colour keeps white text at 4.5 : 1 or more (look.test.ts). */
+.kid[data-themed] {
+  --bb-purple: var(--kid-theme);
+  --bb-purple-deep: color-mix(in srgb, var(--kid-theme) 80%, black);
+  --bb-purple-soft: color-mix(in srgb, var(--kid-theme) 40%, white);
+  --bb-purple-tint: color-mix(in srgb, var(--kid-theme) 10%, white);
+}

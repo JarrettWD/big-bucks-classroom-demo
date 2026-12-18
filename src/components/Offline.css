@@ -1,0 +1,28 @@
+.offline {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  padding: 1.5rem 1rem;
+  background: var(--bb-purple);
+  color: var(--bb-white);
+  text-align: center;
+}
+.offline img {
+  border-radius: 22%;
+  opacity: 0.9;
+}
+.offline h1 {
+  margin: 0;
+  font-family: var(--bb-font-heading);
+  font-weight: 600;
+  color: var(--bb-gold);
+}
+.offline p {
+  margin: 0;
+  max-width: 22rem;
+  font-size: 1.1rem;
+  line-height: 1.45;
+}
