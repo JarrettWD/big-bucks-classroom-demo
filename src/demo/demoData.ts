@@ -127,6 +127,7 @@ const EMPTY: Record<string, unknown> = {
   my_notices: [],
   unread_count: 0,
   kid_what_if: { on: false },
+  kid_fund_paid: null,
   kid_market_compare: { on: false, range: '1Y', from: null, funds: [] },
 };
 

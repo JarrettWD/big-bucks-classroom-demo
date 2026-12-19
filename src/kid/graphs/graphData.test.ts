@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { daysBetween } from '../../lib/format';
 import {
   axisDollars,
+  earnedDays,
   formatPrice,
   fundFrom,
   fundRanges,
@@ -10,6 +11,7 @@ import {
   ladderWidth,
   lastPoints,
   optionList,
+  priceToCent,
   signedPct,
   worthFrom,
   worthRows,
@@ -17,11 +19,14 @@ import {
   type Ranges,
 } from './graphData';
 import {
-  earnedNote,
+  BEHIND_NOTE,
   earnedSentence,
+  earnedStart,
   flowWords,
   fundChange,
   fundFigures,
+  paidEach,
+  since,
   tradeWords,
 } from './graphText';
 
@@ -59,7 +64,7 @@ const FUNDS = [
 const OPTIONS = optionList(FUNDS);
 
 describe('options and ranges', () => {
-  it('lists savings, GICs, then the funds in their usual order, each with a pattern', () => {
+  it('lists savings, GICs, then the funds in their usual order', () => {
     expect(OPTIONS.map((o) => o.key)).toEqual(['savings', 'gic', 'big', 'tech', 'canada']);
     expect(OPTIONS.map((o) => o.name)).toEqual([
       'Savings',
@@ -68,7 +73,6 @@ describe('options and ranges', () => {
       'Tech Fund',
       'Canada Fund',
     ]);
-    expect(OPTIONS.find((o) => o.key === 'gic')!.dash).not.toBe('');
   });
   it('takes each range start from the data', () => {
     expect(worthFrom(RANGES, '1M')).toBe('2101-10-06');
@@ -83,8 +87,55 @@ describe('options and ranges', () => {
   });
 });
 
+describe('Earned', () => {
+  const bal = (balance_date: string, total_cents: number, net_flow_cents: number) => ({
+    balance_date,
+    savings_cents: total_cents,
+    gic_cents: 0,
+    stock_cents: 0,
+    total_cents,
+    net_flow_cents,
+    fund_values: null,
+  });
+  const m = (day: string, net_deposits_cents: number, total_cents: number) => ({
+    day,
+    net_deposits_cents,
+    total_cents,
+    earned_cents: total_cents - net_deposits_cents,
+  });
+  it('starts at $0 with the first deposit, and a deposit or withdrawal doesn’t move it', () => {
+    const { rows } = worthRows(
+      [
+        bal('2101-10-01', 10000, 10000),
+        bal('2101-10-02', 10150, 0),
+        bal('2101-10-03', 15150, 5000),
+        bal('2101-10-04', 13150, -2000),
+        bal('2101-10-05', 12900, 0),
+      ],
+      [
+        m('2101-10-01', 10000, 10000),
+        m('2101-10-02', 10000, 10150),
+        m('2101-10-03', 15000, 15150),
+        m('2101-10-04', 13000, 13150),
+        m('2101-10-05', 13000, 12900),
+      ],
+      OPTIONS,
+    );
+    expect(earnedDays(rows).map((r) => r.earned)).toEqual([0, 150, 150, 150, -100]);
+  });
+  it('says where the line starts when the time shown begins after $0', () => {
+    expect(earnedStart(1234, 'Sep 18')).toBe(
+      'It starts at +$12.34 because that’s what your money had already earned by Sep 18. Pick All to see it from $0.',
+    );
+    expect(earnedStart(-250, 'Sep 18')).toBe(
+      'It starts at −$2.50 because your total worth was less than you put in on Sep 18. Pick All to see it from $0.',
+    );
+    expect(earnedStart(0, 'Sep 18')).toBe('');
+  });
+});
+
 describe('total worth rows', () => {
-  it('stacks each option and shows only options with money in the range', () => {
+  it('puts worth beside what was put in, and shows only options with money in the range', () => {
     const { rows, shown } = worthRows(
       [
         {
@@ -106,16 +157,23 @@ describe('total worth rows', () => {
           fund_values: { big: 25000 },
         },
       ],
+      [
+        { day: '2101-10-01', net_deposits_cents: 100000, total_cents: 100000, earned_cents: 0 },
+        { day: '2101-10-05', net_deposits_cents: 98000, total_cents: 100000, earned_cents: 2000 },
+      ],
       OPTIONS,
     );
     expect(shown.map((o) => o.key)).toEqual(['savings', 'gic', 'big']);
-    expect(rows[1].plot).toEqual({
-      total: 100000,
+    expect(rows[1]).toEqual({
+      day: '2101-10-05',
+      values: { savings: 65000, gic: 10000, big: 25000 },
       savings: 65000,
-      gic: 10000,
-      big: 25000,
-      tech: 0,
-      canada: 0,
+      gics: 10000,
+      funds: 25000,
+      total: 100000,
+      putIn: 98000,
+      earned: 2000,
+      flow: 0,
     });
     expect(rows[0].flow).toBe('100000');
   });
@@ -196,6 +254,12 @@ describe('formats', () => {
     expect(formatPrice(40.123)).toBe('$40.123');
     expect(formatPrice('1234.5')).toBe('$1,234.50');
     expect(() => formatPrice('-1')).toThrow();
+    // To the cent, for headlines and tooltips: from the text, never through a float.
+    expect(priceToCent('525.238')).toBe('$525.24');
+    expect(priceToCent('1.005')).toBe('$1.01');
+    expect(priceToCent('402.904999')).toBe('$402.90');
+    expect(priceToCent(396)).toBe('$396.00');
+    expect(priceToCent('999.995')).toBe('$1,000.00');
   });
   it('writes a percent with its sign and two decimals', () => {
     expect(signedPct('1.11')).toBe('+1.11%');
@@ -218,15 +282,16 @@ describe('graph wording', () => {
     expect(earnedSentence('-1395')).toBe(
       'Right now your total worth is $13.95 less than you put in. Funds go up and down, so that can change.',
     );
-    expect(earnedNote(1876)).toBe('That’s what your money has made for you. 🎉');
-    expect(earnedNote(-1)).toBe(
+    expect(since('Sep 18')).toBe('Since Sep 18, the same time as the graph above.');
+    expect(paidEach(4102)).toBe('You paid $41.02 a unit');
+    expect(BEHIND_NOTE).toBe(
       'Right now your total worth is less than you put in. Funds go up and down, so that can change.',
     );
     expect(earnedSentence(0)).toBe('Your total worth is the same as the money you put in.');
   });
   it('names money in and out', () => {
-    expect(flowWords(5000)).toBe('You put in $50.00');
-    expect(flowWords('-5000')).toBe('You took out $50.00');
+    expect(flowWords(5000)).toBe('You put in $50.00 that day');
+    expect(flowWords('-5000')).toBe('You took out $50.00 that day');
   });
   it("labels the fund's change and the money's change apart, and says why when they differ", () => {
     const c = {

@@ -38,10 +38,13 @@ export function GlossaryProvider({ children }: { children: ReactNode }) {
  * glossary's words. */
 export function Explain({
   term,
+  label,
   light = false,
   live = [],
 }: {
   term: string;
+  /** The name this screen uses for the term, if it isn't the glossary's. */
+  label?: string;
   light?: boolean;
   live?: string[];
 }) {
@@ -60,12 +63,13 @@ export function Explain({
   }, [open]);
 
   if (!entry) return null;
+  const name = label ?? entry.term;
   return (
     <>
       <button
         type="button"
         className={light ? 'explain explain--light' : 'explain'}
-        aria-label={`What does "${entry.term}" mean?`}
+        aria-label={`What does "${name}" mean?`}
         aria-haspopup="dialog"
         onClick={() => setOpen(true)}
       >
@@ -80,7 +84,7 @@ export function Explain({
             aria-labelledby={`${id}-t`}
             onClick={(e) => e.stopPropagation()}
           >
-            <h2 id={`${id}-t`}>{entry.term}</h2>
+            <h2 id={`${id}-t`}>{name}</h2>
             <p>{entry.text}</p>
             {live.map((line) => (
               <p key={line} className="explain__live">

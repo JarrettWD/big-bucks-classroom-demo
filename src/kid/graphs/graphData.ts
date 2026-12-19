@@ -5,37 +5,21 @@
 // on screen is formatted from the data's own cents.
 
 import { OPTION } from '../../lib/colours';
-import { toCents, type Cents } from '../../lib/money';
+import { formatCents, toCents, type Cents } from '../../lib/money';
 import { fundLabel } from '../fundNames';
 
-export type GraphTab =
-  'worth' | 'growth' | 'money' | 'mix' | 'gics' | 'funds' | 'whatif' | 'markets';
-export const GRAPH_TABS: GraphTab[] = [
-  'worth',
-  'growth',
-  'money',
-  'mix',
-  'gics',
-  'funds',
-  'whatif',
-  'markets',
-];
+/** The tabs, in one row. What if? shows only when its switch is on (the demo keeps it off). */
+export type GraphTab = 'worth' | 'mix' | 'gics' | 'funds' | 'whatif';
+/** Every graph: Total worth also holds "How each option grew", and Funds "Compare the markets". */
+export type GraphName = GraphTab | 'growth' | 'markets';
 
-/**
- * The tabs a student sees: the simpler view keeps three graphs (and the what-if); the
- * what-if and Compare the markets appear when their switches are on (markets in detailed only).
- */
+/** The tabs a student sees: the simpler view keeps two. */
 export function visibleTabs(
   mode: 'basic' | 'detailed',
   features: Record<string, boolean>,
 ): GraphTab[] {
-  const base: GraphTab[] =
-    mode === 'basic'
-      ? ['worth', 'mix', 'money']
-      : ['worth', 'growth', 'money', 'mix', 'gics', 'funds'];
-  if (features.whatif) base.push('whatif');
-  if (features.markets && mode === 'detailed') base.push('markets');
-  return base;
+  const base: GraphTab[] = mode === 'basic' ? ['worth', 'mix'] : ['worth', 'mix', 'gics', 'funds'];
+  return features.whatif ? [...base, 'whatif'] : base;
 }
 
 export type WorthRange = '1M' | '3M' | '1Y' | 'All';
@@ -66,30 +50,19 @@ export interface OptionInfo {
   key: string;
   name: string;
   colour: string;
-  /** A line pattern, so lines differ by more than colour ('' is solid). */
-  dash: string;
 }
-
-const DASHES: Record<string, string> = {
-  savings: '',
-  gic: '9 5',
-  big: '',
-  tech: '',
-  canada: '12 5',
-};
 
 /** Savings and GICs first, then the funds in their usual order. */
 export function optionList(funds: FundInfo[]): OptionInfo[] {
   return [
-    { key: 'savings', name: 'Savings', colour: OPTION.savings, dash: DASHES.savings },
-    { key: 'gic', name: 'GICs', colour: OPTION.gic, dash: DASHES.gic },
+    { key: 'savings', name: 'Savings', colour: OPTION.savings },
+    { key: 'gic', name: 'GICs', colour: OPTION.gic },
     ...[...funds]
       .sort((a, b) => a.sort_order - b.sort_order)
       .map((f) => ({
         key: f.id,
         name: fundLabel(f.id, f.name),
         colour: f.colour,
-        dash: DASHES[f.id] ?? '',
       })),
   ];
 }
@@ -128,23 +101,40 @@ export interface WorthRow {
   day: string;
   /** Each option's value, keyed by option. */
   values: Record<string, Cents>;
+  savings: Cents;
+  gics: Cents;
+  funds: Cents;
   total: Cents;
+  /** Money in minus money out so far, and what's above (or below) it: total − putIn, exactly. */
+  putIn: Cents;
+  earned: Cents;
   flow: Cents;
-  /** Plot positions: option key → number, plus "total". */
-  plot: Record<string, number>;
 }
 
-/** Each day's stacked values, and which options ever have money in the range. */
+/**
+ * Each day's worth beside what was put in, and which options ever have money in the range. Both
+ * reads come from the data (daily_balances; money_in_vs_earned, which starts on the first day, so
+ * a day before it has nothing in).
+ */
 export function worthRows(
   rows: DailyBalance[],
+  money: MoneyInRow[],
   options: OptionInfo[],
 ): { rows: WorthRow[]; shown: OptionInfo[] } {
-  const out = rows.map((r) => {
-    const values: Record<string, Cents> = { savings: r.savings_cents, gic: r.gic_cents };
-    for (const [k, v] of Object.entries(r.fund_values ?? {})) values[k] = v;
-    const p: Record<string, number> = { total: plot(r.total_cents) };
-    for (const o of options) p[o.key] = values[o.key] === undefined ? 0 : plot(values[o.key]);
-    return { day: r.balance_date, values, total: r.total_cents, flow: r.net_flow_cents, plot: p };
+  const byDay = new Map(money.map((m) => [m.day, m]));
+  const out = rows.map((r): WorthRow => {
+    const m = byDay.get(r.balance_date);
+    return {
+      day: r.balance_date,
+      values: { savings: r.savings_cents, gic: r.gic_cents, ...r.fund_values },
+      savings: r.savings_cents,
+      gics: r.gic_cents,
+      funds: r.stock_cents,
+      total: r.total_cents,
+      putIn: m?.net_deposits_cents ?? 0,
+      earned: m?.earned_cents ?? 0,
+      flow: r.net_flow_cents,
+    };
   });
   const shown = options.filter((o) =>
     out.some((r) => r.values[o.key] !== undefined && toCents(r.values[o.key]) !== 0n),
@@ -152,7 +142,12 @@ export function worthRows(
   return { rows: out, shown };
 }
 
-// ---- Growth by option (growth_by_option) ---------------------------------------------------
+/** What the money earned each day, for the Earned line: never money in or out. */
+export function earnedDays(rows: WorthRow[]): { day: string; earned: number }[] {
+  return rows.map((r) => ({ day: r.day, earned: plot(r.earned) }));
+}
+
+// ---- How each option grew (growth_by_option) ---------------------------------------------------
 
 export interface GrowthPoint {
   day: string;
@@ -274,6 +269,14 @@ export interface FundChart {
   } | null;
 }
 
+/** kid_fund_paid: what one unit of a fund the student holds cost, on average, to the nearest cent.
+ * The demo has no data for it yet, so its "You paid" line stays hidden. */
+export interface FundPaid {
+  paid_cents: Cents;
+  cost_cents: Cents;
+  units: number | string;
+}
+
 export interface FundRow {
   day: string;
   close: number;
@@ -310,6 +313,12 @@ export function formatPrice(close: number | string): string {
   const whole = m[1].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
   const frac = (m[2] ?? '').padEnd(2, '0');
   return `$${whole}.${frac}`;
+}
+
+/** A unit price to the nearest cent, for headlines and tooltips ("Show as a table" has it all). */
+export function priceToCent(close: number | string): string {
+  const [whole, frac = ''] = formatPrice(close).replace(/[$,]/g, '').split('.');
+  return formatCents(BigInt(whole + frac.slice(0, 2)) + (frac.charAt(2) >= '5' ? 1n : 0n));
 }
 
 /**
