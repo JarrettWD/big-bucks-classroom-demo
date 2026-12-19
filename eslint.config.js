@@ -7,7 +7,7 @@ import prettier from 'eslint-config-prettier';
 
 export default tseslint.config(
   {
-    ignores: ['dist', 'playwright-report', 'test-results'],
+    ignores: ['dist', 'engine', 'playwright-report', 'test-results'],
   },
   {
     files: ['**/*.{ts,tsx}'],
