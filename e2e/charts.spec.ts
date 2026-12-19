@@ -4,6 +4,9 @@
 import { expect, test, type Page } from '@playwright/test';
 import { check, SIZES, TEXT } from './layoutCheck';
 
+/** Where the demo opens (src/demo/demoData.ts). */
+const OPENING_DAY = 183;
+
 const GRAPHS = './kid/s01/graphs';
 const FUNDS = ['Big Companies', 'Tech', 'Canada'];
 
@@ -12,34 +15,20 @@ const FUNDS = ['Big Companies', 'Tech', 'Canada'];
  * figures are sure to have one. Changes only what this page is sent, never a file.
  */
 async function downMonth(page: Page) {
-  type Row = Record<string, string | number>;
-  await page.route('**/students/s01.json', async (route) => {
+  type Series = { savings: number[]; gic: number[]; funds: Record<string, (number | null)[]> };
+  await page.route('**/students/s01/series.json', async (route) => {
     const response = await route.fetch();
-    const all = (await response.json()) as Record<string, Row[]>;
-    const money = all.money_in_vs_earned;
-    const worst = Number(money[money.length - 1].earned_cents) + 2500;
-    const fall = new Map(
-      [...money]
-        .reverse()
-        .map((r, i) => [
-          String(r.day),
-          i < 25 ? Math.round((worst * (25 - i)) / 25 + 400 * Math.sin(i)) : 0,
-        ]),
-    );
-    const less = (r: Row, day: string, keys: string[]) => ({
-      ...r,
-      ...Object.fromEntries(keys.map((k) => [k, Number(r[k]) - (fall.get(String(r[day])) ?? 0)])),
+    const all = (await response.json()) as Series;
+    const last = OPENING_DAY - 1;
+    const worth = (i: number) =>
+      all.savings[i] + all.gic[i] + Object.values(all.funds).reduce((n, f) => n + (f[i] ?? 0), 0);
+    const worst = worth(last) - 100_000 + 2500; // everyone put in $1,000
+    const big = all.funds.big.map((v, i) => {
+      const ago = last - i;
+      if (ago < 0 || ago >= 25) return v;
+      return v! - Math.round((worst * (25 - ago)) / 25 + 400 * Math.sin(ago));
     });
-    await route.fulfill({
-      response,
-      json: {
-        ...all,
-        money_in_vs_earned: money.map((r) => less(r, 'day', ['total_cents', 'earned_cents'])),
-        daily_balances: all.daily_balances.map((r) =>
-          less(r, 'balance_date', ['total_cents', 'stock_cents']),
-        ),
-      },
-    });
+    await route.fulfill({ response, json: { ...all, funds: { ...all.funds, big } } });
   });
 }
 
@@ -196,13 +185,49 @@ test('the tabs: four in one row, and older links still work', async ({ page }) =
   await expect(page.getByText(/Compare the markets|What if\?/)).toHaveCount(0);
 });
 
-test('a fund: "You paid" a unit stays hidden, with nothing said about it', async ({ page }) => {
+test('a fund: the dashed line says what you paid for one unit', async ({ page }) => {
   await page.goto(`${GRAPHS}?g=funds`);
   await expect(page.locator('.ch-head__value')).toHaveText(/^\$[\d,]+\.\d\d$/);
+  await expect(page.locator('.ch-label--paid')).toHaveText(/^You paid \$[\d,]+\.\d\d a unit$/);
+  await expect(page.getByText('What you paid for one unit')).toBeVisible();
+  // It's a price, so it isn't there with the percents.
+  await page.getByRole('button', { name: 'Percent', exact: true }).click();
   await expect(page.locator('.ch-label--paid, .ch-guide')).toHaveCount(0);
-  await expect(page.getByText('What you paid for one unit')).toHaveCount(0);
+  // Maya sold everything in the Year 6 drop: nothing held, so no line and nothing said about it.
+  await page.goto('./kid/s04/graphs?g=funds&day=1950');
+  await expect(page.locator('.ch-head__value')).toHaveText(/^\$[\d,]+\.\d\d$/);
+  await expect(page.locator('.ch-label--paid, .ch-guide')).toHaveCount(0);
   await expect(page.getByText(/couldn’t load/)).toHaveCount(0);
 });
+
+/** Other points in the ten years: day 1, the bottom of the drop, and the last day. */
+for (const day of [1, 1908, 3654])
+  test(`day ${day}: Home and every chart fit on a phone and a desktop`, async ({ page }) => {
+    test.setTimeout(180_000);
+    for (const size of [SIZES[0], SIZES[5]]) {
+      await page.setViewportSize({ width: size.width, height: size.height });
+      for (const text of TEXT)
+        for (const student of ['s02', 's06']) {
+          const at = `day${day}-${student}-${size.name}-${text.name}`;
+          await page.goto(`./kid/${student}?day=${day}`);
+          await expect(page.getByRole('heading', { name: /Total worth/ })).toBeVisible();
+          await check(page, `home-${at}`, text.scale);
+          for (const g of ['worth', 'mix', 'gics', 'funds']) {
+            await page.goto(`./kid/${student}/graphs?g=${g}&day=${day}`);
+            await expect(page.locator('section.graph').first()).toBeVisible();
+            await page.waitForLoadState('networkidle');
+            const longest = page.getByRole('button', {
+              name: /^(All of it|Since your first buy)$/,
+            });
+            if (await longest.isVisible()) await longest.click();
+            await check(page, `${g}-${at}`, text.scale);
+            await expect(page.getByText(/couldn’t load/)).toHaveCount(0);
+            if (await page.locator('.ch-figure').count())
+              expect(await chartProblems(page), `${g}, ${at}`).toEqual([]);
+          }
+        }
+    }
+  });
 
 test('the grey stripes are named only when they show', async ({ page }) => {
   await page.goto(GRAPHS);

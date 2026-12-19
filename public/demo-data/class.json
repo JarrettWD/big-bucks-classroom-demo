@@ -9,7 +9,7 @@
         "badges_on": true,
         "theme": "#00695C",
         "animal": "fox",
-        "accessory": "grad_cap"
+        "accessory": "party_hat"
       },
       "view_mode": "detailed",
       "features": {
@@ -49,6 +49,66 @@
         "badges_on": false,
         "theme": "#5B3FD1",
         "animal": null,
+        "accessory": null
+      },
+      "view_mode": "detailed",
+      "features": {
+        "inflation": true,
+        "statements": true,
+        "viewmodes": true,
+        "reflection": false,
+        "whatif": false,
+        "markets": false
+      }
+    },
+    {
+      "id": "s04",
+      "name": "Maya",
+      "look": {
+        "on": true,
+        "badges_on": true,
+        "theme": "#B0127A",
+        "animal": "cat",
+        "accessory": null
+      },
+      "view_mode": "detailed",
+      "features": {
+        "inflation": true,
+        "statements": true,
+        "viewmodes": true,
+        "reflection": false,
+        "whatif": false,
+        "markets": false
+      }
+    },
+    {
+      "id": "s05",
+      "name": "Leo",
+      "look": {
+        "on": true,
+        "badges_on": true,
+        "theme": "#0D47A1",
+        "animal": "lion",
+        "accessory": null
+      },
+      "view_mode": "detailed",
+      "features": {
+        "inflation": true,
+        "statements": true,
+        "viewmodes": true,
+        "reflection": false,
+        "whatif": false,
+        "markets": false
+      }
+    },
+    {
+      "id": "s06",
+      "name": "Aiden",
+      "look": {
+        "on": true,
+        "badges_on": true,
+        "theme": "#1B5E20",
+        "animal": "frog",
         "accessory": null
       },
       "view_mode": "detailed",

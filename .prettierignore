@@ -7,3 +7,8 @@ public/icons
 public/avatars
 *.md
 engine
+# Made by the engine's export script, kept small.
+public/demo-data/market.json
+public/demo-data/prices.json
+public/demo-data/class-summary.json
+public/demo-data/students

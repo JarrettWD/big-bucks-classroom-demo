@@ -1,20 +1,24 @@
 # Demo data
 
-**Placeholder, replaced in Milestone 2.**
+Everything here is made up: the class, the students, every price and every date (the years
+2115 to 2125 are invented on purpose). It is not market data and not financial advice. Money is
+always integer cents.
 
-Everything here is made up: the class, the three students, every price and every date
-(the years 2100–2101 are invented on purpose). It is not market data and not financial
-advice. Money is always integer cents.
+The figures come from a money engine run privately for a class of 25 over ten made-up years. The
+files are generated: don't edit them by hand. `src/demo/rebuild.ts` turns them back into the
+answers the screens ask for, and `src/demo/demoFiles.test.ts` checks them.
 
-Only `src/demo/demoData.ts` reads these files. Screens ask for data by read name
-(`demoRead('balances', …)`) and never know this layout, so Milestone 2 can change it.
+Days are numbers: day 1 is the class's first day, and day 3654 the last.
 
-| File                            | What it holds                                         |
-| ------------------------------- | ----------------------------------------------------- |
-| `class.json`                    | The class name and its students (look, view, features) |
-| `funds.json`                    | The three funds: big, tech, canada                    |
-| `glossary.json`                 | The words behind every **?**                          |
-| `days/0001/market.json`         | Day 1's shared reads: today, rates, last market day   |
-| `days/0001/students/<id>.json`  | Day 1's reads for one student, keyed by read name     |
-
-Days are numbered (`0001`), never named by date.
+| File                         | What it holds                                                       |
+| ---------------------------- | ------------------------------------------------------------------- |
+| `class.json`                 | The class name and the six students you can pick (look, features)   |
+| `funds.json`                 | The three funds: big, tech, canada                                  |
+| `glossary.json`              | The words behind every **?**                                        |
+| `market.json`                | The snapshot days, and what every student shares: rates, close days |
+| `prices.json`                | Every daily close, and the big-move notes                           |
+| `students/<id>/series.json`  | One figure per day: savings, GICs, each fund, money moved           |
+| `students/<id>/history.json` | Activity lines, trades and monthly statements                       |
+| `students/<id>/yNN.json`     | Year NN's weekly snapshots (daily for 8 weeks in Year 6)            |
+| `class-summary.json`         | All 25 students at each month's end, for later screens              |
+| `reveal.json`                | Draft end-of-unit reveal, loaded on its own and not shown yet       |

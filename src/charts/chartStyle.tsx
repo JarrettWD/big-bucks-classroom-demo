@@ -798,6 +798,11 @@ export function guideRoom(label: string | null, { width, measure }: Space): numb
   return label !== null && width >= 560 ? Math.ceil(measure(label, true)) + 18 : 0;
 }
 
+/** Room at the top for that label when it has to go above the chart, whatever the text size. */
+export function guideTop(label: string | null, { rem }: Space): number {
+  return label === null ? 0 : Math.ceil(LABEL * rem * 1.25) + 16;
+}
+
 /**
  * A thin dashed grey line at one value. Its label is at the right end when guideRoom made `room`
  * for it; otherwise beside the line, kept clear of the data line.

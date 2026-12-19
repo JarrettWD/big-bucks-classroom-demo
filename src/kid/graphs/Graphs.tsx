@@ -10,7 +10,7 @@
 //   my_mix(account)                       My mix today
 //   gic_ladder(account)                   GIC ladder
 //   fund_chart(account, fund, from)       Stock fund detail ($ or %)
-//   kid_fund_paid(account, fund)          What one unit cost (no demo data yet: line hidden)
+//   kid_fund_paid(account, fund)          What one unit cost, on average (the dashed line)
 //   kid_market_compare(account, range)    Compare the markets (when its switch is on)
 //
 // Every figure and date comes from demoRead. This file is loaded only when the Graphs
@@ -39,6 +39,7 @@ import {
   GapSwatch,
   GuideLine,
   guideRoom,
+  guideTop,
   GuideSwatch,
   LatestDot,
   LINE,
@@ -1052,7 +1053,7 @@ function FundGraph({ base, onReady }: { base: Base; onReady: (ready: boolean) =>
     p_fund_id: fund,
     p_from: from,
   });
-  // What one unit cost, on average (null: none held, or no data for it, as in the demo today). The graph works without it.
+  // What one unit cost, on average (null: none held). The graph works without it.
   const paid = useRead<FundPaid | null>('kid_fund_paid', {
     p_account_id: base.accountId,
     p_fund_id: fund,
@@ -1107,6 +1108,7 @@ function FundGraph({ base, onReady }: { base: Base; onReady: (ready: boolean) =>
                     data={rows}
                     margin={{
                       ...CHART_MARGIN,
+                      top: Math.max(guideTop(paidWords, space), CHART_MARGIN.top),
                       right: Math.max(guideRoom(paidWords, space), CHART_MARGIN.right),
                     }}
                   >

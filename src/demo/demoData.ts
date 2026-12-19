@@ -2,24 +2,26 @@
 // same read names and arguments Big Bucks' database functions take, and gets back
 // { data, error } in the same shape. Screens never know where the data lives.
 //
-// Today the answers come from JSON files under public/demo-data/ (see the README
-// there). The file layout is private to this module: a later milestone may store
-// whole daily series per preset plan instead of one file per day, and only this file
-// changes.
+// The answers come from compact JSON files under public/demo-data/ (see the README there),
+// made from the money engine's own figures. rebuild.ts turns them back into full answers;
+// only these two files know the layout.
 //
 // Who and when:
 //   * the student is the read's p_account_id (one of class.json's student ids);
-//   * the day is the class clock's day number (setDemoDay). Day numbers, never real
-//     dates, name the files; the dates inside are made up.
+//   * the day is the class clock's day number (setDemoDay). Every read answers as of the
+//     newest snapshot on or before it. The dates inside are made up.
+
+import { BUILT_READS, MARKET_READS, rebuild, SNAPSHOT_READS, type Args } from './rebuild';
 
 type Result<T> = { data: T | null; error: { message: string } | null };
-type Args = Record<string, unknown>;
 
 // ---------------------------------------------------------------- the class clock
 
-let currentDay = 1;
+/** Where the demo opens: half a year in, so there's some history to look at. */
+export const OPENING_DAY = 183;
+let currentDay = OPENING_DAY;
 
-/** Which pre-made daily snapshot is shown (the teacher's class clock sets this later). */
+/** Which day is shown (the teacher's class clock sets this later). */
 export function setDemoDay(day: number): void {
   if (!Number.isInteger(day) || day < 1) throw new Error(`Not a day number: ${day}`);
   currentDay = day;
@@ -27,11 +29,18 @@ export function setDemoDay(day: number): void {
 export function getDemoDay(): number {
   return currentDay;
 }
+/**
+ * Temporary, until the class clock: "?day=1900" at the end of the address shows that day.
+ * Anything that isn't a day number is ignored.
+ */
+export function dayFromAddress(search: string): number | null {
+  const day = new URLSearchParams(search).get('day') ?? '';
+  return /^[1-9]\d{0,5}$/.test(day) ? Number(day) : null;
+}
 
 // ---------------------------------------------------------------- files (private)
 
 const root = () => `${import.meta.env.BASE_URL ?? '/'}demo-data/`;
-const dayFolder = (day: number) => `days/${String(day).padStart(4, '0')}`;
 
 const cache = new Map<string, Promise<unknown>>();
 
@@ -72,15 +81,7 @@ export interface DemoStudent {
   features: Record<string, boolean>;
 }
 
-/** A day's shared market reads (same for every student). */
-type MarketFile = Record<string, unknown>;
-/** A day's reads for one student. */
-type StudentFile = Record<string, unknown>;
-
 const classFile = () => file<ClassFile>('class.json');
-const marketFile = (day: number) => file<MarketFile>(`${dayFolder(day)}/market.json`);
-const studentFile = (day: number, id: string) =>
-  file<StudentFile>(`${dayFolder(day)}/students/${encodeURIComponent(id)}.json`);
 
 // ---------------------------------------------------------------- the reads
 
@@ -91,29 +92,8 @@ const STATIC: Record<string, () => Promise<unknown>> = {
   glossary: () => file('glossary.json'),
 };
 
-/** Reads answered from the day's market file. */
-const MARKET = new Set(['app_today', 'kid_close_days', 'current_rates']);
-
-/** Reads answered from the day's student file. */
-const STUDENT = new Set([
-  'balances',
-  'home_gics',
-  'fund_overview',
-  'my_activity',
-  'graph_ranges',
-  'daily_balances',
-  'growth_by_option',
-  'money_in_vs_earned',
-  'my_mix',
-  'gic_ladder',
-  'fund_chart',
-  'kid_inflation',
-  'kid_badges',
-  'kid_statement_months',
-  'kid_statement',
-  'kid_rate_help',
-  'unread_notices',
-]);
+/** Reads rebuilt from the class's files for the day. */
+const REBUILT = new Set([...MARKET_READS, ...SNAPSHOT_READS, ...BUILT_READS]);
 
 /**
  * Reads the copied screens make that the demo has nothing for yet: a calm empty
@@ -127,73 +107,22 @@ const EMPTY: Record<string, unknown> = {
   my_notices: [],
   unread_count: 0,
   kid_what_if: { on: false },
-  kid_fund_paid: null,
   kid_market_compare: { on: false, range: '1Y', from: null, funds: [] },
 };
 
 /** Every read name demoRead answers (for the test and the console warning). */
 export const DEMO_READS = [
   ...Object.keys(STATIC),
-  ...MARKET,
-  ...STUDENT,
+  ...REBUILT,
   ...Object.keys(EMPTY),
   'kid_look',
   'kid_view_mode',
   'kid_features',
 ];
 
-const between = (d: string, from: unknown, to: unknown) =>
-  (typeof from !== 'string' || d >= from) && (typeof to !== 'string' || d <= to);
-
-/** The arguments the database functions took, applied to the stored answer. */
-function shape(fn: string, stored: unknown, args: Args): unknown {
-  switch (fn) {
-    case 'my_activity': {
-      const rows = (stored as unknown[]) ?? [];
-      const limit = typeof args.p_limit === 'number' ? args.p_limit : rows.length;
-      const offset = typeof args.p_offset === 'number' ? args.p_offset : 0;
-      return rows.slice(offset, offset + limit);
-    }
-    case 'daily_balances':
-      return ((stored as { balance_date: string }[]) ?? []).filter((r) =>
-        between(r.balance_date, args.p_from, args.p_to),
-      );
-    case 'growth_by_option':
-      return ((stored as { day: string }[]) ?? []).filter((r) =>
-        between(r.day, args.p_from, args.p_to),
-      );
-    case 'fund_chart': {
-      // Stored per fund: { [fundId]: FundChart }. Only closes from p_from on are sent, each
-      // with its change since the first of them, as the database function did.
-      type Close = { d: string; c: number | string };
-      const all = (stored as Record<string, { closes: Close[]; from: string }>) ?? {};
-      const chart = all[String(args.p_fund_id)];
-      if (!chart) return null;
-      const from = typeof args.p_from === 'string' ? args.p_from : chart.from;
-      const kept = chart.closes.filter((c) => c.d >= from);
-      const first = kept.length ? Number(kept[0].c) : 0;
-      const pct = (c: Close) => (first ? ((Number(c.c) / first - 1) * 100).toFixed(2) : '0.00');
-      const closes = kept.map((c) => ({ ...c, pct: pct(c) }));
-      return {
-        ...chart,
-        from,
-        closes,
-        change_pct: closes.length ? closes[closes.length - 1].pct : null,
-      };
-    }
-    case 'kid_statement': {
-      // Stored per month: { [YYYY-MM]: Statement }.
-      const all = (stored as Record<string, unknown>) ?? {};
-      return all[String(args.p_month)] ?? null;
-    }
-    default:
-      return stored;
-  }
-}
-
 async function answer(fn: string, args: Args): Promise<unknown> {
   if (fn in STATIC) return STATIC[fn]();
-  if (MARKET.has(fn)) return (await marketFile(currentDay))[fn] ?? null;
+  if (REBUILT.has(fn)) return rebuild(file, currentDay, fn, args);
 
   const id = typeof args.p_account_id === 'string' ? args.p_account_id : null;
   if (fn === 'kid_look' || fn === 'kid_view_mode' || fn === 'kid_features') {
@@ -201,28 +130,9 @@ async function answer(fn: string, args: Args): Promise<unknown> {
     if (!s) throw new Error(`No demo student "${id}"`);
     return fn === 'kid_look' ? s.look : fn === 'kid_view_mode' ? s.view_mode : s.features;
   }
-  if (STUDENT.has(fn)) {
-    if (!id) throw new Error(`${fn} needs p_account_id`);
-    const f = await studentFile(currentDay, id);
-    return shape(fn, f[fn] ?? EMPTY_STUDENT[fn] ?? null, args);
-  }
   if (fn in EMPTY) return EMPTY[fn];
   throw new Error(`The demo has no read called "${fn}"`);
 }
-
-/** What a student file may leave out. */
-const EMPTY_STUDENT: Record<string, unknown> = {
-  home_gics: [],
-  my_activity: [],
-  daily_balances: [],
-  growth_by_option: [],
-  money_in_vs_earned: [],
-  my_mix: [],
-  gic_ladder: [],
-  unread_notices: [],
-  kid_inflation: { on: false },
-  kid_statement_months: { on: false },
-};
 
 /** One read, by its Big Bucks function name. Never throws: failures come back as `error`. */
 export async function demoRead<T>(fn: string, args: Args = {}): Promise<Result<T>> {
@@ -234,3 +144,17 @@ export async function demoRead<T>(fn: string, args: Args = {}): Promise<Result<T
     return { data: null, error: { message } };
   }
 }
+
+// ---------------------------------------------------------------- the reveal
+
+export interface Reveal {
+  draft: boolean;
+  title: string;
+  body: string;
+  years: { year: number; real_year: number }[];
+}
+/**
+ * The end-of-unit reveal, the only file that names real years. Loaded on its own, and only when
+ * it's shown: no screen does yet.
+ */
+export const demoReveal = () => file<Reveal>('reveal.json');
