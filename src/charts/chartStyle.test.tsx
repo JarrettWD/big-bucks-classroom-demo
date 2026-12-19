@@ -1,13 +1,14 @@
 import { readFileSync } from 'node:fs';
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
+import { dayAxis } from '../kid/graphs/graphText';
 import { BRAND, contrast, INK, MOVE, OPTION } from '../lib/colours';
 import {
   ChartHeadline,
   crosses,
   DARK,
   DARK_SERIES,
-  dayTicks,
+  fitDays,
   gapPoints,
   gapSides,
   LIGHT,
@@ -124,28 +125,86 @@ describe('niceTicks', () => {
   });
 });
 
-describe('dayTicks', () => {
-  it('a year: the first day of each quarter only', () => {
-    expect(dayTicks(days('2101-01-15', 365), 8)).toEqual([
-      '2101-04-01',
-      '2101-07-01',
-      '2101-10-01',
-      '2102-01-01',
+describe('the days under a chart', () => {
+  // Any font: each letter is `px` wide.
+  const font = (px: number) => (text: string) => text.length * px;
+  const room = (width: number) => ({ width, left: 9, right: 14, gap: 12 });
+  const words = (d: string[], px: number, width: number, year = 2101) =>
+    fitDays(d, dayAxis(d, year).labels, font(px), room(width)).map((t) => t.text);
+
+  it('a year: months, on the same months every time', () => {
+    expect(words(days('2101-01-15', 365), 7, 900)).toEqual([
+      'Mar',
+      'May',
+      'Jul',
+      'Sep',
+      'Nov',
+      'Jan 2102',
     ]);
+    expect(words(days('2101-01-15', 365), 8, 200)).toEqual(['Apr', 'Jul', 'Oct', 'Jan']);
   });
-  it('shorter: as many as fit, in order, never on the edge', () => {
-    const d = days('2101-09-01', 90);
-    for (const room of [2, 3, 4, 9]) {
-      const t = dayTicks(d, room);
-      expect(t.length).toBe(Math.min(room, 6));
-      expect(t).not.toContain(d[0]);
-      expect(t).not.toContain(d[89]);
-      expect([...t].sort()).toEqual(t);
+  it('the case that overlapped: half a year, on a phone, with large text and a wide font', () => {
+    const d = days('2100-09-13', 184);
+    expect(words(d, 11, 320)).toEqual(['Nov 2100', 'Jan', 'Mar']);
+    expect(words(d, 14, 260)).toEqual(['Nov', 'Jan', 'Mar']);
+    // With more room, every month.
+    expect(words(d, 7, 900)[0]).toBe('Oct 2100');
+  });
+  it('a month or three: days, spread out and off the edges', () => {
+    const t = fitDays(
+      days('2101-09-01', 90),
+      dayAxis(days('2101-09-01', 90), 2101).labels,
+      font(7),
+      room(320),
+    );
+    expect(t.length).toBeGreaterThanOrEqual(3);
+    expect(t[0].text).toMatch(/^[A-Z][a-z]{2} \d+$/);
+    expect(t.map((x) => x.day)).not.toContain('2101-09-01');
+  });
+  it('ten years: names the years, never the same words twice', () => {
+    const d = days('2115-01-01', 3654);
+    for (const width of [250, 320, 900]) {
+      const t = words(d, 8, width, 2124);
+      expect(t.length).toBeGreaterThanOrEqual(3);
+      expect(new Set(t).size).toBe(t.length);
+      expect(t.join(' ')).toMatch(/21\d\d/);
     }
   });
-  it('copes with one day, or none', () => {
-    expect(dayTicks(['2101-09-01'], 4)).toEqual(['2101-09-01']);
-    expect(dayTicks([], 4)).toEqual([]);
+  it('other words work the same way: "Year 3, Month 4"', () => {
+    const y = (d: string) => Number(d.slice(0, 4)) - 2114;
+    const m = (d: string) => Number(d.slice(5, 7));
+    const labels = [
+      (d: string) => `Year ${y(d)}, Month ${m(d)}`,
+      (d: string) => `Y${y(d)} M${m(d)}`,
+      (d: string) => `Year ${y(d)}`,
+    ];
+    const year = days('2117-01-01', 365);
+    expect(fitDays(year, labels, font(7), room(900))[0].text).toMatch(/^Year 3, Month \d+$/);
+    expect(fitDays(year, labels, font(9), room(320))[0].text).toMatch(/^Y3 M\d+$/);
+    const ten = fitDays(days('2115-01-01', 3654), labels, font(11), room(260));
+    expect(ten.length).toBeGreaterThanOrEqual(2);
+  });
+  it('never overlaps, repeats itself or leaves the chart, whatever the font, size and range', () => {
+    for (const n of [1, 2, 5, 22, 31, 64, 92, 125, 184, 366, 800, 3654])
+      for (const px of [5, 7, 9, 11, 14, 20])
+        for (const width of [60, 200, 260, 320, 500, 1000]) {
+          const d = days('2115-11-20', n);
+          const t = fitDays(d, dayAxis(d, 2116).labels, font(px), room(width));
+          let end = -Infinity;
+          for (const { day, text } of t) {
+            const x = n > 1 ? (d.indexOf(day) / (n - 1)) * width : 0;
+            const half = font(px)(text) / 2;
+            expect(x - half, `${n} days, ${px} px, ${width} wide`).toBeGreaterThanOrEqual(
+              Math.max(end + 12, -9),
+            );
+            expect(x + half).toBeLessThanOrEqual(width + 14);
+            end = x + half;
+          }
+          expect(new Set(t.map((l) => l.text)).size).toBe(t.length);
+        }
+  });
+  it('copes with no days', () => {
+    expect(fitDays([], [String], font(7), room(300))).toEqual([]);
   });
 });
 

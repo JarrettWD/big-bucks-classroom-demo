@@ -148,6 +148,7 @@ const CSS = `
 .ch-figure .recharts-surface:focus,.ch-figure .recharts-surface :focus{outline:none;}
 .ch-figure .recharts-surface:focus-visible,.ch-figure .recharts-wrapper:focus-visible{outline:3px solid #ffd166;outline-offset:2px;}
 .ch-rem{position:absolute;width:1rem;height:0;visibility:hidden;}
+.ch-sample{position:absolute;visibility:hidden;white-space:nowrap;pointer-events:none;}
 .ch-label{font-size:${LABEL}rem;fill:var(--ch-soft);paint-order:stroke;stroke:var(--ch-card);stroke-width:4px;stroke-linejoin:round;}
 .ch-label--paid{font-weight:600;}
 .ch-head p{margin:0;}
@@ -217,12 +218,33 @@ export function ChartStyles() {
 
 // ---------------------------------------------------------------- text size
 
-// One rem in pixels, kept up to date, so a chart re-lays its labels when the text size changes.
-const Rem = createContext(16);
-export const useRem = () => useContext(Rem);
+/** How wide a chart label is, in pixels, in the font it's really drawn in. */
+export type Measure = (text: string, bold?: boolean) => number;
 
-export interface Space {
+let ruler: CanvasRenderingContext2D | null | undefined;
+/** Measures as `like` is drawn: its font, its size, and any extra space between its letters. */
+function measureLike(like: Element): Measure {
+  const { fontFamily, fontSize, letterSpacing, wordSpacing } = getComputedStyle(like);
+  const px = parseFloat(fontSize) || 12;
+  const perLetter = parseFloat(letterSpacing) || 0;
+  const perSpace = parseFloat(wordSpacing) || 0;
+  return (text, bold = false) => {
+    if (ruler === undefined) ruler = document.createElement('canvas').getContext('2d');
+    if (ruler) ruler.font = `${bold ? 600 : 400} ${px}px ${fontFamily}`;
+    const plain = ruler ? ruler.measureText(text).width : text.length * px * 0.6;
+    return plain + perLetter * text.length + perSpace * (text.split(' ').length - 1);
+  };
+}
+
+// One rem in pixels and the label ruler, kept up to date, so a chart re-lays its labels when the
+// text size, the font or the letter spacing changes.
+interface Type {
   rem: number;
+  measure: Measure;
+}
+const TypeSize = createContext<Type>({ rem: 16, measure: (text) => text.length * 8 });
+
+export interface Space extends Type {
   width: number;
 }
 
@@ -241,30 +263,43 @@ export function ChartFigure({
 }) {
   const box = useRef<HTMLElement>(null);
   const [width, setWidth] = useState(0);
-  const ruler = useRef<HTMLSpanElement>(null);
-  const [rem, setRem] = useState(
-    () => parseFloat(getComputedStyle(document.documentElement).fontSize) || 16,
-  );
+  const oneRem = useRef<HTMLSpanElement>(null);
+  const sample = useRef<HTMLSpanElement>(null);
+  const [type, setType] = useState<Type>(() => ({
+    rem: parseFloat(getComputedStyle(document.documentElement).fontSize) || 16,
+    measure: measureLike(document.body),
+  }));
   useEffect(() => {
-    if (!ruler.current || typeof ResizeObserver === 'undefined') return;
+    if (!oneRem.current || !sample.current) return;
+    const read = () =>
+      setType({
+        rem: oneRem.current?.getBoundingClientRect().width || 16,
+        measure: measureLike(sample.current!),
+      });
+    if (typeof ResizeObserver === 'undefined') return;
     const o = new ResizeObserver((all) => {
-      for (const e of all)
-        if (e.target === ruler.current) setRem(e.contentRect.width || 16);
-        else setWidth(e.contentRect.width);
+      const figure = all.find((e) => e.target === box.current);
+      if (figure) setWidth(figure.contentRect.width);
+      // The sample's width changes with the text size, a font that loads late, or letter spacing.
+      if (all.some((e) => e.target !== box.current)) read();
     });
-    o.observe(ruler.current);
+    o.observe(oneRem.current);
+    o.observe(sample.current);
     if (box.current) o.observe(box.current);
     return () => o.disconnect();
   }, []);
   return (
     <figure ref={box} className={`ch-figure ${className}`} aria-label={label}>
       <ChartStyles />
-      <span ref={ruler} className="ch-rem" aria-hidden="true" />
-      <Rem.Provider value={rem}>
+      <span ref={oneRem} className="ch-rem" aria-hidden="true" />
+      <span ref={sample} className="ch-label ch-sample" aria-hidden="true">
+        Wednesday 0123456789
+      </span>
+      <TypeSize.Provider value={type}>
         <ResponsiveContainer width="100%" height={height}>
-          {typeof children === 'function' ? children({ rem, width }) : children}
+          {typeof children === 'function' ? children({ ...type, width }) : children}
         </ResponsiveContainer>
-      </Rem.Provider>
+      </TypeSize.Provider>
     </figure>
   );
 }
@@ -291,49 +326,95 @@ export function niceTicks(values: number[], whole = 0): number[] {
   return out;
 }
 
-/** Days to label, evenly spread and clear of both edges. Over about a year: each quarter's first. */
-export function dayTicks(days: string[], room: number): string[] {
-  if (days.length <= 1) return days;
-  const months = new Set(days.map((d) => d.slice(0, 7)));
-  if (months.size > 9) {
-    const seen = new Set<string>();
-    const edge = days.length * 0.04; // a label right at the left end would be cut off
-    const quarters = days.filter((d, n) => {
-      const m = d.slice(0, 7);
-      // The first day of the quarter that's here: a fund's first close can be a few days in.
-      if (!['01', '04', '07', '10'].includes(m.slice(5)) || Number(d.slice(8)) > 7) return false;
-      if (seen.has(m)) return false;
-      seen.add(m);
-      return n >= edge;
-    });
-    const skip = Math.ceil(quarters.length / Math.max(room, 1));
-    return quarters.filter((_, i) => i % skip === 0);
+/** One way to write a day under a chart: "Oct 14, 2100", "Oct 2100", "Year 3, Month 4"… */
+export type DayLabel = (day: string) => string;
+
+const MOST_DAYS = 6;
+const ENOUGH_DAYS = 3;
+/** Months between labels: steps that land on the same months every year. */
+const MONTH_STEPS = [1, 2, 3, 6, 12, 24, 36, 60, 120];
+const monthOf = (day: string) => Number(day.slice(0, 4)) * 12 + Number(day.slice(5, 7)) - 1;
+
+/** Places a label could go: where its words change. "Oct 14" changes every day; "Oct 2100" on the
+ *  first day of each month; "Year 3" on the first day of each year. Most places first. */
+function* dayChoices(days: string[], label: DayLabel): Generator<number[]> {
+  const all = days.map((_, i) => i);
+  const starts = all.filter((i) => i > 0 && label(days[i]) !== label(days[i - 1]));
+  if (starts.length < days.length - 1 && starts.length > 0) {
+    for (const step of MONTH_STEPS) yield starts.filter((i) => monthOf(days[i]) % step === 0);
+    yield [starts[Math.floor(starts.length / 2)]];
+    return;
   }
-  const n = Math.max(2, Math.min(room, days.length, 6));
-  return [
-    ...new Set(
-      Array.from({ length: n }, (_, i) => days[Math.round(((i + 0.5) * (days.length - 1)) / n)]),
-    ),
-  ];
+  for (let n = Math.min(MOST_DAYS, days.length); n >= 1; n--)
+    yield [
+      ...new Set(
+        Array.from({ length: n }, (_, i) => Math.round(((i + 0.5) * (days.length - 1)) / n)),
+      ),
+    ];
 }
-const MONTHS = 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ');
+
+/**
+ * The days to label and how to write them, so that no label touches another or leaves the chart,
+ * whatever the font, the text size or the words. Each label is measured where it would be drawn.
+ * Takes the first way of writing them (the fullest first) that fits 3 labels or more; failing
+ * that, the way that fits the most. No room for even one: no labels, never a pile of them.
+ */
+export function fitDays(
+  days: string[],
+  labels: DayLabel[],
+  measure: Measure,
+  /** The plot's width, the room beyond each end of it, and the least gap between two labels. */
+  room: { width: number; left: number; right: number; gap: number },
+): { day: string; text: string }[] {
+  const x = (i: number) => (days.length > 1 ? (i / (days.length - 1)) * room.width : 0);
+  const fits = (at: { i: number; text: string }[]) => {
+    let end = -Infinity;
+    // Two days with the same words ("Jan", "Jan" of the next year) would say nothing.
+    if (new Set(at.map((t) => t.text)).size < at.length) return false;
+    return at.every(({ i, text }) => {
+      const half = measure(text) / 2;
+      const clear =
+        x(i) - half >= end + room.gap &&
+        x(i) - half >= -room.left &&
+        x(i) + half <= room.width + room.right;
+      end = x(i) + half;
+      return clear;
+    });
+  };
+  let best: { i: number; text: string }[] = [];
+  for (const label of labels) {
+    for (const choice of dayChoices(days, label)) {
+      const at = choice.map((i) => ({ i, text: label(days[i]) }));
+      if (at.length > MOST_DAYS || at.length <= best.length || !fits(at)) continue;
+      best = at;
+      break; // the choices go from most to fewest
+    }
+    if (best.length >= Math.min(ENOUGH_DAYS, days.length)) break;
+  }
+  return best.map(({ i, text }) => ({ day: days[i], text }));
+}
 
 export function ChartGrid() {
   return <CartesianGrid vertical={false} stroke={chartColour('grid')} />;
 }
 
-/** The days along the bottom: no axis line, and only as many labels as fit. */
-export function DayAxis({ days, format }: { days: string[]; format: (day: string) => string }) {
-  const rem = useRem();
-  const width = useChartWidth() ?? 320;
-  const ticks = dayTicks(days, Math.floor(width / (5 * rem)));
-  const long = new Set(days.map((d) => d.slice(0, 7))).size > 9;
+/** The days along the bottom: no axis line, and only as many labels as fit. `labels` is the ways a
+ *  day can be written, fullest first. */
+export function DayAxis({ days, labels }: { days: string[]; labels: DayLabel[] }) {
+  const { rem, measure } = useContext(TypeSize);
+  const chart = useChartWidth() ?? 320;
+  const plot = usePlotArea();
+  const left = plot?.x ?? CHART_MARGIN.left;
+  const width = plot?.width ?? chart - CHART_MARGIN.left - CHART_MARGIN.right;
+  const right = Math.max(chart - left - width, 0);
+  const shown = fitDays(days, labels, measure, { width, left, right, gap: 0.75 * rem });
+  const text = new Map(shown.map((t) => [t.day, t.text]));
   return (
     <XAxis
       dataKey="day"
-      ticks={ticks}
+      ticks={shown.map((t) => t.day)}
       interval={0}
-      tickFormatter={(d: string) => (long ? MONTHS[Number(d.slice(5, 7)) - 1] : format(d))}
+      tickFormatter={(d: string) => text.get(d) ?? ''}
       tick={{ className: 'ch-label', fill: chartColour('soft'), fontSize: `${LABEL}rem` }}
       tickLine={false}
       axisLine={false}
@@ -708,21 +789,13 @@ export function placeLabel(
   return { x: plot.x + plot.w - size.w, y: y - gap, ...size, above: true };
 }
 
-let ruler: CanvasRenderingContext2D | null | undefined;
-function textWidth(text: string, px: number): number {
-  if (ruler === undefined) ruler = document.createElement('canvas').getContext('2d');
-  if (!ruler) return text.length * px * 0.6;
-  ruler.font = `600 ${px}px ${getComputedStyle(document.body).fontFamily}`;
-  return ruler.measureText(text).width;
-}
-
 /**
  * Room at the right for a guide line's label, so it sits at the very end of its line: the chart's
  * right margin. Only where the chart is wide enough to spare it (0 on a phone, where the label
  * goes beside its line instead).
  */
-export function guideRoom(label: string | null, { rem, width }: Space): number {
-  return label !== null && width >= 560 ? Math.ceil(textWidth(label, LABEL * rem)) + 18 : 0;
+export function guideRoom(label: string | null, { width, measure }: Space): number {
+  return label !== null && width >= 560 ? Math.ceil(measure(label, true)) + 18 : 0;
 }
 
 /**
@@ -742,7 +815,7 @@ export function GuideLine({
   marks?: { day: string; value: number; kind: MarkKind }[];
   room?: number;
 }) {
-  const rem = useRem();
+  const { rem, measure } = useContext(TypeSize);
   const plot = usePlotArea();
   const xs = useXAxisScale();
   const ys = useYAxisScale();
@@ -761,7 +834,7 @@ export function GuideLine({
   ];
   const y = Number(ys(value));
   const px = LABEL * rem;
-  const size = { w: textWidth(label, px) + 2, h: px * 1.25 };
+  const size = { w: measure(label, true) + 2, h: px * 1.25 };
   const spot = room
     ? { x: plot.x + plot.width + 12, y: y - size.h / 2, ...size, above: false }
     : placeLabel(

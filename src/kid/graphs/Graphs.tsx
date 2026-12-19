@@ -617,8 +617,10 @@ function WorthGraph({ base, range }: { base: Base; range: WorthRange }) {
                     >
                       <ChartGrid />
                       <DayAxis
-                        days={data.map((r) => r.day)}
-                        format={(x) => formatDate(x, base.year)}
+                        {...T.dayAxis(
+                          data.map((r) => r.day),
+                          base.year,
+                        )}
                       />
                       <ValueAxis ticks={ticks} format={axisDollars} />
                       <Tooltip
@@ -797,7 +799,12 @@ function GrowthGraph({ base, range }: { base: Base; range: WorthRange }) {
               >
                 <LineChart data={rows} margin={CHART_MARGIN}>
                   <ChartGrid />
-                  <DayAxis days={rows.map((r) => r.day)} format={(d) => formatDate(d, base.year)} />
+                  <DayAxis
+                    {...T.dayAxis(
+                      rows.map((r) => r.day),
+                      base.year,
+                    )}
+                  />
                   <ValueAxis
                     ticks={ticks}
                     format={(v) => (unit === 'pct' ? `${v}%`.replace('-', '−') : axisDollars(v))}
@@ -1106,8 +1113,10 @@ function FundGraph({ base, onReady }: { base: Base; onReady: (ready: boolean) =>
                     <FillFade id={fill} colour={colour} />
                     <ChartGrid />
                     <DayAxis
-                      days={rows.map((r) => r.day)}
-                      format={(d) => formatDate(d, base.year)}
+                      {...T.dayAxis(
+                        rows.map((r) => r.day),
+                        base.year,
+                      )}
                     />
                     <ValueAxis
                       ticks={ticks}
@@ -1318,8 +1327,10 @@ function MarketsGraph({ base, onReady }: { base: Base; onReady: (ready: boolean)
                 <LineChart data={rows} margin={CHART_MARGIN}>
                   <ChartGrid />
                   <DayAxis
-                    days={rows.map((r) => String(r.day))}
-                    format={(x) => formatDate(x, base.year)}
+                    {...T.dayAxis(
+                      rows.map((r) => String(r.day)),
+                      base.year,
+                    )}
                   />
                   <ValueAxis ticks={ticks} format={(v) => `${v}%`.replace('-', '−')} />
                   <ReferenceLine {...ZERO_LINE} />
