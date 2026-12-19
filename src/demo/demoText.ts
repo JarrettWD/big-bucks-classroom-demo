@@ -9,10 +9,16 @@ export const DEMO_TEXT = {
   welcomeBody:
     'This is an early demo of Big Bucks Classroom. The class, students and prices are all made up. Prices are illustrative, inspired by real market history but not actual market data. Nothing here is financial advice. The finished version will let students make their own choices and teachers run their own classes.',
 
-  pickHeading: 'Pick a student to see their screens',
-  /** "Ms. Lee's Grade 8": the class name comes from the demo data. */
-  pickNote: (className: string) => `Everyone in ${className} started with $1,000.`,
-  switchStudent: 'Switch student',
+  pickHeading: 'Pick a plan to see how it grows.',
+  pickNote: 'Every plan starts with $1,000.',
+  pickLater:
+    'In this demo you pick a ready-made plan. In the full version, students choose any split they like.',
+
+  yourMoney: (plan: string) => `Your money, ${plan} plan`,
+  changePlan: 'Change plan',
+  clockLabel: 'Class clock: your teacher controls time.',
+  dayFailed: "That day couldn't load, so the clock stayed here.",
+
   loading: 'Loading the demo…',
   loadFailed: "The demo couldn't load just now. Please try again.",
   tryAgain: 'Try again',

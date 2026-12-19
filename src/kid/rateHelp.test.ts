@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { inflationLines, interestLines, shortAmount, type RateHelp } from './rateHelp';
 
 const help: RateHelp = {
-  today: '2101-10-27',
+  today: '2117-10-27',
   savings_rate: '1.000',
   now_rate: '1.000',
   special_until: null,
@@ -39,16 +39,16 @@ describe('the Interest rate ?', () => {
     expect(
       interestLines({
         ...help,
-        today: '2101-11-03',
+        today: '2117-11-03',
         savings_rate: '2.125',
         now_rate: '5.000',
-        special_until: '2101-11-08',
+        special_until: '2117-11-08',
         per_100_cents: 213,
         per_100_exact: false,
         year_cents: '210',
       }),
     ).toEqual([
-      "Right now you're earning the special 5.0% until Nov 8, then 2.125%.",
+      "Right now you're earning the special 5.0% until Year 3, Month 11, day 8, then 2.125%.",
       'At 2.125% a year, every $100 earns about $2.13 in a year.',
       'Your $95.00 would earn about $2.10 in a year.',
     ]);

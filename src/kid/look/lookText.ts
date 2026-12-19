@@ -1,6 +1,6 @@
 // The wording for the student's badges and avatar card.
 
-import { formatDate } from '../../lib/format';
+import { dayPhrase } from '../../lib/classTime';
 
 export const TEXT = {
   lookTitle: 'Make it yours',
@@ -15,7 +15,7 @@ export const TEXT = {
   wearing: 'Wearing it ✓',
 } as const;
 
-export const earnedOn = (day: string, thisYear: number) => `Earned ${formatDate(day, thisYear)}`;
+export const earnedOn = (day: string) => `Earned ${dayPhrase(day)}`;
 
 export interface BadgeKind {
   key: string;

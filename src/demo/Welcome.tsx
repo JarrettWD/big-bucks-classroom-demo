@@ -1,39 +1,21 @@
-// The welcome screen, shown first: what this demo is, then a student picker for the
-// made-up class. Wording lives in demoText.ts.
+// The welcome screen, shown first: what this demo is, then the plan picker. Wording lives in
+// demoText.ts, and the plans in plans.ts.
 
-import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Avatar } from '../components/Avatar';
-import { demoRead, type DemoStudent } from './demoData';
+import { OPTION } from '../lib/colours';
 import { DEMO_TEXT } from './demoText';
+import { kidPath, PLANS, START_DAY, type Plan } from './plans';
 import './demo.css';
 
-interface DemoClass {
-  className: string;
-  students: DemoStudent[];
-}
+/** The plan's parts: what goes where, and the colour each has on every screen. */
+const parts = (p: Plan) =>
+  [
+    { name: 'savings', dollars: p.savings, colour: OPTION.savings },
+    { name: 'GICs', dollars: p.gics, colour: OPTION.gic },
+    { name: 'funds', dollars: p.funds, colour: OPTION.big },
+  ].filter((x) => x.dollars > 0);
 
 export default function Welcome() {
-  const [cls, setCls] = useState<DemoClass | null>(null);
-  const [failed, setFailed] = useState(false);
-
-  const [tries, setTries] = useState(0);
-  useEffect(() => {
-    let live = true;
-    void demoRead<DemoClass>('demo_class').then(({ data, error }) => {
-      if (!live) return;
-      if (error || !data) setFailed(true);
-      else setCls(data);
-    });
-    return () => {
-      live = false;
-    };
-  }, [tries]);
-  const load = () => {
-    setFailed(false);
-    setTries((t) => t + 1);
-  };
-
   return (
     <main className="welcome">
       <section className="welcome__card" aria-labelledby="h-welcome">
@@ -47,42 +29,32 @@ export default function Welcome() {
         <h2 id="h-pick" className="welcome__sub">
           {DEMO_TEXT.pickHeading}
         </h2>
-        {failed ? (
-          <>
-            <p>{DEMO_TEXT.loadFailed}</p>
-            <button type="button" className="welcome__retry" onClick={load}>
-              {DEMO_TEXT.tryAgain}
-            </button>
-          </>
-        ) : !cls ? (
-          <p aria-busy="true">{DEMO_TEXT.loading}</p>
-        ) : (
-          <>
-            <p className="welcome__note">{DEMO_TEXT.pickNote(cls.className)}</p>
-            <ul className="welcome__students">
-              {cls.students.map((s) => (
-                <li key={s.id}>
-                  <Link className="welcome__student" to={`/kid/${s.id}`}>
-                    {s.look.on && s.look.animal ? (
-                      <Avatar
-                        theme={s.look.theme}
-                        animal={s.look.animal}
-                        accessory={s.look.accessory}
-                        size={56}
-                        label=""
-                      />
-                    ) : (
-                      <span className="welcome__initial" aria-hidden="true">
-                        {s.name.charAt(0)}
+        <p className="welcome__note">{DEMO_TEXT.pickNote}</p>
+        <ul className="welcome__plans">
+          {PLANS.map((p) => (
+            <li key={p.id}>
+              <Link className="plan" to={kidPath({ plan: p, day: START_DAY, choice: 'hold' })}>
+                <span className="plan__name">{p.name}</span>{' '}
+                <span className="plan__bar" aria-hidden="true">
+                  {parts(p).map((x) => (
+                    <span key={x.name} style={{ flexGrow: x.dollars, background: x.colour }} />
+                  ))}
+                </span>
+                <span className="plan__split">
+                  {parts(p).map((x, i) => (
+                    <span key={x.name}>
+                      {i > 0 && ' · '}
+                      <span className="plan__part">
+                        ${x.dollars} {x.name}
                       </span>
-                    )}
-                    <span className="welcome__name">{s.name}</span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </>
-        )}
+                    </span>
+                  ))}
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+        <p className="welcome__note">{DEMO_TEXT.pickLater}</p>
       </section>
     </main>
   );

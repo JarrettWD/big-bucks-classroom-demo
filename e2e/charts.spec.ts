@@ -4,10 +4,9 @@
 import { expect, test, type Page } from '@playwright/test';
 import { check, SIZES, TEXT } from './layoutCheck';
 
-/** Where the demo opens (src/demo/demoData.ts). */
-const OPENING_DAY = 183;
-
-const GRAPHS = './kid/s01/graphs';
+/** Half a year in. */
+const DAY = 183;
+const GRAPHS = `./kid/graphs?plan=balanced&day=${DAY}`;
 const FUNDS = ['Big Companies', 'Tech', 'Canada'];
 
 /**
@@ -19,7 +18,7 @@ async function downMonth(page: Page) {
   await page.route('**/students/s01/series.json', async (route) => {
     const response = await route.fetch();
     const all = (await response.json()) as Series;
-    const last = OPENING_DAY - 1;
+    const last = DAY - 1;
     const worth = (i: number) =>
       all.savings[i] + all.gic[i] + Object.values(all.funds).reduce((n, f) => n + (f[i] ?? 0), 0);
     const worst = worth(last) - 100_000 + 2500; // everyone put in $1,000
@@ -115,30 +114,30 @@ async function chartProblems(page: Page): Promise<string[]> {
 }
 
 for (const size of SIZES)
-  test(`charts: words stay put at ${size.name}, normal and large text`, async ({ page }) => {
-    test.setTimeout(180_000);
-    await page.setViewportSize({ width: size.width, height: size.height });
-    for (const text of TEXT) {
+  for (const text of TEXT)
+    test(`charts: words stay put at ${size.name}, ${text.name}`, async ({ page }) => {
+      test.setTimeout(180_000);
+      await page.setViewportSize({ width: size.width, height: size.height });
       const look = async (name: string) => {
         await expect(page.locator('.ch-figure svg.recharts-surface').first()).toBeVisible();
         await check(page, `charts-${name}-${size.name}-${text.name}`, text.scale);
         expect(await chartProblems(page), `${name}, ${text.name}`).toEqual([]);
       };
-      await page.goto(`${GRAPHS}?g=mix`);
+      await page.goto(`${GRAPHS}&g=mix`);
       await look('mix');
-      await page.goto(`${GRAPHS}?g=gics`);
+      await page.goto(`${GRAPHS}&g=gics`);
       await expect(page.locator('.ladder__row').first()).toBeVisible();
       await check(page, `charts-gics-${size.name}-${text.name}`, text.scale);
       await page.goto(GRAPHS);
       for (const range of ['1 month', '1 year', 'All of it']) {
-        await page.getByRole('button', { name: range }).click();
+        await page.getByRole('button', { name: range, exact: true }).click();
         await look(`worth-${range}`.replace(/ /g, '-'));
       }
       await page.getByRole('button', { name: 'Show as a table' }).first().click();
       await look('worth-table');
       for (const range of ['1 month', 'All of it']) {
         await page.goto(GRAPHS);
-        await page.getByRole('button', { name: range }).click();
+        await page.getByRole('button', { name: range, exact: true }).click();
         await page.getByRole('button', { name: 'Earned', exact: true }).click();
         await expect(page.locator('.ch-earned__line')).toHaveCount(1);
         await look(`earned-${range}`.replace(/ /g, '-'));
@@ -151,19 +150,18 @@ for (const size of SIZES)
       await page.getByRole('button', { name: 'Earned', exact: true }).click();
       await look('earned-down');
       await page.unrouteAll({ behavior: 'wait' });
-      await page.goto(`${GRAPHS}?g=funds`);
+      await page.goto(`${GRAPHS}&g=funds`);
       for (const fund of FUNDS) {
         await page.locator('.ch-pill', { hasText: fund }).click();
         for (const range of ['1 month', '6 months', 'Since your first buy']) {
-          const button = page.getByRole('button', { name: range });
+          const button = page.getByRole('button', { name: range, exact: true });
           if (!(await button.isVisible())) continue;
           await button.click();
           await expect(page.locator('.ch-head__value')).toBeVisible();
           await look(`fund-${fund}-${range}`.replace(/ /g, '-'));
         }
       }
-    }
-  });
+    });
 
 test('the tabs: four in one row, and older links still work', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 780 });
@@ -176,25 +174,25 @@ test('the tabs: four in one row, and older links still work', async ({ page }) =
   await expect(page.getByRole('heading', { name: 'How each option grew' })).toBeVisible();
   await expect(page.getByRole('group', { name: 'Time range' })).toHaveCount(1);
   for (const old of ['growth', 'money']) {
-    await page.goto(`${GRAPHS}?g=${old}`);
-    await expect(page).toHaveURL(/graphs$/);
+    await page.goto(`${GRAPHS}&g=${old}`);
+    await expect(page).toHaveURL(/graphs\?plan=balanced&day=183$/);
   }
-  await page.goto(`${GRAPHS}?g=markets`);
+  await page.goto(`${GRAPHS}&g=markets`);
   await expect(page.getByRole('tab', { selected: true })).toHaveText('Funds');
   // Switched off in the demo.
   await expect(page.getByText(/Compare the markets|What if\?/)).toHaveCount(0);
 });
 
 test('a fund: the dashed line says what you paid for one unit', async ({ page }) => {
-  await page.goto(`${GRAPHS}?g=funds`);
+  await page.goto(`${GRAPHS}&g=funds`);
   await expect(page.locator('.ch-head__value')).toHaveText(/^\$[\d,]+\.\d\d$/);
   await expect(page.locator('.ch-label--paid')).toHaveText(/^You paid \$[\d,]+\.\d\d a unit$/);
   await expect(page.getByText('What you paid for one unit')).toBeVisible();
   // It's a price, so it isn't there with the percents.
   await page.getByRole('button', { name: 'Percent', exact: true }).click();
   await expect(page.locator('.ch-label--paid, .ch-guide')).toHaveCount(0);
-  // Maya sold everything in the Year 6 drop: nothing held, so no line and nothing said about it.
-  await page.goto('./kid/s04/graphs?g=funds&day=1950');
+  // The other Balanced student sold everything in the Year 6 drop: nothing held, so no line and nothing said about it.
+  await page.goto('./kid/graphs?plan=balanced&choice=sell&g=funds&day=1950');
   await expect(page.locator('.ch-head__value')).toHaveText(/^\$[\d,]+\.\d\d$/);
   await expect(page.locator('.ch-label--paid, .ch-guide')).toHaveCount(0);
   await expect(page.getByText(/couldn’t load/)).toHaveCount(0);
@@ -202,18 +200,18 @@ test('a fund: the dashed line says what you paid for one unit', async ({ page })
 
 /** Other points in the ten years: day 1, the bottom of the drop, and the last day. */
 for (const day of [1, 1908, 3654])
-  test(`day ${day}: Home and every chart fit on a phone and a desktop`, async ({ page }) => {
-    test.setTimeout(180_000);
-    for (const size of [SIZES[0], SIZES[5]]) {
+  for (const size of [SIZES[0], SIZES[5]])
+    test(`day ${day}: Home and every chart fit at ${size.name}`, async ({ page }) => {
+      test.setTimeout(180_000);
       await page.setViewportSize({ width: size.width, height: size.height });
       for (const text of TEXT)
-        for (const student of ['s02', 's06']) {
-          const at = `day${day}-${student}-${size.name}-${text.name}`;
-          await page.goto(`./kid/${student}?day=${day}`);
+        for (const plan of ['funds', 'saver&choice=sell']) {
+          const at = `day${day}-${plan.split('&')[0]}-${size.name}-${text.name}`;
+          await page.goto(`./kid?plan=${plan}&day=${day}`);
           await expect(page.getByRole('heading', { name: /Total worth/ })).toBeVisible();
           await check(page, `home-${at}`, text.scale);
           for (const g of ['worth', 'mix', 'gics', 'funds']) {
-            await page.goto(`./kid/${student}/graphs?g=${g}&day=${day}`);
+            await page.goto(`./kid/graphs?plan=${plan}&g=${g}&day=${day}`);
             await expect(page.locator('section.graph').first()).toBeVisible();
             await page.waitForLoadState('networkidle');
             const longest = page.getByRole('button', {
@@ -226,6 +224,28 @@ for (const day of [1, 1908, 3654])
               expect(await chartProblems(page), `${g}, ${at}`).toEqual([]);
           }
         }
+    });
+
+/** The longest words there are ("Year 10, Month 12", "End of Year 10") in the widest letters. */
+for (const size of [SIZES[0], SIZES[2], SIZES[5]])
+  test(`charts in a wide font, at the end of Year 10, at ${size.name}`, async ({ page }) => {
+    test.setTimeout(120_000);
+    await page.setViewportSize({ width: size.width, height: size.height });
+    for (const g of ['worth', 'funds']) {
+      await page.goto(`./kid/graphs?plan=balanced&g=${g}&day=3654`);
+      for (const range of [
+        '1 month',
+        '3 months',
+        g === 'funds' ? 'Since your first buy' : 'All of it',
+      ]) {
+        await page.getByRole('button', { name: range, exact: true }).click();
+        await expect(page.locator('.ch-figure svg.recharts-surface').first()).toBeVisible();
+        for (const text of TEXT) {
+          const at = `wide-${g}-${range}-${size.name}-${text.name}`.replace(/ /g, '-');
+          await check(page, at, text.scale, true);
+          expect(await chartProblems(page), at).toEqual([]);
+        }
+      }
     }
   });
 
@@ -249,7 +269,7 @@ test('each thing keeps its colour in every range and on every chart', async ({ p
     );
   const seen: Record<string, string> = {};
   for (const range of ['1 month', '3 months', '1 year', 'All of it']) {
-    await page.getByRole('button', { name: range }).click();
+    await page.getByRole('button', { name: range, exact: true }).click();
     await expect(page.locator('section.graph:last-child .key__item').first()).toBeVisible();
     for (const [name, colour] of Object.entries(await colours())) {
       expect(colour, `${name}, ${range}`).toBe(seen[name] ?? colour);
@@ -257,7 +277,7 @@ test('each thing keeps its colour in every range and on every chart', async ({ p
     }
   }
   expect(new Set(Object.values(seen)).size, 'no two the same').toBe(Object.keys(seen).length);
-  await page.goto(`${GRAPHS}?g=mix`);
+  await page.goto(`${GRAPHS}&g=mix`);
   const rows = page.locator('.ch-legend__row');
   await expect(rows.first()).toBeVisible();
   for (const row of await rows.all()) {
@@ -270,7 +290,7 @@ test('each thing keeps its colour in every range and on every chart', async ({ p
 });
 
 test('the donut: tapping a row shows it in the middle and dims the rest', async ({ page }) => {
-  await page.goto(`${GRAPHS}?g=mix`);
+  await page.goto(`${GRAPHS}&g=mix`);
   const rows = page.locator('.ch-legend__row');
   await expect(page.locator('.ch-donut__mid')).toContainText('Total');
   await rows.nth(1).click();
@@ -282,7 +302,7 @@ test('the donut: tapping a row shows it in the middle and dims the rest', async 
 });
 
 test('tapping a chart shows that day at the top, in a dark box', async ({ page }) => {
-  await page.goto(`${GRAPHS}?g=funds`);
+  await page.goto(`${GRAPHS}&g=funds`);
   const chart = page.locator('.ch-figure');
   await expect(page.locator('.recharts-line-curve')).toBeVisible();
   await chart.scrollIntoViewIfNeeded();
@@ -315,7 +335,7 @@ test('total worth: a tap says what it’s worth, what went in, what it earned, a
 }) => {
   await page.setViewportSize({ width: 360, height: 780 });
   for (const text of TEXT) {
-    await page.goto(`${GRAPHS}?g=worth`);
+    await page.goto(`${GRAPHS}&g=worth`);
     await page.addStyleTag({ content: `html { font-size: ${text.scale * 100}% !important; }` });
     await expect(page.locator('.ch-gap')).toHaveCount(1);
     const chart = page.locator('.ch-figure').first();

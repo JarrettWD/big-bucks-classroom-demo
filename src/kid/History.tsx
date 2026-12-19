@@ -1,6 +1,6 @@
 // "See all": the student's whole history, newest first, 30 lines at a time.
 
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { demoRead } from '../demo/demoData';
 import { useKid } from './KidShell';
@@ -12,43 +12,20 @@ const PAGE = 30;
 
 export default function History() {
   const { view } = useKid();
-  const [rows, setRows] = useState<ActivityRow[]>([]);
-  const [more, setMore] = useState(true);
-  const [busy, setBusy] = useState(false);
-  const [year, setYear] = useState(0);
-
-  const loadMore = useCallback(
-    async (offset: number) => {
-      setBusy(true);
-      const { data } = await demoRead<ActivityRow[]>('my_activity', {
-        p_account_id: view.accountId,
-        p_limit: PAGE,
-        p_offset: offset,
-      });
-      const page = data ?? [];
-      setRows((r) => [...r, ...page]);
-      setMore(page.length === PAGE);
-      setBusy(false);
-    },
-    [view],
-  );
+  const [count, setCount] = useState(PAGE);
+  const [rows, setRows] = useState<ActivityRow[] | null>(null);
 
   useEffect(() => {
     let alive = true;
-    void Promise.all([
-      demoRead<string>('app_today'),
-      demoRead<ActivityRow[]>('my_activity', { p_account_id: view.accountId, p_limit: PAGE }),
-    ]).then(([t, a]) => {
-      if (!alive) return;
-      const page = a.data ?? [];
-      setYear(Number(String(t.data ?? '').slice(0, 4)));
-      setRows(page);
-      setMore(page.length === PAGE);
-    });
+    void demoRead<ActivityRow[]>('my_activity', { ...view.who, p_limit: count }).then(
+      ({ data }) => {
+        if (alive) setRows(data ?? []);
+      },
+    );
     return () => {
       alive = false;
     };
-  }, [view]);
+  }, [view, count]);
 
   return (
     <div className="home home--single">
@@ -56,18 +33,13 @@ export default function History() {
         <h1 id="h-history" className="card__title">
           Your history
         </h1>
-        {year > 0 && <ActivityList rows={rows} thisYear={year} />}
-        {more && rows.length > 0 && (
-          <button
-            type="button"
-            className="btn btn--soft"
-            onClick={() => loadMore(rows.length)}
-            disabled={busy}
-          >
-            {busy ? 'Loading…' : 'Show more'}
+        {rows && <ActivityList rows={rows} />}
+        {rows && rows.length === count && (
+          <button type="button" className="btn btn--soft" onClick={() => setCount((n) => n + PAGE)}>
+            Show more
           </button>
         )}
-        <Link className="btn" to={view.base}>
+        <Link className="btn" to={view.to('')}>
           Back to Home
         </Link>
       </section>

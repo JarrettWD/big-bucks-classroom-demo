@@ -30,7 +30,7 @@ export interface InflationData {
 }
 
 const KEY = 'bbc:what-will-it-buy';
-const Ctx = createContext<{ data: InflationData | null; year: number }>({ data: null, year: 0 });
+const Ctx = createContext<{ data: InflationData | null }>({ data: null });
 
 function remembered(): boolean {
   try {
@@ -48,13 +48,7 @@ export function useInflationAvailable(): boolean {
 }
 
 /** Wraps Home: the toggle's state and, while it's on, the data's figures. */
-export function InflationProvider({
-  year,
-  children,
-}: {
-  year: number;
-  children: (toggle: ReactNode) => ReactNode;
-}) {
+export function InflationProvider({ children }: { children: (toggle: ReactNode) => ReactNode }) {
   const { view } = useKid();
   const available = useInflationAvailable();
   const [on, setOn] = useState(remembered);
@@ -63,11 +57,9 @@ export function InflationProvider({
   useEffect(() => {
     if (!available || !on) return;
     let live = true;
-    void demoRead<InflationData>('kid_inflation', { p_account_id: view.accountId }).then(
-      ({ data: d }) => {
-        if (live && d?.on) setData(d);
-      },
-    );
+    void demoRead<InflationData>('kid_inflation', view.who).then(({ data: d }) => {
+      if (live && d?.on) setData(d);
+    });
     return () => {
       live = false;
     };
@@ -98,9 +90,7 @@ export function InflationProvider({
   ) : null;
 
   return (
-    <Ctx.Provider value={{ data: available && on ? data : null, year }}>
-      {children(toggle)}
-    </Ctx.Provider>
+    <Ctx.Provider value={{ data: available && on ? data : null }}>{children(toggle)}</Ctx.Provider>
   );
 }
 
@@ -132,12 +122,12 @@ function SavingsInflationLine({ data }: { data: InflationData }) {
 }
 
 export function GicInflation({ gicId }: { gicId: number }) {
-  const { data, year } = useContext(Ctx);
+  const { data } = useContext(Ctx);
   const g = data?.gics.find((x) => x.gic_id === gicId);
   if (!data || !g) return null;
   return (
     <Line>
-      {gicInflation(g, year)} <Explain term="Matures" />
+      {gicInflation(g)} <Explain term="Matures" />
     </Line>
   );
 }

@@ -1,11 +1,14 @@
 // Routes. The DEMO banner sits above every screen.
 //
-//   /                       welcome screen and student picker (shown first)
-//   /kid/:student           the student's Home
-//   /kid/:student/graphs    Graphs
-//   /kid/:student/history   all history lines
-//   /kid/:student/badges    badges
-//   /kid/:student/statements monthly statements
+//   /                 welcome screen and plan picker (shown first)
+//   /kid              the student's Home
+//   /kid/graphs       Graphs
+//   /kid/history      all history lines
+//   /kid/badges       badges
+//   /kid/statements   monthly statements
+//
+// Student screens carry the plan and the class clock's day: /kid/graphs?plan=balanced&day=1908
+// (src/demo/plans.ts). Older links, /kid/s01/graphs, go to the matching plan.
 
 import { lazy, Suspense } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
@@ -14,7 +17,7 @@ import { GlossaryProvider } from './components/Glossary';
 import { OfflineScreen, useOnline } from './components/Offline';
 import { DemoBanner } from './demo/DemoBanner';
 import Welcome from './demo/Welcome';
-import KidShell from './kid/KidShell';
+import KidShell, { OldLink } from './kid/KidShell';
 import History from './kid/History';
 import Home from './kid/home/Home';
 import Badges from './kid/look/Badges';
@@ -36,7 +39,7 @@ export default function App() {
           <ScreenBoundary>
             <Routes>
               <Route path="/" element={<Welcome />} />
-              <Route path="/kid/:student" element={<KidShell />}>
+              <Route path="/kid" element={<KidShell />}>
                 <Route index element={<Home />} />
                 <Route path="history" element={<History />} />
                 <Route
@@ -49,8 +52,8 @@ export default function App() {
                 />
                 <Route path="badges" element={<Badges />} />
                 <Route path="statements" element={<Statements />} />
-                <Route path="*" element={<Navigate to=".." replace />} />
               </Route>
+              <Route path="/kid/:student/*" element={<OldLink />} />
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
           </ScreenBoundary>

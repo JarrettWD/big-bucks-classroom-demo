@@ -62,6 +62,10 @@ export async function layoutProblems(page: Page): Promise<Problem[]> {
       ['.gic__top', '.gic__amount', '.gic__terms'],
       ['.gic__ready', 'span', '.btn'],
       ['.kid__top', '.kid__hi', '.kid__switch'],
+      ['.clock', '.clock__now', '.clock__btns'],
+      ['.clock__time', '.clock__month', '.clock__day'],
+      ['.clock__time', '.clock__day', '.clock__moment'],
+      ['.plan', '.plan__name', '.plan__split'],
     ];
     const overlap = (a: DOMRect, b: DOMRect) =>
       a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1;
@@ -84,6 +88,30 @@ export async function layoutProblems(page: Page): Promise<Problem[]> {
         .slice(i + 1)
         .forEach((u) => overlap(t, u) && problems.push({ what: 'tabs overlap', where: '' })),
     );
+
+    // No word is split over two lines in the header, the clock or the plan cards.
+    for (const el of document.querySelectorAll('.kid__top *, .clock *, .plan *'))
+      for (const node of el.childNodes) {
+        if (node.nodeType !== 3 || !visible(el)) continue;
+        for (const m of node.textContent!.matchAll(/\S+/g)) {
+          const range = document.createRange();
+          range.setStart(node, m.index);
+          range.setEnd(node, m.index + m[0].length);
+          if (new Set([...range.getClientRects()].map((r) => Math.round(r.top))).size > 1)
+            problems.push({ what: `"${m[0]}" is split`, where: label(el) });
+        }
+      }
+
+    // Buttons in a row keep clear of each other, and so do the plan cards.
+    for (const row of ['.clock__btn', '.plan']) {
+      const all = [...document.querySelectorAll(row)].filter(visible);
+      all.forEach((a, i) =>
+        all.slice(i + 1).forEach((b) => {
+          if (overlap(a.getBoundingClientRect(), b.getBoundingClientRect()))
+            problems.push({ what: 'overlaps', where: `${label(a)} and ${label(b)}` });
+        }),
+      );
+    }
 
     // Big enough to tap. A hidden radio's target is its card (its label).
     const targets =
@@ -174,10 +202,48 @@ export async function layoutProblems(page: Page): Promise<Problem[]> {
   });
 }
 
-export async function check(page: Page, file: string, scale: number) {
-  if (scale !== 1)
-    await page.addStyleTag({ content: `html { font-size: ${scale * 100}% !important; }` });
+/**
+ * Months' names, and years like 2116, anywhere in the page: students see "Year 3, Month 4" only.
+ * Looks at all the text, shown or not, and at the words only a screen reader says.
+ */
+export async function calendarWords(page: Page): Promise<string[]> {
+  return page.evaluate(() => {
+    const said = [...document.querySelectorAll('#root *')].flatMap((el) => [
+      ...['aria-label', 'title', 'alt', 'placeholder', 'aria-description', 'aria-valuetext'].map(
+        (a) => el.getAttribute(a) ?? '',
+      ),
+      ...[...el.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent ?? ''),
+    ]);
+    const month =
+      /\b(January|February|March|April|May|June|July|August|September|October|November|December|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sept?|Oct|Nov|Dec)\b/;
+    const year = /(?<![\w.$,#])21\d\d(?![\w%]|[.,]\d)/;
+    return [document.title, ...said].filter((t) => month.test(t) || year.test(t));
+  });
+}
+
+/** Sets the text's size, and (for the widest letters a device might have) a wide font. */
+export async function setText(page: Page, scale: number, wide = false) {
+  await page.evaluate(
+    ({ scale, wide }) => {
+      const style =
+        document.getElementById('test-text') ??
+        document.head.appendChild(
+          Object.assign(document.createElement('style'), { id: 'test-text' }),
+        );
+      style.textContent =
+        `html { font-size: ${scale * 100}% !important; }` +
+        (wide
+          ? " :root { --bb-font-body: Verdana, 'DejaVu Sans', sans-serif; --bb-font-heading: Verdana, 'DejaVu Sans', sans-serif; } body { letter-spacing: 0.03em; }"
+          : '');
+    },
+    { scale, wide },
+  );
+}
+
+export async function check(page: Page, file: string, scale: number, wide = false) {
+  await setText(page, scale, wide);
   await page.waitForTimeout(150);
   expect(await layoutProblems(page), `layout problems on ${file}`).toEqual([]);
+  expect(await calendarWords(page), `calendar words on ${file}`).toEqual([]);
   await page.screenshot({ path: `test-results/layout/${file}.png`, fullPage: true });
 }

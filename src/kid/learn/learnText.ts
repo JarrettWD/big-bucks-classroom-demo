@@ -1,7 +1,8 @@
 // The wording for the learning features. Every amount comes from the data; these only
 // put words around them.
 
-import { formatDate, formatRate } from '../../lib/format';
+import { classDay, dayWords, END_DATE, formatMonth, onDay } from '../../lib/classTime';
+import { formatRate } from '../../lib/format';
 import { formatCents } from '../../lib/money';
 import { fundLabel } from '../fundNames';
 
@@ -72,24 +73,27 @@ export const TEXT = {
   none: 'Your first statement comes at the end of your first month.',
 } as const;
 
-export function monthName(month: string): string {
-  const [y, m] = month.split('-').map(Number);
-  return `${['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][m - 1]} ${y}`;
-}
+/** "Year 2, Month 12 statement": a statement's heading. */
+export const statementName = (month: string) => `${formatMonth(month)} statement`;
 
-export const readyOn = (month: string, readyDay: string, year: number) =>
-  `Your ${monthName(month).split(' ')[0]} statement will be ready on ${formatDate(readyDay, year)}.`;
+const monthOnly = (month: string) => `Month ${classDay(month).month}`;
 
-/** Under a statement: this month's savings interest is paid on the 1st, so it's on next month's. */
+export const readyOn = (month: string, readyDay: string) =>
+  `Your ${monthOnly(month)} statement will be ready ${onDay(readyDay)}.`;
+
+/** Under a statement: this month's savings interest is paid on day 1 of the next, so it's on that
+ * month's. (The class ends before the one after Year 10, Month 12.) */
 export function interestNote(month: string): string {
   const [y, m] = month.split('-').map(Number);
   const next = `${m === 12 ? y + 1 : y}-${String((m % 12) + 1).padStart(2, '0')}-01`;
-  const nextName = monthName(next).split(' ')[0];
-  return `Your ${monthName(month).split(' ')[0]} interest is paid on ${nextName.slice(0, 3)} 1, so it shows on your ${nextName} statement.`;
+  const paid = `Your ${monthOnly(month)} interest is paid ${onDay(next)}`;
+  return next === END_DATE
+    ? `${paid}.`
+    : `${paid}, so it shows on your ${monthOnly(next)} statement.`;
 }
 
-export const startLine = (from: string, opened: boolean, year: number) =>
-  opened ? `${TEXT.start} (${formatDate(from, year)}, when your account opened)` : TEXT.start;
+export const startLine = (from: string, opened: boolean) =>
+  opened ? `${TEXT.start} (${dayWords(from)}, when your account opened)` : TEXT.start;
 
 export const gicsGrowing = (n: number) =>
   n > 0
@@ -110,15 +114,12 @@ export function savingsInflation(
   return `In a year, at today's ${formatRate(s.savings_rate)} savings rate, your ${formatCents(s.now_cents)} would grow to about ${formatCents(s.in_a_year_cents)}. Prices usually go up too, about ${formatRate(inflation)} a year right now, so it would buy about what ${formatCents(s.buys_like_cents)} buys today.`;
 }
 
-export function gicInflation(
-  g: {
-    at_maturity_cents: number | string;
-    buys_like_cents: number | string;
-    maturity_date: string;
-  },
-  year: number,
-): string {
-  return `When it matures on ${formatDate(g.maturity_date, year)}, it pays ${formatCents(g.at_maturity_cents)}. With prices going up meanwhile, that buys about what ${formatCents(g.buys_like_cents)} buys today.`;
+export function gicInflation(g: {
+  at_maturity_cents: number | string;
+  buys_like_cents: number | string;
+  maturity_date: string;
+}): string {
+  return `When it matures ${onDay(g.maturity_date)}, it pays ${formatCents(g.at_maturity_cents)}. With prices going up meanwhile, that buys about what ${formatCents(g.buys_like_cents)} buys today.`;
 }
 
 /** A percent to one decimal: "2.0%". */

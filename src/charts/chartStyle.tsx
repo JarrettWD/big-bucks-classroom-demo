@@ -326,7 +326,7 @@ export function niceTicks(values: number[], whole = 0): number[] {
   return out;
 }
 
-/** One way to write a day under a chart: "Oct 14, 2100", "Oct 2100", "Year 3, Month 4"… */
+/** One way to write a day under a chart: "Year 3, Month 4, day 12", "Y3 M4", "Year 3"… */
 export type DayLabel = (day: string) => string;
 
 const MOST_DAYS = 6;
@@ -335,22 +335,27 @@ const ENOUGH_DAYS = 3;
 const MONTH_STEPS = [1, 2, 3, 6, 12, 24, 36, 60, 120];
 const monthOf = (day: string) => Number(day.slice(0, 4)) * 12 + Number(day.slice(5, 7)) - 1;
 
-/** Places a label could go: where its words change. "Oct 14" changes every day; "Oct 2100" on the
- *  first day of each month; "Year 3" on the first day of each year. Most places first. */
+/** `n` of them, evenly spread and off the ends. */
+const spread = (from: number[], n: number) => [
+  ...new Set(
+    Array.from({ length: n }, (_, i) => from[Math.round(((i + 0.5) * (from.length - 1)) / n)]),
+  ),
+];
+
+/** Places a label could go: where its words change. "Y3 M4 day 12" changes every day; "Y3 M4" on
+ *  the first day of each month; "Year 3" on the first day of each year. Most places first. (Never
+ *  the last day: a label there would leave the chart.) */
 function* dayChoices(days: string[], label: DayLabel): Generator<number[]> {
   const all = days.map((_, i) => i);
-  const starts = all.filter((i) => i > 0 && label(days[i]) !== label(days[i - 1]));
-  if (starts.length < days.length - 1 && starts.length > 0) {
+  const starts = all.filter(
+    (i) => i > 0 && i < days.length - 1 && label(days[i]) !== label(days[i - 1]),
+  );
+  if (starts.length < days.length - 2 && starts.length > 0) {
     for (const step of MONTH_STEPS) yield starts.filter((i) => monthOf(days[i]) % step === 0);
-    yield [starts[Math.floor(starts.length / 2)]];
+    for (let n = Math.min(MOST_DAYS, starts.length); n >= 1; n--) yield spread(starts, n);
     return;
   }
-  for (let n = Math.min(MOST_DAYS, days.length); n >= 1; n--)
-    yield [
-      ...new Set(
-        Array.from({ length: n }, (_, i) => Math.round(((i + 0.5) * (days.length - 1)) / n)),
-      ),
-    ];
+  for (let n = Math.min(MOST_DAYS, days.length); n >= 1; n--) yield spread(all, n);
 }
 
 /**
@@ -369,7 +374,7 @@ export function fitDays(
   const x = (i: number) => (days.length > 1 ? (i / (days.length - 1)) * room.width : 0);
   const fits = (at: { i: number; text: string }[]) => {
     let end = -Infinity;
-    // Two days with the same words ("Jan", "Jan" of the next year) would say nothing.
+    // Two days with the same words would say nothing.
     if (new Set(at.map((t) => t.text)).size < at.length) return false;
     return at.every(({ i, text }) => {
       const half = measure(text) / 2;
@@ -760,7 +765,7 @@ export function crosses(p: Point, q: Point, b: Box): boolean {
 /**
  * Where a guide line's label goes: as far right as it can, just above the guide or just below it,
  * never where the data line or a mark is. With no such place, it goes above the plot, where the
- * data line never is.
+ * data line never is. A label too wide to stay clear of the top price (`keepLeft`) goes over it.
  */
 export function placeLabel(
   line: Point[],
@@ -783,6 +788,10 @@ export function placeLabel(
       const b = { x, y, ...size };
       if (y >= plot.y && y + size.h <= plot.y + plot.h && clear(b)) return { ...b, above: false };
     }
+  if (size.w > plot.w - keepLeft) {
+    const x = Math.max(plot.x + plot.w - size.w, 0);
+    return { x, y: plot.y - 2 * size.h - 6, ...size, above: true };
+  }
   const y = plot.y - size.h - 10;
   for (let x = plot.x + plot.w - size.w; x >= plot.x + keepLeft; x -= 6)
     if (clear({ x, y, ...size })) return { x, y, ...size, above: true };
@@ -798,9 +807,15 @@ export function guideRoom(label: string | null, { width, measure }: Space): numb
   return label !== null && width >= 560 ? Math.ceil(measure(label, true)) + 18 : 0;
 }
 
+/** rem: room for a price ("$500") at the left end of its line. */
+const PRICE_WIDTH = 3.4;
 /** Room at the top for that label when it has to go above the chart, whatever the text size. */
-export function guideTop(label: string | null, { rem }: Space): number {
-  return label === null ? 0 : Math.ceil(LABEL * rem * 1.25) + 16;
+export function guideTop(label: string | null, { rem, width, measure }: Space): number {
+  if (label === null) return 0;
+  const line = Math.ceil(LABEL * rem * 1.25);
+  const plot = width - CHART_MARGIN.left - CHART_MARGIN.right;
+  const wide = measure(label, true) + 2 > plot - PRICE_WIDTH * rem;
+  return wide ? 2 * line + 10 : line + 16;
 }
 
 /**
@@ -848,7 +863,7 @@ export function GuideLine({
         y,
         size,
         { x: plot.x, y: plot.y, w: plot.width, h: plot.height },
-        3.4 * rem,
+        PRICE_WIDTH * rem,
       );
   const dash = { stroke: chartColour('guide'), strokeWidth: 1.5, strokeDasharray: '6 4' };
   return (

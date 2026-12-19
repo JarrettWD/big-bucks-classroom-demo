@@ -3,7 +3,8 @@
 
 import { useEffect, useState } from 'react';
 import { demoRead } from '../demo/demoData';
-import { formatDate, formatRate } from '../lib/format';
+import { dayWords } from '../lib/classTime';
+import { formatRate } from '../lib/format';
 import { formatCents, toCents, type Cents } from '../lib/money';
 import type { KidView } from './kidView';
 
@@ -44,7 +45,7 @@ export function interestLines(h: RateHelp | null): string[] {
   const lines: string[] = [];
   if (h.special_until)
     lines.push(
-      `Right now you're earning the special ${formatRate(h.now_rate)} until ${formatDate(h.special_until, Number(h.today.slice(0, 4)))}, then ${formatRate(h.savings_rate)}.`,
+      `Right now you're earning the special ${formatRate(h.now_rate)} until ${dayWords(h.special_until)}, then ${formatRate(h.savings_rate)}.`,
     );
   lines.push(
     `At ${formatRate(h.savings_rate)} a year, every $100 earns ${h.per_100_exact ? '' : 'about '}${shortAmount(h.per_100_cents)} in a year.`,
@@ -90,12 +91,12 @@ export function useRateHelp(view: KidView, refresh?: unknown): RateHelp | null {
   const [help, setHelp] = useState<RateHelp | null>(null);
   useEffect(() => {
     let alive = true;
-    void demoRead<RateHelp>('kid_rate_help', { p_account_id: view.accountId }).then(({ data }) => {
+    void demoRead<RateHelp>('kid_rate_help', view.who).then(({ data }) => {
       if (alive && data) setHelp(data);
     });
     return () => {
       alive = false;
     };
-  }, [view.accountId, refresh]);
+  }, [view, refresh]);
   return help;
 }

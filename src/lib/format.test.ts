@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { daysBetween, formatDate, formatPct, formatRate, termLabel, termWords } from './format';
+import { daysBetween, formatPct, formatRate, termLabel, termWords } from './format';
 
 describe('formatRate', () => {
   it.each([
@@ -40,14 +40,9 @@ describe('terms', () => {
 });
 
 describe('dates', () => {
-  it('formats as "Oct 7"', () => {
-    expect(formatDate('2101-10-07')).toBe('Oct 7');
-    expect(formatDate('2101-10-07', 2101)).toBe('Oct 7');
-    expect(formatDate('2102-01-04', 2101)).toBe('Jan 4, 2102');
-  });
   it('counts whole days, across month ends and leap days', () => {
-    expect(daysBetween('2101-10-01', '2101-10-07')).toBe(6);
-    expect(daysBetween('2104-02-28', '2104-03-01')).toBe(2);
-    expect(daysBetween('2101-10-07', '2101-10-01')).toBe(-6);
+    expect(daysBetween('2117-10-01', '2117-10-07')).toBe(6);
+    expect(daysBetween('2116-02-28', '2116-03-01')).toBe(2);
+    expect(daysBetween('2117-10-07', '2117-10-01')).toBe(-6);
   });
 });

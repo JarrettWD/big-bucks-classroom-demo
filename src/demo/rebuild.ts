@@ -80,7 +80,7 @@ export function snapshotDay(days: number[], day: number): number {
 }
 export const yearPath = (id: string, year: number) =>
   `students/${encodeURIComponent(id)}/y${String(year).padStart(2, '0')}.json`;
-const yearOf = (first: string, date: string) =>
+export const yearOf = (first: string, date: string) =>
   Number(date.slice(0, 4)) - Number(first.slice(0, 4)) + 1;
 
 function at(changes: Changes, read: string, day: number): unknown {
@@ -215,6 +215,25 @@ function closes(p: PricesFile, first: string, fund: string, from: number, to: nu
   return f.days.flatMap((n, i) =>
     n >= from && n <= to ? [{ d: dateOf(first, n), c: f.closes[i] }] : [],
   );
+}
+
+/** The big-move notes in a range of days, each with the fund's change that day, in %. */
+export function bigMarketDays(
+  p: PricesFile,
+  first: string,
+  fund: string,
+  from: number,
+  to: number,
+) {
+  const f = p.funds[fund];
+  if (!f) return [];
+  return f.notes
+    .filter(([n]) => n >= from && n <= to)
+    .map(([n, text]) => {
+      const i = f.days.indexOf(n);
+      const pct = i > 0 ? change(f.closes[i], f.closes[i - 1]) : null;
+      return { d: dateOf(first, n), body: p.note_texts[text], change_pct: pct };
+    });
 }
 
 // ---------------------------------------------------------------- one read

@@ -1,6 +1,7 @@
 // How each line of the student's history reads. The data groups the ledger into lines
 // (my_activity) and decides every amount; this only chooses the words and icon.
 
+import { rewordDates } from '../../lib/classTime';
 import { formatCents } from '../../lib/money';
 import { formatRate, termLabel } from '../../lib/format';
 import { fundLabel } from '../fundNames';
@@ -42,12 +43,16 @@ const fund = (id: string | null) => fundLabel(id);
 const gic = (r: ActivityRow) => (r.gic_term ? `${termLabel(r.gic_term)} GIC` : 'GIC');
 const at = (r: ActivityRow) => (r.rate !== null ? ` at ${formatRate(r.rate)}` : '');
 
+/** The line's note as the student reads it: its dates in class time. */
+export const noteOf = (r: ActivityRow) => (r.note ? rewordDates(r.note, r.on_day) : null);
+
 /** A correction's title names what it fixes. */
 export function correctionTitle(r: ActivityRow): string {
   if (!r.fixes) return 'A correction';
-  return r.fixes.startsWith('your question')
-    ? `A correction · about ${r.fixes}`
-    : `A correction · fixes ${r.fixes}`;
+  const fixes = rewordDates(r.fixes, r.on_day);
+  return fixes.startsWith('your question')
+    ? `A correction · about ${fixes}`
+    : `A correction · fixes ${fixes}`;
 }
 
 /** A correction to a fund's close: its key is fix:close:<fund>:<day>:<what>. */
@@ -141,7 +146,7 @@ export function describeActivity(r: ActivityRow): ActivityLine {
         ...base,
         icon: '🛠️',
         title: correctionTitle(r),
-        detail: closeFix ? null : r.note,
+        detail: closeFix ? null : noteOf(r),
         amount:
           closeFix && c === 0 && r.units !== null
             ? `+${Number(r.units).toFixed(8)} units` // 8 places, never 3.7e-7
@@ -168,7 +173,7 @@ export function describeActivity(r: ActivityRow): ActivityLine {
           r.request_type === 'withdraw'
             ? 'Your teacher said not this time (money out)'
             : 'Your teacher said not this time (money in)',
-        detail: r.note ? `Your teacher says: “${r.note}”` : null,
+        detail: r.note ? `Your teacher says: “${noteOf(r)}”` : null,
         amount: money(),
         tone: 'declined',
       };
@@ -214,7 +219,7 @@ function pending(r: ActivityRow, amount: string): Omit<ActivityLine, 'key' | 'da
       return {
         icon: '⏳',
         title: `Buying ${fund(r.fund_id)}`,
-        detail: r.note ?? 'Waiting for the market close',
+        detail: noteOf(r) ?? 'Waiting for the market close',
         amount,
         tone: 'waiting',
       };
@@ -222,7 +227,7 @@ function pending(r: ActivityRow, amount: string): Omit<ActivityLine, 'key' | 'da
       return {
         icon: '⏳',
         title: `Selling ${fund(r.fund_id)}`,
-        detail: r.note ?? 'Waiting for the market close',
+        detail: noteOf(r) ?? 'Waiting for the market close',
         amount: amount || 'All of it',
         tone: 'waiting',
       };

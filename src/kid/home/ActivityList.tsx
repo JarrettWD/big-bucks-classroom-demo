@@ -5,11 +5,11 @@
 
 import { useEffect, useId, useState } from 'react';
 import { demoRead } from '../../demo/demoData';
-import { formatDate } from '../../lib/format';
+import { formatDay } from '../../lib/classTime';
 import { useKid } from '../KidShell';
 import { TEXT as LEARN } from '../learn/learnText';
 import '../learn/Learn.css';
-import { describeActivity, isCloseFix, type ActivityRow } from './activityText';
+import { describeActivity, isCloseFix, noteOf, type ActivityRow } from './activityText';
 
 /** Lines whose note is the working ("$100.00 × 5.0% × 12/12 = $5.00"). */
 const WORKING_KINDS = new Set([
@@ -22,7 +22,7 @@ const WORKING_KINDS = new Set([
   'penalty',
 ]);
 
-export function ActivityList({ rows, thisYear }: { rows: ActivityRow[]; thisYear: number }) {
+export function ActivityList({ rows }: { rows: ActivityRow[] }) {
   const { view, summary } = useKid();
   // Why the student sold, on each sale line (their own words, when they wrote any).
   const [why, setWhy] = useState<Map<number, string>>(new Map());
@@ -30,11 +30,11 @@ export function ActivityList({ rows, thisYear }: { rows: ActivityRow[]; thisYear
   useEffect(() => {
     if (!reflections) return;
     let live = true;
-    void demoRead<{ request_id: number; text: string }[]>('kid_reflections', {
-      p_account_id: view.accountId,
-    }).then(({ data }) => {
-      if (live && data) setWhy(new Map(data.map((x) => [x.request_id, x.text])));
-    });
+    void demoRead<{ request_id: number; text: string }[]>('kid_reflections', view.who).then(
+      ({ data }) => {
+        if (live && data) setWhy(new Map(data.map((x) => [x.request_id, x.text])));
+      },
+    );
     return () => {
       live = false;
     };
@@ -48,7 +48,7 @@ export function ActivityList({ rows, thisYear }: { rows: ActivityRow[]; thisYear
     <ul className="activity">
       {rows.map((r) => {
         const line = describeActivity(r);
-        const working = (WORKING_KINDS.has(r.kind) || isCloseFix(r)) && r.note ? r.note : null;
+        const working = WORKING_KINDS.has(r.kind) || isCloseFix(r) ? noteOf(r) : null;
         const isOpen = open === line.key;
         const panel = `${id}-${line.key}`;
         const text = (
@@ -64,7 +64,7 @@ export function ActivityList({ rows, thisYear }: { rows: ActivityRow[]; thisYear
                   {LEARN.whyISold} {why.get(r.request_id)}
                 </span>
               )}
-              <span className="activity__date">{formatDate(line.day, thisYear)}</span>
+              <span className="activity__date">{formatDay(line.day)}</span>
             </span>
             {line.amount && <span className="activity__amount">{line.amount}</span>}
           </>

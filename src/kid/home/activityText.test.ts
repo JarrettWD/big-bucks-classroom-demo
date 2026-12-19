@@ -3,8 +3,8 @@ import { describeActivity, type ActivityRow } from './activityText';
 
 const row = (r: Partial<ActivityRow>): ActivityRow => ({
   item_key: 'k',
-  at: '2101-10-01T06:00:00Z',
-  on_day: '2101-10-01',
+  at: '2117-10-01T06:00:00Z',
+  on_day: '2117-10-01',
   kind: 'deposit',
   request_type: null,
   amount_cents: 1000,
@@ -147,7 +147,7 @@ describe('history lines', () => {
     const line = describeActivity(
       row({
         kind: 'correction',
-        item_key: 'fix:close:tech:2101-11-05:35',
+        item_key: 'fix:close:tech:2117-11-05:35',
         amount_cents: 0,
         units: '0.00003646',
         note: 'The Tech Fund close for Nov 5 was fixed to $647.05. …',
@@ -156,7 +156,7 @@ describe('history lines', () => {
     );
     expect(line.amount).toBe('+0.00003646 units');
     expect(line.detail).toBeNull();
-    expect(line.title).toBe('A correction · fixes Bought Tech Fund on Nov 5');
+    expect(line.title).toBe('A correction · fixes Bought Tech Fund on Year 3, Month 11, day 5');
     expect(line.tone).toBe('in');
   });
 
@@ -165,7 +165,7 @@ describe('history lines', () => {
       describeActivity(
         row({
           kind: 'correction',
-          item_key: 'fix:close:big:2102-03-10:7',
+          item_key: 'fix:close:big:2118-03-10:7',
           amount_cents: 0,
           units: 3.7e-7,
         }),
@@ -176,13 +176,13 @@ describe('history lines', () => {
   it('a corrected-close money line shows its cents', () => {
     expect(
       describeActivity(
-        row({ kind: 'correction', item_key: 'fix:close:canada:2102-03-12:9', amount_cents: 6 }),
+        row({ kind: 'correction', item_key: 'fix:close:canada:2118-03-12:9', amount_cents: 6 }),
       ).amount,
     ).toBe('+$0.06');
   });
 
   it('every line keeps the date the data gave it', () => {
-    expect(describeActivity(row({ on_day: '2101-09-05' })).day).toBe('2101-09-05');
+    expect(describeActivity(row({ on_day: '2117-09-05' })).day).toBe('2117-09-05');
   });
 });
 
@@ -191,10 +191,10 @@ describe('a correction names what it fixes', () => {
     describeActivity(row({ kind: 'correction', amount_cents: 124, note: 'Short', fixes }));
   it('in its title', () => {
     expect(fix('Savings interest on Oct 1').title).toBe(
-      'A correction · fixes Savings interest on Oct 1',
+      'A correction · fixes Savings interest on Year 3, Month 10, day 1',
     );
     expect(fix('your question from Oct 3').title).toBe(
-      'A correction · about your question from Oct 3',
+      'A correction · about your question from Year 3, Month 10, day 3',
     );
     expect(fix(null).title).toBe('A correction');
     expect(fix('Savings interest on Oct 1').detail).toBe('Short');

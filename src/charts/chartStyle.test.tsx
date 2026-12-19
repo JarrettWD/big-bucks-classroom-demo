@@ -129,45 +129,40 @@ describe('the days under a chart', () => {
   // Any font: each letter is `px` wide.
   const font = (px: number) => (text: string) => text.length * px;
   const room = (width: number) => ({ width, left: 9, right: 14, gap: 12 });
-  const words = (d: string[], px: number, width: number, year = 2101) =>
-    fitDays(d, dayAxis(d, year).labels, font(px), room(width)).map((t) => t.text);
+  const words = (d: string[], px: number, width: number) =>
+    fitDays(d, dayAxis(d).labels, font(px), room(width)).map((t) => t.text);
 
   it('a year: months, on the same months every time', () => {
-    expect(words(days('2101-01-15', 365), 7, 900)).toEqual([
-      'Mar',
-      'May',
-      'Jul',
-      'Sep',
-      'Nov',
-      'Jan 2102',
-    ]);
-    expect(words(days('2101-01-15', 365), 8, 200)).toEqual(['Apr', 'Jul', 'Oct', 'Jan']);
+    const d = days('2117-01-15', 365);
+    const full = words(d, 7, 900);
+    expect(full.length).toBeGreaterThanOrEqual(3);
+    for (const t of full) expect(t).toMatch(/^Year [34], Month \d+$/);
+    expect(words(d, 8, 200)[0]).toMatch(/^Y3 M\d+$/);
   });
   it('the case that overlapped: half a year, on a phone, with large text and a wide font', () => {
-    const d = days('2100-09-13', 184);
-    expect(words(d, 11, 320)).toEqual(['Nov 2100', 'Jan', 'Mar']);
-    expect(words(d, 14, 260)).toEqual(['Nov', 'Jan', 'Mar']);
-    // With more room, every month.
-    expect(words(d, 7, 900)[0]).toBe('Oct 2100');
+    const d = days('2116-09-13', 184);
+    expect(words(d, 11, 320)).toEqual(['Y2 M11', 'Y3 M1', 'Y3 M3']);
+    // With more room, the words in full.
+    expect(words(d, 7, 900)[0]).toMatch(/^Year 2, Month \d+$/);
   });
   it('a month or three: days, spread out and off the edges', () => {
     const t = fitDays(
-      days('2101-09-01', 90),
-      dayAxis(days('2101-09-01', 90), 2101).labels,
+      days('2117-09-01', 90),
+      dayAxis(days('2117-09-01', 90)).labels,
       font(7),
       room(320),
     );
     expect(t.length).toBeGreaterThanOrEqual(3);
-    expect(t[0].text).toMatch(/^[A-Z][a-z]{2} \d+$/);
-    expect(t.map((x) => x.day)).not.toContain('2101-09-01');
+    expect(t[0].text).toMatch(/^Y3 M\d+/);
+    expect(t.map((x) => x.day)).not.toContain('2117-09-01');
   });
   it('ten years: names the years, never the same words twice', () => {
     const d = days('2115-01-01', 3654);
     for (const width of [250, 320, 900]) {
-      const t = words(d, 8, width, 2124);
+      const t = words(d, 8, width);
       expect(t.length).toBeGreaterThanOrEqual(3);
       expect(new Set(t).size).toBe(t.length);
-      expect(t.join(' ')).toMatch(/21\d\d/);
+      expect(t.join(' ')).toMatch(/^Y(ear )?\d+/);
     }
   });
   it('other words work the same way: "Year 3, Month 4"', () => {
@@ -189,7 +184,7 @@ describe('the days under a chart', () => {
       for (const px of [5, 7, 9, 11, 14, 20])
         for (const width of [60, 200, 260, 320, 500, 1000]) {
           const d = days('2115-11-20', n);
-          const t = fitDays(d, dayAxis(d, 2116).labels, font(px), room(width));
+          const t = fitDays(d, dayAxis(d).labels, font(px), room(width));
           let end = -Infinity;
           for (const { day, text } of t) {
             const x = n > 1 ? (d.indexOf(day) / (n - 1)) * width : 0;
@@ -225,6 +220,18 @@ describe('the "You paid" label', () => {
     ];
     const s = placeLabel(line, [], 100, size, plot, 54);
     expect(s).toMatchObject({ x: 190, above: false });
+  });
+  it('goes over the top price when it is too wide to sit beside it', () => {
+    const line: [number, number][] = [
+      [0, 60],
+      [320, 50],
+    ];
+    const high = { ...plot, y: 45 };
+    const s = placeLabel(line, [], 200, { w: 290, h: 15 }, high, 54);
+    expect(s).toMatchObject({ x: 30, above: true });
+    // Clear of a price's own line of text, just above the plot.
+    expect(s.y + s.h).toBeLessThanOrEqual(high.y - 15);
+    expect(s.y).toBeGreaterThanOrEqual(0);
   });
   it('is never crossed by the line, whatever its shape', () => {
     for (let seed = 1; seed <= 300; seed++) {

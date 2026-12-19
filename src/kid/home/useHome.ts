@@ -76,7 +76,10 @@ export interface HomeData {
   balances: Balances;
   gics: Gic[];
   funds: Fund[];
+  /** The last few lines, newest first. */
   activity: ActivityRow[];
+  /** fund → the day it was last sold, for the funds sold and not owned now. */
+  soldOn: Record<string, string>;
   rates: Rate[];
   notices: Notice[];
   updating: boolean;
@@ -84,19 +87,32 @@ export interface HomeData {
 
 export const isWaiting = (g: Gic) => g.status === 'matured' && g.maturity_choice === null;
 
+/** When each fund that's all sold was sold: its newest sale (the lines are newest first). */
+export function soldDays(
+  funds: Pick<Fund, 'fund_id' | 'owned'>[],
+  lines: Pick<ActivityRow, 'kind' | 'fund_id' | 'on_day'>[],
+): Record<string, string> {
+  return Object.fromEntries(
+    funds.flatMap((f) => {
+      const sale = lines.find((l) => l.kind === 'fund_sell' && l.fund_id === f.fund_id);
+      return !f.owned && sale ? [[f.fund_id, sale.on_day]] : [];
+    }),
+  );
+}
+
 export async function loadHome(view: KidView): Promise<HomeData> {
-  const p = { p_account_id: view.accountId };
+  const p = view.who;
   const [today, bal, gics, funds, activity, rates, notices, updating, closeDays] =
     await Promise.all([
-      demoRead<string>('app_today'),
+      demoRead<string>('app_today', p),
       demoRead<Balances>('balances', p),
       demoRead<Gic[]>('home_gics', p),
       demoRead<Fund[]>('fund_overview', p),
-      demoRead<ActivityRow[]>('my_activity', { ...p, p_limit: 5 }),
-      demoRead<Rate[]>('current_rates'),
+      demoRead<ActivityRow[]>('my_activity', p),
+      demoRead<Rate[]>('current_rates', p),
       demoRead<Notice[]>('unread_notices', p),
       demoRead<boolean>('figures_updating', p),
-      demoRead<CloseDays>('kid_close_days'),
+      demoRead<CloseDays>('kid_close_days', p),
     ]);
   const failed = [today, bal, gics, funds, activity, rates, notices, updating, closeDays].find(
     (r) => r.error,
@@ -108,7 +124,8 @@ export async function loadHome(view: KidView): Promise<HomeData> {
     balances: bal.data as Balances,
     gics: gics.data ?? [],
     funds: funds.data ?? [],
-    activity: activity.data ?? [],
+    activity: (activity.data ?? []).slice(0, 5),
+    soldOn: soldDays(funds.data ?? [], activity.data ?? []),
     rates: rates.data ?? [],
     notices: notices.data ?? [],
     updating: updating.data === true,

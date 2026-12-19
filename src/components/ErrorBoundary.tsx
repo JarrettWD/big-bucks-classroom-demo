@@ -7,11 +7,25 @@ import { useLocation } from 'react-router-dom';
 import { BOUNDARY_TEXT } from './errorText';
 import './ErrorBoundary.css';
 
-class Boundary extends Component<{ children: ReactNode }, { failed: boolean }> {
-  state = { failed: false };
+interface Props {
+  page: string;
+  children: ReactNode;
+}
+interface State {
+  failed: boolean;
+  page: string;
+}
+class Boundary extends Component<Props, State> {
+  state: State = { failed: false, page: this.props.page };
 
-  static getDerivedStateFromError(): { failed: boolean } {
+  static getDerivedStateFromError(): Partial<State> {
     return { failed: true };
+  }
+
+  // Another page: try again. Only a failure is cleared; what's drawn stays, so the class clock
+  // keeps its day from screen to screen.
+  static getDerivedStateFromProps({ page }: Props, state: State): State | null {
+    return page === state.page ? null : { failed: false, page };
   }
 
   componentDidCatch(error: Error, info: ErrorInfo): void {
@@ -38,8 +52,8 @@ class Boundary extends Component<{ children: ReactNode }, { failed: boolean }> {
   }
 }
 
-/** One boundary per page: moving to another page starts fresh. */
+/** Moving to another page clears a failure. */
 export function ScreenBoundary({ children }: { children: ReactNode }) {
   const { pathname } = useLocation();
-  return <Boundary key={pathname}>{children}</Boundary>;
+  return <Boundary page={pathname}>{children}</Boundary>;
 }

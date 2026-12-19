@@ -1,15 +1,17 @@
-// Whose screens these are: the demo student picked on the welcome screen. Every read
-// goes through demoRead (src/demo/demoData.ts) with this student's id as p_account_id.
+// Whose screens these are, and on which day: the plan picked on the welcome screen and the class
+// clock's day. Every read goes through demoRead (src/demo/demoData.ts) with `who`.
 
 import { createContext, useContext } from 'react';
+import type { Plan } from '../demo/plans';
 
 export interface KidView {
-  /** The demo student's id (class.json), passed to demoRead as p_account_id. */
-  accountId: string;
-  /** Their name, as on "Hi, …!". */
-  name: string;
-  /** Where their screens live: "/kid". */
-  base: string;
+  plan: Plan;
+  /** The snapshot on screen. */
+  day: number;
+  /** The student and the day, as every read takes them. A new object whenever either changes. */
+  who: { p_account_id: string; p_day: number };
+  /** The address of one of the student's screens ('' is Home), keeping the plan and the day. */
+  to: (screen: string, more?: Record<string, string>) => string;
 }
 
 export const KidViewContext = createContext<KidView | null>(null);

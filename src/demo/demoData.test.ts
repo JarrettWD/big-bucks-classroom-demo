@@ -2,19 +2,14 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import {
-  clearDemoCache,
-  dayFromAddress,
-  demoRead,
-  demoReveal,
-  DEMO_READS,
-  OPENING_DAY,
-  setDemoDay,
-} from './demoData';
+import { clearDemoCache, demoRead, demoReveal, DEMO_READS } from './demoData';
 
 const DATA = join(__dirname, '..', '..', 'public', 'demo-data');
 const asked: string[] = [];
 const P = { p_account_id: 's04' };
+/** The class clock's day for get(). */
+let clock = 1;
+const setDay = (n: number) => void (clock = n);
 
 beforeEach(() => {
   asked.length = 0;
@@ -26,25 +21,13 @@ beforeEach(() => {
   });
 });
 afterEach(() => {
-  setDemoDay(OPENING_DAY);
   vi.unstubAllGlobals();
 });
 async function get<T>(fn: string, args = {}): Promise<T> {
-  const { data, error } = await demoRead<T>(fn, args);
+  const { data, error } = await demoRead<T>(fn, { p_day: clock, ...args });
   expect(error, fn).toBeNull();
   return data as T;
 }
-
-describe('?day= in the address', () => {
-  it('takes a day number', () => {
-    expect(dayFromAddress('?day=1900')).toBe(1900);
-    expect(dayFromAddress('?g=funds&day=7')).toBe(7);
-  });
-  it.each(['', '?day=', '?day=0', '?day=-3', '?day=2.5', '?day=abc', '?day=1e3', '?g=mix'])(
-    'ignores "%s"',
-    (search) => expect(dayFromAddress(search)).toBeNull(),
-  );
-});
 
 describe('the day', () => {
   it.each([
@@ -55,19 +38,19 @@ describe('the day', () => {
     [3654, '2125-01-01'],
     [99999, '2125-01-01'], // past the end: the last day
   ])('day %i shows %s', async (day, date) => {
-    setDemoDay(day);
+    setDay(day);
     expect(await get('app_today')).toBe(date);
   });
 
   it('crosses into a new year before its first snapshot', async () => {
     // Day 366 is Jan 1 of Year 2; that week's snapshot is from Year 1.
-    setDemoDay(366);
+    setDay(366);
     expect(String(await get('app_today')).slice(0, 4)).toBe('2115');
     expect(await get('balances', P)).toHaveProperty('total_worth_cents');
   });
 
   it('cuts every list at that day, and asks for the dates wanted', async () => {
-    setDemoDay(400);
+    setDay(400);
     const today = await get<string>('app_today');
     const daily = await get<{ balance_date: string }[]>('daily_balances', {
       ...P,
@@ -110,7 +93,7 @@ describe('the day', () => {
   });
 
   it('pages the history without gaps or repeats', async () => {
-    setDemoDay(3654);
+    setDay(3654);
     const every = await get<{ item_key: string }[]>('my_activity', P);
     const pages = [];
     for (let at = 0; at < every.length; at += 30)
@@ -126,20 +109,20 @@ describe('the day', () => {
 describe('what was paid for a unit', () => {
   type Paid = { paid_cents: number; cost_cents: number; units: number } | null;
   it('is the cost over the units, and nothing once they’re sold', async () => {
-    setDemoDay(1900);
+    setDay(1900);
     const p = { ...P, p_fund_id: 'big' };
     const paid = (await get<Paid>('kid_fund_paid', p))!;
     expect(paid.cost_cents).toBe(20_000);
     expect(paid.paid_cents).toBe(Math.round(paid.cost_cents / paid.units));
-    setDemoDay(1950);
+    setDay(1950);
     expect(await get('kid_fund_paid', p)).toBeNull();
   });
 });
 
 describe('every read', () => {
-  it('answers on the first, opening and last day', async () => {
-    for (const day of [1, OPENING_DAY, 3654]) {
-      setDemoDay(day);
+  it('answers on the first, a middle and the last day', async () => {
+    for (const day of [1, 183, 3654]) {
+      setDay(day);
       for (const fn of DEMO_READS)
         await get(fn, { ...P, p_fund_id: 'tech', p_month: '2115-01-01', p_from: '2115-01-01' });
     }
@@ -147,11 +130,14 @@ describe('every read', () => {
   it('says so when a read or student doesn’t exist', async () => {
     vi.spyOn(console, 'warn').mockImplementation(() => undefined);
     expect((await demoRead('nothing')).error).not.toBeNull();
-    expect((await demoRead('balances')).error).not.toBeNull();
+    // Every read says which day it's for.
+    expect((await demoRead('balances', P)).error).not.toBeNull();
+    expect((await demoRead('balances', { p_day: 1 })).error).not.toBeNull();
   });
   it('never loads the reveal unless it’s asked for', async () => {
-    setDemoDay(3654);
-    for (const fn of DEMO_READS) await demoRead(fn, { ...P, p_fund_id: 'big' });
+    setDay(3654);
+    for (const fn of DEMO_READS)
+      await demoRead(fn, { ...P, p_day: 3654, p_from: '2115-01-01', p_fund_id: 'big' });
     expect(asked).not.toContain('reveal.json');
     expect((await demoReveal()).years).toHaveLength(10);
     expect(asked).toContain('reveal.json');

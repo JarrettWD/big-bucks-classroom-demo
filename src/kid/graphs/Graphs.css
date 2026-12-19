@@ -125,6 +125,10 @@
   line-height: 1.45;
 }
 
+.graph__all {
+  align-self: flex-start;
+}
+
 /* Ranges, $ / %, which fund */
 .graph__controls {
   display: flex;

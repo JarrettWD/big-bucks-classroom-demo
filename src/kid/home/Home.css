@@ -451,8 +451,8 @@
   height: 2rem;
 }
 /* Narrow screens or large text: the change goes under the name, and a long change wraps
-   rather than pushing the row past the screen edge. 22rem grows with the text size. */
-@container (max-width: 22rem) {
+   rather than pushing the row past the screen edge. 36rem grows with the text size. */
+@container (max-width: 36rem) {
   .fund {
     grid-template-areas:
       'dot text'

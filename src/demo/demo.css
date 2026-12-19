@@ -1,4 +1,4 @@
-/* The demo's own screens: the banner, the welcome screen and the student picker.
+/* The demo's own screens: the banner, the welcome screen and the plan picker.
    Sizes in rem so large text scales everything; nothing has a fixed height. */
 
 .demo-banner {
@@ -59,54 +59,49 @@
 .welcome__body {
   font-size: 1.1rem;
 }
-.welcome__students {
+.welcome__plans {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 11rem), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
   gap: 0.75rem;
   margin: 0;
   padding: 0;
   list-style: none;
 }
-.welcome__student {
+.plan {
   display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  min-height: 64px;
-  padding: 0.5rem 0.75rem;
-  border: 2px solid var(--bb-purple-tint);
+  flex-direction: column;
+  gap: 0.5rem;
+  height: 100%;
+  padding: 0.9rem 1rem;
+  border: 2px solid var(--bb-purple-soft);
   border-radius: 16px;
   color: var(--bb-ink);
   text-decoration: none;
-  font-weight: 700;
-  font-size: 1.15rem;
-}
-.welcome__student:hover {
-  border-color: var(--bb-purple);
-}
-.welcome__initial {
-  flex: none;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 56px;
-  height: 56px;
-  border-radius: 50%;
-  background: var(--bb-purple);
-  color: var(--bb-white);
-  font-family: var(--bb-font-heading);
-  font-size: 1.5rem;
-}
-.welcome__name {
-  min-width: 0;
   overflow-wrap: anywhere;
 }
-.welcome__retry {
-  justify-self: start;
-  min-height: 48px;
-  padding: 0 1.25rem;
-  border: 0;
-  border-radius: 12px;
-  background: var(--bb-purple);
-  color: var(--bb-white);
-  font-weight: 700;
+.plan:hover {
+  border-color: var(--bb-purple);
+}
+.plan__name {
+  font-family: var(--bb-font-heading);
+  font-weight: 600;
+  font-size: 1.3rem;
+  color: var(--bb-purple);
+}
+.plan__bar {
+  display: flex;
+  gap: 3px;
+  height: 14px;
+}
+.plan__bar span {
+  min-width: 6px;
+  border: 1.5px solid var(--bb-outline);
+  border-radius: 6px;
+}
+.plan__split {
+  line-height: 1.5;
+}
+.plan__part {
+  font-weight: 600;
+  white-space: nowrap;
 }

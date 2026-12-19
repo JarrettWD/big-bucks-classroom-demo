@@ -17,25 +17,19 @@ export default function Badges() {
   const { view, summary } = useKid();
   const look = summary.look;
   const [data, setData] = useState<BadgeData | null>(null);
-  const [year, setYear] = useState<number | undefined>(undefined);
   const [msg, setMsg] = useState('');
 
   useEffect(() => {
     let live = true;
-    void Promise.all([
-      demoRead<BadgeData>('kid_badges', { p_account_id: view.accountId }),
-      demoRead<string>('app_today'),
-    ]).then(([b, today]) => {
-      if (!live) return;
-      setData(b.data);
-      if (today.data) setYear(Number(today.data.slice(0, 4)));
+    void demoRead<BadgeData>('kid_badges', view.who).then((b) => {
+      if (live) setData(b.data);
     });
     return () => {
       live = false;
     };
   }, [view]);
 
-  if (look && !look.badges_on) return <Navigate to={view.base} replace />;
+  if (look && !look.badges_on) return <Navigate to={view.to('')} replace />;
   if (!data) return <div className="look" aria-busy="true" aria-label="Loading your badges" />;
 
   const kinds = new Map(data.kinds.map((k) => [k.key, k]));
@@ -80,9 +74,7 @@ export default function Badges() {
                       {k.name}
                       {b.badge === 'gic_ladder' && <Explain term="GIC ladder" />}
                     </h3>
-                    <p className="badge__date">
-                      {earnedOn(b.earned_on, year ?? Number(b.earned_on.slice(0, 4)))}
-                    </p>
+                    <p className="badge__date">{earnedOn(b.earned_on)}</p>
                     <p className="badge__line">{k.earned_line}</p>
                     {canWear &&
                       (look!.accessory === b.accessory ? (

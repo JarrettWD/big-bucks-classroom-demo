@@ -1,0 +1,83 @@
+/* The class clock bar. Sizes in rem, and the buttons wrap, so large text and wide fonts only
+   make it taller. */
+.clock {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem 1rem;
+  padding: 0.5rem 1rem;
+  background: var(--bb-white);
+  color: var(--bb-ink);
+  border-bottom: 1px solid var(--bb-purple-tint);
+}
+.clock p {
+  margin: 0;
+}
+.clock__now {
+  flex: 1 1 15rem;
+  min-width: 0;
+}
+.clock__label {
+  color: var(--bb-ink-soft);
+  font-size: 0.85rem;
+}
+.clock__time {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.5rem;
+  font-variant-numeric: tabular-nums;
+}
+.clock__month {
+  font-family: var(--bb-font-heading);
+  font-weight: 600;
+  font-size: 1.3rem;
+}
+.clock__day {
+  color: var(--bb-ink-soft);
+  font-size: 0.95rem;
+}
+/* The teaching moment this day is. */
+.clock__moment {
+  padding: 0 0.6rem;
+  border-radius: 999px;
+  background: var(--bb-gold);
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+.clock__btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+.clock__btn {
+  flex: 1 0 auto;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0.25rem 0.7rem;
+  border: 2px solid var(--bb-purple-soft);
+  border-radius: 12px;
+  background: var(--bb-white);
+  color: var(--bb-ink);
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+.clock__btn:hover {
+  border-color: var(--bb-purple);
+}
+.clock__btn--play {
+  min-width: 5.5rem; /* the same width as "Pause", so nothing moves */
+  border-color: var(--bb-purple);
+  background: var(--bb-purple);
+  color: var(--bb-white);
+}
+.clock__btn[aria-disabled='true'] {
+  border-color: var(--bb-purple-tint);
+  background: var(--bb-page);
+  color: var(--bb-ink-soft);
+  cursor: default;
+}
+.clock__btn:focus-visible {
+  outline-color: var(--bb-ink);
+}

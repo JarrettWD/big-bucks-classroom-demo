@@ -277,6 +277,20 @@ export interface FundPaid {
   units: number | string;
 }
 
+/** big_market_days: a day the fund moved a lot, and by how much. */
+export interface BigDay {
+  d: string;
+  body: string;
+  change_pct: number | null;
+}
+export const FEW_DAYS = 5;
+/** The few biggest moves, up or down, in date order. */
+export function biggestDays(days: BigDay[]): BigDay[] {
+  const size = (n: BigDay) => Math.abs(n.change_pct ?? 0);
+  const few = [...days].sort((a, b) => size(b) - size(a)).slice(0, FEW_DAYS);
+  return days.filter((n) => few.includes(n));
+}
+
 export interface FundRow {
   day: string;
   close: number;

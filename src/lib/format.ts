@@ -1,8 +1,5 @@
-// Display formats for rates, percents, terms and dates, so a rate or date reads the
-// same everywhere. Text only, never arithmetic on money. Dates come from the demo
-// data as YYYY-MM-DD; the browser never converts times to dates itself.
-
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+// Display formats for rates, percents and terms, so a rate reads the
+// same everywhere. Text only, never arithmetic on money. (Dates: classTime.ts.)
 
 /** A rate ("2.500", 1.75) → "2.5%", "1.75%", "5.0%". */
 export function formatRate(rate: string | number): string {
@@ -37,14 +34,6 @@ export function termWords(months: number): string {
   if (months === 12) return '1 year';
   if (months === 24) return '2 years';
   return months === 1 ? '1 month' : `${months} months`;
-}
-
-/** "2101-10-07" → "Oct 7" (or "Jan 4, 2102" when it isn't this year). */
-export function formatDate(day: string, thisYear?: number): string {
-  const m = day.match(/^(\d{4})-(\d{2})-(\d{2})/);
-  if (!m) throw new Error(`Not a date: "${day}"`);
-  const text = `${MONTHS[Number(m[2]) - 1]} ${Number(m[3])}`;
-  return thisYear !== undefined && Number(m[1]) !== thisYear ? `${text}, ${m[1]}` : text;
 }
 
 /** Whole days from one date to another (both YYYY-MM-DD). */

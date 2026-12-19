@@ -1,9 +1,11 @@
-// The fixed demo summary for the picked student: their look, view mode and feature
-// switches, read once through demoRead. This replaces Big Bucks' signed-in summary.
+// The fixed demo summary for the plan on screen: its look, view mode and feature switches, read
+// once through demoRead. This replaces Big Bucks' signed-in summary. It's the plan's HOLD student's
+// whatever is decided in the drop, so the screens keep their look.
 // The view mode can be switched while the page is open; nothing is saved.
 
 import { useEffect, useState } from 'react';
 import { demoRead, type DemoStudent } from './demoData';
+import type { Plan } from './plans';
 
 export type ViewMode = 'basic' | 'detailed';
 
@@ -26,7 +28,8 @@ interface Loaded {
   error: boolean;
 }
 
-export function useDemoSummary(accountId: string): KidSummary {
+export function useDemoSummary(plan: Plan): KidSummary {
+  const accountId = plan.hold;
   const [loaded, setLoaded] = useState<Loaded | null>(null);
   const [mode, setMode] = useState<{ id: string; mode: ViewMode } | null>(null);
 
@@ -56,7 +59,7 @@ export function useDemoSummary(accountId: string): KidSummary {
   return {
     loading: !current,
     error: current?.error ?? false,
-    look: current?.look ?? null,
+    look: current ? (plan.look ?? current.look) : null,
     viewMode: mode?.id === accountId ? mode.mode : (current?.viewMode ?? 'detailed'),
     setViewMode: (m) => setMode({ id: accountId, mode: m }),
     features: current?.features ?? {},

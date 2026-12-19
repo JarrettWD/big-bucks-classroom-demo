@@ -5,10 +5,6 @@ import '@fontsource/fredoka/500.css';
 import '@fontsource/fredoka/600.css';
 import './styles/theme.css';
 import App from './App';
-import { dayFromAddress, setDemoDay } from './demo/demoData';
-
-const day = dayFromAddress(window.location.search);
-if (day) setDemoDay(day);
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

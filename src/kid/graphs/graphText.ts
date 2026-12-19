@@ -1,10 +1,11 @@
 // Every word on the Graphs tab, in one place.
 
 import { formatCents, toCents, type Cents } from '../../lib/money';
-import { formatDate } from '../../lib/format';
+import { formatPct } from '../../lib/format';
+import { AXIS, dayPhrase } from '../../lib/classTime';
 import type { DayLabel } from '../../charts/chartStyle';
-import type { FundRange, GraphName, GraphTab, WorthRange } from './graphData';
-import { formatPrice, signedPct } from './graphData';
+import type { BigDay, FundRange, GraphName, GraphTab, WorthRange } from './graphData';
+import { FEW_DAYS, formatPrice, signedPct } from './graphData';
 
 export const TITLE = 'Graphs';
 
@@ -80,18 +81,13 @@ export const FUND_GROUP = 'Which fund?';
 
 /**
  * The days under a chart, and the ways to write one, fullest first; the chart takes the fullest
- * that fits. Over more than about 3 months it names months, not days. Another calendar ("Year 3,
- * Month 4", then "Y3 M4", then "Year 3") only has to change the words here.
+ * that fits. Over more than about 3 months it names months ("Year 3, Month 4", "Y3 M4", "Year 3").
+ * Over less there'd be one or two months to name, so it tries the days first.
  */
-export function dayAxis(days: string[], year: number): { days: string[]; labels: DayLabel[] } {
-  const day = (d: string) => formatDate(d, year);
-  const dayOnly = (d: string) => formatDate(d, Number(d.slice(0, 4)));
-  const month = (d: string) => dayOnly(d).split(' ')[0];
-  const monthYear = (d: string) =>
-    d.startsWith(`${year}-`) ? month(d) : `${month(d)} ${d.slice(0, 4)}`;
-  const yearOnly = (d: string) => d.slice(0, 4);
-  const months = new Set(days.map((d) => d.slice(0, 7))).size;
-  return { days, labels: months > 4 ? [monthYear, month, yearOnly] : [day, dayOnly, month] };
+export function dayAxis(days: string[]): { days: string[]; labels: DayLabel[] } {
+  const months = [AXIS.month, AXIS.shortMonth, AXIS.year];
+  const few = new Set(days.map((d) => d.slice(0, 7))).size <= 4;
+  return { days, labels: few ? [AXIS.day, AXIS.shortDay, ...months] : months };
 }
 
 export const SHOW_TABLE = 'Show as a table';
@@ -190,10 +186,10 @@ export function ladderLine(
 ): string {
   return `${formatCents(g.principal_cents)} · ${termLabel} at ${rate}`;
 }
-export function ladderReady(maturity: string, ready: boolean, at: Cents, year: number): string {
+export function ladderReady(maturity: string, ready: boolean, at: Cents): string {
   return ready
     ? `Ready now: ${formatCents(at)}`
-    : `Ready ${formatDate(maturity, year)}: ${formatCents(at)}`;
+    : `Ready ${dayPhrase(maturity)}: ${formatCents(at)}`;
 }
 export const COL_GIC = 'GIC';
 export const COL_START = 'Started';
@@ -206,6 +202,15 @@ export const READY_NOW = 'Now';
 export const BUY = 'You bought';
 export const SELL = 'You sold';
 export const NOTES_HEADING = 'Big market days';
+export const FEW_DAYS_NOTE = `The ${FEW_DAYS} biggest moves in the time shown.`;
+export const allDays = (n: number) => `All ${n} big moves in the time shown.`;
+export const SHOW_ALL = 'Show all';
+export const SHOW_FEW = `Show the ${FEW_DAYS} biggest`;
+/** "Down 9.21%. Big drop today. …" */
+export function bigDay(n: BigDay): string {
+  if (n.change_pct === null) return n.body;
+  return `${n.change_pct < 0 ? 'Down' : 'Up'} ${formatPct(n.change_pct, 2)}. ${n.body}`;
+}
 export const COL_PRICE = 'Unit price';
 export const COL_CHANGE = 'Change';
 export const COL_YOU = 'You';

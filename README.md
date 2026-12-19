@@ -10,8 +10,14 @@ all made up. Prices are illustrative, not actual market data. Nothing here is fi
 ## How it fits together
 
 - Every screen reads data through one function, `demoRead` in `src/demo/demoData.ts`.
-  Today it answers from the made-up JSON in `public/demo-data/` (placeholder data,
-  replaced in Milestone 2).
+  It answers from the made-up JSON in `public/demo-data/`, the money engine's own figures
+  (see the README there).
+- The three plans, whose data each shows, and the addresses are in `src/demo/plans.ts`. A student
+  screen's address has the plan and the class clock's day: `/kid/graphs?plan=balanced&day=1908`.
+- The class clock's steps are in `src/demo/clock.ts`, and the teaching moments, one list for every
+  feature that needs them, in `src/demo/moments.ts`.
+- Students see "Year 3, Month 4, day 12", never a date. All of that is in `src/lib/classTime.ts`,
+  and tests fail if a month's name or a calendar year shows anywhere.
 - Fund ids and names are in one place: `src/demo/fundIds.ts`.
 - The DEMO banner and welcome-screen wording are in one place: `src/demo/demoText.ts`.
 
@@ -22,7 +28,7 @@ all made up. Prices are illustrative, not actual market data. Nothing here is fi
 | `npm run lint`      | ESLint and Prettier                                           |
 | `npm test`          | Unit tests (Vitest), including the fund and family word scan |
 | `npm run build`     | Type-check and build                                          |
-| `npm run test:e2e`  | Layout tests at six screen sizes, normal and large text       |
+| `npm run test:e2e`  | The student journey, and layout at six screen sizes           |
 
 Git hooks (turn them on once with `git config core.hooksPath .githooks`):
 

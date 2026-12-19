@@ -15,7 +15,8 @@ import { Link } from 'react-router-dom';
 import { Explain } from '../../components/Glossary';
 import { DEMO_TEXT } from '../../demo/demoText';
 import { fundLabel } from '../fundNames';
-import { daysBetween, formatDate, formatPct, formatRate, termLabel } from '../../lib/format';
+import { dayPhrase, dayWords, formatDay, onDay, rewordDates } from '../../lib/classTime';
+import { daysBetween, formatPct, formatRate, termLabel } from '../../lib/format';
 import { formatCents } from '../../lib/money';
 import { useKid } from '../KidShell';
 import { useKidView } from '../kidView';
@@ -53,13 +54,11 @@ export default function Home() {
     );
   if (!data) return <div className="home" aria-busy="true" aria-label="Loading your money" />;
 
-  const year = Number(data.today.slice(0, 4));
-
   // The simpler view (big numbers, fewer cards), when chosen.
-  if (summary.viewMode === 'basic') return <BasicHome data={data} year={year} />;
+  if (summary.viewMode === 'basic') return <BasicHome data={data} />;
 
   return (
-    <InflationProvider year={year}>
+    <InflationProvider>
       {(toggle) => (
         <div className="home">
           <section className="hero" aria-labelledby="h-total">
@@ -76,21 +75,21 @@ export default function Home() {
             <TotalInflation />
           </section>
           <div className="home__top">
-            <Banner data={data} year={year} />
+            <Banner data={data} />
           </div>
           <MeCard />
-          <SavingsCard data={data} year={year} />
-          <GicCard data={data} year={year} />
-          <FundsCard data={data} year={year} />
+          <SavingsCard data={data} />
+          <GicCard data={data} />
+          <FundsCard data={data} />
           <section className="card home__activity" aria-labelledby="h-activity">
             <div className="card__head">
               <h2 id="h-activity" className="card__title">
                 Recent activity
               </h2>
             </div>
-            <ActivityList rows={data.activity} thisYear={year} />
+            <ActivityList rows={data.activity} />
             {data.activity.length > 0 && (
-              <Link className="btn btn--soft" to={`${view.base}/history`}>
+              <Link className="btn btn--soft" to={view.to('/history')}>
                 See all
               </Link>
             )}
@@ -109,7 +108,7 @@ function LearnFooter() {
   return (
     <div className="home__learn">
       {summary.features.statements && (
-        <Link className="btn btn--soft" to={`${view.base}/statements`}>
+        <Link className="btn btn--soft" to={view.to('/statements')}>
           {LEARN.statementsLink}
         </Link>
       )}
@@ -119,7 +118,7 @@ function LearnFooter() {
 }
 
 /** The simpler view. Big numbers, the three options as three big lines, fewer cards. */
-function BasicHome({ data, year }: { data: HomeData; year: number }) {
+function BasicHome({ data }: { data: HomeData }) {
   const view = useKidView();
   const b = data.balances;
   const lines: [string, string, Cents][] = [
@@ -136,7 +135,7 @@ function BasicHome({ data, year }: { data: HomeData; year: number }) {
         <Money cents={b.total_worth_cents} updating={data.updating} className="hero__amount" />
       </section>
       <div className="home__top">
-        <Banner data={data} year={year} />
+        <Banner data={data} />
       </div>
       <MeCard />
       <section className="card" aria-labelledby="h-basic-money">
@@ -161,9 +160,9 @@ function BasicHome({ data, year }: { data: HomeData; year: number }) {
         <h2 id="h-activity" className="card__title">
           Recent activity
         </h2>
-        <ActivityList rows={data.activity.slice(0, 3)} thisYear={year} />
+        <ActivityList rows={data.activity.slice(0, 3)} />
         {data.activity.length > 0 && (
-          <Link className="btn btn--soft" to={`${view.base}/history`}>
+          <Link className="btn btn--soft" to={view.to('/history')}>
             See all
           </Link>
         )}
@@ -220,7 +219,7 @@ function DemoChoice({ label, className }: { label: string; className: string }) 
 
 // ---------------------------------------------------------------- banner
 
-function Banner({ data, year }: { data: HomeData; year: number }) {
+function Banner({ data }: { data: HomeData }) {
   const waiting = data.gics.filter(isWaiting);
   // A GIC's "ready" notice isn't repeated here: a waiting GIC has its own card.
   // Newest notice first, one at a time. "Got it" hides it for this visit only.
@@ -249,7 +248,7 @@ function Banner({ data, year }: { data: HomeData; year: number }) {
             <p>
               Your {termLabel(g.term_months)} GIC earned {formatCents(g.interest_at_maturity_cents)}
               , so you now have <strong>{formatCents(g.balance_cents)}</strong>. Choose what happens
-              next by <strong>{formatDate(g.choose_by!, year)}</strong>.
+              next by <strong>{dayWords(g.choose_by!)}</strong>.
             </p>
             <DemoChoice label="Choose what's next" className="btn btn--gold" />
           </div>
@@ -257,8 +256,8 @@ function Banner({ data, year }: { data: HomeData; year: number }) {
       )}
       {shown.map((n) => (
         <div key={n.id} className="banner__card">
-          <p className="banner__title">{n.title}</p>
-          {n.body && <p>{n.body}</p>}
+          <p className="banner__title">{rewordDates(n.title, data.today)}</p>
+          {n.body && <p>{rewordDates(n.body, data.today)}</p>}
           <button
             type="button"
             className="btn btn--soft"
@@ -274,7 +273,7 @@ function Banner({ data, year }: { data: HomeData; year: number }) {
 
 // ---------------------------------------------------------------- savings
 
-function SavingsCard({ data, year }: { data: HomeData; year: number }) {
+function SavingsCard({ data }: { data: HomeData }) {
   const b = data.balances;
   const rate = data.rates.find((r) => r.vehicle === 'savings');
   const help = useRateHelp(useKidView(), b.savings_cents);
@@ -312,7 +311,7 @@ function SavingsCard({ data, year }: { data: HomeData; year: number }) {
           {rate.next_rate && rate.next_effective && (
             <>
               <br />
-              Changing to {formatRate(rate.next_rate)} on {formatDate(rate.next_effective, year)}
+              Changing to {formatRate(rate.next_rate)} {onDay(rate.next_effective)}
             </>
           )}
         </p>
@@ -323,7 +322,7 @@ function SavingsCard({ data, year }: { data: HomeData; year: number }) {
 
 // ---------------------------------------------------------------- GICs
 
-function GicCard({ data, year }: { data: HomeData; year: number }) {
+function GicCard({ data }: { data: HomeData }) {
   return (
     <section className="card home__gics" aria-labelledby="h-gics">
       <div className="card__head">
@@ -341,7 +340,7 @@ function GicCard({ data, year }: { data: HomeData; year: number }) {
       ) : (
         <ul className="gics">
           {data.gics.map((g) => (
-            <GicRow key={g.gic_id} g={g} today={data.today} year={year} updating={data.updating} />
+            <GicRow key={g.gic_id} g={g} today={data.today} updating={data.updating} />
           ))}
         </ul>
       )}
@@ -349,17 +348,7 @@ function GicCard({ data, year }: { data: HomeData; year: number }) {
   );
 }
 
-function GicRow({
-  g,
-  today,
-  year,
-  updating,
-}: {
-  g: Gic;
-  today: string;
-  year: number;
-  updating: boolean;
-}) {
+function GicRow({ g, today, updating }: { g: Gic; today: string; updating: boolean }) {
   const waiting = isWaiting(g);
   const total = daysBetween(g.start_date, g.maturity_date);
   const done = Math.min(Math.max(daysBetween(g.start_date, today), 0), total);
@@ -401,8 +390,7 @@ function GicRow({
             <span style={{ width: `${pct}%` }} />
           </div>
           <p className="gic__when">
-            Ready {formatDate(g.maturity_date, year)} · {left === 1 ? '1 day' : `${left} days`} to
-            go
+            Ready {dayPhrase(g.maturity_date)} · {left === 1 ? '1 day' : `${left} days`} to go
             <br />
             Earns {formatCents(g.interest_at_maturity_cents)} by then
           </p>
@@ -415,7 +403,7 @@ function GicRow({
 
 // ---------------------------------------------------------------- funds
 
-function FundsCard({ data, year }: { data: HomeData; year: number }) {
+function FundsCard({ data }: { data: HomeData }) {
   const owned = data.funds.filter((f) => f.owned && f.mix_pct !== null);
   // The day all the funds have, so the funds switch to a new day together.
   const lastDay =
@@ -455,7 +443,7 @@ function FundsCard({ data, year }: { data: HomeData; year: number }) {
       )}
       {lastDay && (
         <p className="funds__day">
-          Last market day, {formatDate(lastDay, year)} <Explain term="Daily change" />
+          Last market day: {formatDay(lastDay)} <Explain term="Daily change" />
         </p>
       )}
       <ul className="funds">
@@ -464,8 +452,8 @@ function FundsCard({ data, year }: { data: HomeData; year: number }) {
             key={f.fund_id}
             f={f}
             updating={data.updating}
-            year={year}
             later={data.closeDays.later[f.fund_id] ?? null}
+            soldOn={data.soldOn[f.fund_id]}
           />
         ))}
       </ul>
@@ -477,18 +465,19 @@ function FundsCard({ data, year }: { data: HomeData; year: number }) {
 function FundRow({
   f,
   updating,
-  year,
   later,
+  soldOn,
 }: {
   f: Fund;
   updating: boolean;
-  year: number;
   /** "Today's Canada Fund close comes in later", or null. */
   later: string | null;
+  /** The day the last of it was sold, if it was. */
+  soldOn?: string;
 }) {
   const pct = f.day_change_pct === null ? null : String(f.day_change_pct);
-  // Which day the change is for: "Up 0.62% on Nov 3".
-  const on = f.latest_close_date ? ` on ${formatDate(f.latest_close_date, year)}` : '';
+  // Which day the change is for: "Up 0.62% on Year 3, Month 4, day 12".
+  const on = f.latest_close_date ? ` ${onDay(f.latest_close_date)}` : '';
   const dir =
     pct === null ? null : pct.startsWith('-') ? 'down' : /^0(\.0+)?$/.test(pct) ? 'flat' : 'up';
   return (
@@ -500,7 +489,9 @@ function FundRow({
         </span>
         <span className="fund__mine">
           {!f.owned
-            ? "You don't own any yet"
+            ? soldOn
+              ? `You sold all your units ${onDay(soldOn)}`
+              : "You don't own any yet"
             : updating
               ? 'Updating…'
               : `Yours: ${formatCents(f.value_cents)}`}

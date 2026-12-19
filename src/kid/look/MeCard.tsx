@@ -27,7 +27,7 @@ export function MeCard() {
       <div className="me__words">
         <div className="me__links">
           {look.badges_on && (
-            <Link className="btn btn--soft btn--small" to={`${view.base}/badges`}>
+            <Link className="btn btn--soft btn--small" to={view.to('/badges')}>
               {TEXT.badgesLink}
             </Link>
           )}

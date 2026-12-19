@@ -6,11 +6,26 @@
   color: var(--bb-ink);
 }
 
-/* The name and "Switch student" stay on top, under the demo banner. */
+/* The plan's name and "Change plan" stay on top. With room to spare the class clock does too;
+   on a phone it would cover too much, so it scrolls away with the demo banner. */
 .kid__head {
+  display: contents;
+}
+.kid__top {
   position: sticky;
   top: 0;
   z-index: 10;
+}
+@media (min-width: 760px) and (min-height: 700px) {
+  .kid__head {
+    display: block;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+  .kid__top {
+    position: static;
+  }
 }
 .kid__top {
   display: flex;
@@ -23,11 +38,10 @@
 }
 .kid__hi {
   flex: 1;
-  min-width: 0;
+  min-width: min-content; /* a word never splits: "Change plan" goes below instead */
   font-family: var(--bb-font-heading);
   font-weight: 600;
   font-size: 1.35rem;
-  overflow-wrap: anywhere;
 }
 .kid__switch {
   display: inline-flex;
@@ -87,7 +101,7 @@
   box-shadow: inset 0 3px 0 var(--bb-purple);
 }
 
-/* The student's theme colour. Only the brand purple and its shades follow it; every
+/* The plan's theme colour. Only the brand purple and its shades follow it; every
    theme colour keeps white text at 4.5 : 1 or more (look.test.ts). */
 .kid[data-themed] {
   --bb-purple: var(--kid-theme);

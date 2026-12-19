@@ -6,10 +6,10 @@ import {
   gicInflation,
   gicsGrowing,
   interestNote,
-  monthName,
   readyOn,
   savingsInflation,
   startLine,
+  statementName,
   TEXT,
   totalInflation,
   totalInflationNote,
@@ -55,27 +55,31 @@ describe('the reflection box', () => {
 });
 
 describe('statements', () => {
-  it('names months in full', () => {
-    expect(monthName('2101-10-01')).toBe('October 2101');
+  it('names the year and the month', () => {
+    expect(statementName('2117-10-01')).toBe('Year 3, Month 10 statement');
   });
   it('says when a month will be ready', () => {
-    expect(readyOn('2101-10-01', '2101-11-01', 2101)).toBe(
-      'Your October statement will be ready on Nov 1.',
+    expect(readyOn('2117-10-01', '2117-11-01')).toBe(
+      'Your Month 10 statement will be ready on Year 3, Month 11, day 1.',
     );
   });
   it("says where this month's interest shows (it is paid on the 1st of the next month)", () => {
-    expect(interestNote('2101-10-01')).toBe(
-      'Your October interest is paid on Nov 1, so it shows on your November statement.',
+    expect(interestNote('2117-10-01')).toBe(
+      'Your Month 10 interest is paid on Year 3, Month 11, day 1, so it shows on your Month 11 statement.',
     );
-    expect(interestNote('2101-12-01')).toBe(
-      'Your December interest is paid on Jan 1, so it shows on your January statement.',
+    expect(interestNote('2117-12-01')).toBe(
+      'Your Month 12 interest is paid on Year 4, Month 1, day 1, so it shows on your Month 1 statement.',
+    );
+    // The last month's is paid on the final snapshot; there's no statement after it.
+    expect(interestNote('2124-12-01')).toBe(
+      'Your Month 12 interest is paid at the end of Year 10.',
     );
   });
   it('marks a first, partial month', () => {
-    expect(startLine('2101-10-10', true, 2101)).toBe(
-      'Starting balance (Oct 10, when your account opened)',
+    expect(startLine('2117-10-10', true)).toBe(
+      'Starting balance (Year 3, Month 10, day 10, when your account opened)',
     );
-    expect(startLine('2101-11-01', false, 2101)).toBe('Starting balance');
+    expect(startLine('2117-11-01', false)).toBe('Starting balance');
   });
 });
 
@@ -101,12 +105,13 @@ describe('the inflation view', () => {
   });
   it('words a GIC to when it matures', () => {
     expect(
-      gicInflation(
-        { at_maturity_cents: 10075, buys_like_cents: 10030, maturity_date: '2102-01-10' },
-        2101,
-      ),
+      gicInflation({
+        at_maturity_cents: 10075,
+        buys_like_cents: 10030,
+        maturity_date: '2118-01-10',
+      }),
     ).toBe(
-      'When it matures on Jan 10, 2102, it pays $100.75. With prices going up meanwhile, that buys about what $100.30 buys today.',
+      'When it matures on Year 4, Month 1, day 10, it pays $100.75. With prices going up meanwhile, that buys about what $100.30 buys today.',
     );
   });
   // One card for the funds, with a closing line that's only ever true.

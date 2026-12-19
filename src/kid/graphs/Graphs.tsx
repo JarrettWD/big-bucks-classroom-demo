@@ -62,13 +62,17 @@ import {
 import { Explain } from '../../components/Glossary';
 import { Updating } from '../../components/Updating';
 import { demoRead } from '../../demo/demoData';
-import { daysBetween, formatDate, formatRate, termLabel } from '../../lib/format';
+import { dayWords, formatDay } from '../../lib/classTime';
+import { daysBetween, formatRate, termLabel } from '../../lib/format';
 import { formatCents, toCents, type Cents } from '../../lib/money';
 import { useKid } from '../KidShell';
+import type { KidView } from '../kidView';
 import {
   visibleTabs,
   WORTH_RANGES,
   axisDollars,
+  biggestDays,
+  FEW_DAYS,
   earnedDays,
   formatPrice,
   priceToCent,
@@ -83,6 +87,7 @@ import {
   signedPct,
   worthFrom,
   worthRows,
+  type BigDay,
   type DailyBalance,
   type FundChart,
   type FundPaid,
@@ -108,43 +113,51 @@ import './Graphs.css';
 
 // ---------------------------------------------------------------- data loading
 
-/** Calls a read through demoRead; reloads when its arguments change. */
-function useRead<R>(fn: string, args: Record<string, unknown> | null) {
-  const [state, setState] = useState<{ key: string; data: R | null; error: boolean }>({
+/**
+ * Calls a read through demoRead; reloads when its arguments change. While the class clock moves,
+ * the old answer stays up until the new one is here. `same` names everything else it depends on
+ * (the range, the fund): when that changes, the old answer would be about something else.
+ */
+function useRead<R>(fn: string, args: Record<string, unknown>, same = '') {
+  const [state, setState] = useState({
     key: '',
-    data: null,
+    same: '',
+    args,
+    data: null as R | null,
     error: false,
   });
   const [tick, setTick] = useState(0);
-  const key = args ? `${fn}|${JSON.stringify(args)}|${tick}` : '';
+  const key = `${fn}|${JSON.stringify(args)}|${tick}`;
   useEffect(() => {
-    if (!args) return;
     let alive = true;
     void demoRead<R>(fn, args).then(({ data, error }) => {
-      if (alive) setState({ key, data: error ? null : (data as R), error: !!error });
+      if (alive) setState({ key, same, args, data: error ? null : (data as R), error: !!error });
     });
     return () => {
       alive = false;
     };
-    // `key` covers fn and args.
+    // `key` covers fn and args, and `same` is made from args.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);
   const retry = useCallback(() => setTick((t) => t + 1), []);
   const current = state.key === key;
+  const usable = current || (state.key !== '' && state.same === same && !state.error);
   return {
-    data: current ? state.data : null,
+    data: usable ? state.data : null,
+    /** What the data answers: behind `args` for a moment, while the clock moves. */
+    args: state.args,
     error: current && state.error,
-    loading: !current,
+    loading: !usable,
     retry,
   };
 }
 
 interface Base {
-  accountId: string;
+  /** The student and the day, the same ones `ranges` is for. */
+  who: KidView['who'];
   ranges: Ranges;
   options: OptionInfo[];
   funds: FundInfo[];
-  year: number;
 }
 
 export default function Graphs() {
@@ -153,14 +166,21 @@ export default function Graphs() {
   const asked = params.get('g');
   const tabs = visibleTabs(summary.viewMode, summary.features); // the simpler view has fewer
   const tab = tabs.find((t) => t === asked) ?? 'worth';
-  const accountId = view.accountId;
-  const ranges = useRead<Ranges>('graph_ranges', accountId ? { p_account_id: accountId } : null);
+  const ranges = useRead<Ranges>('graph_ranges', view.who);
   const funds = useRead<FundInfo[]>('funds', {});
   const tabRefs = useRef<Record<string, HTMLButtonElement | null>>({});
   const id = useId();
 
   const pick = (t: GraphTab, focus = false) => {
-    setParams(t === 'worth' ? {} : { g: t }, { replace: true });
+    setParams(
+      (now) => {
+        const q = new URLSearchParams(now);
+        if (t === 'worth') q.delete('g');
+        else q.set('g', t);
+        return q;
+      },
+      { replace: true },
+    );
     if (focus) tabRefs.current[t]?.focus();
   };
   const onTabKey = (e: React.KeyboardEvent) => {
@@ -177,9 +197,9 @@ export default function Graphs() {
   };
 
   // Graphs that moved: an older link still names them.
-  if (asked === 'growth' || asked === 'money')
-    return <Navigate to={`${view.base}/graphs`} replace />;
-  if (asked === 'markets') return <Navigate to={`${view.base}/graphs?g=funds#markets`} replace />;
+  if (asked === 'growth' || asked === 'money') return <Navigate to={view.to('/graphs')} replace />;
+  if (asked === 'markets')
+    return <Navigate to={`${view.to('/graphs', { g: 'funds' })}#markets`} replace />;
 
   let body: ReactNode;
   const alone = (shown: ReactNode) => <GraphCard graph={tab}>{shown}</GraphCard>;
@@ -193,16 +213,15 @@ export default function Graphs() {
         }}
       />,
     );
-  else if (!accountId || !ranges.data || !funds.data)
+  else if (!ranges.data || !funds.data)
     body = alone(<p className="muted graph__loading">{T.LOADING}</p>);
   else {
     const list = [...funds.data].sort((a, b) => a.sort_order - b.sort_order);
     const base: Base = {
-      accountId,
+      who: ranges.args as KidView['who'],
       ranges: ranges.data,
       options: optionList(list),
       funds: list,
-      year: Number(ranges.data.today.slice(0, 4)),
     };
     body = (
       <>
@@ -531,12 +550,16 @@ const PUT_IN: OptionInfo = { key: 'put_in', name: T.PUT_IN, colour: SERIES.put_i
 
 /** What it's worth next to what was put in; the gap is what the money earned. */
 function WorthGraph({ base, range }: { base: Base; range: WorthRange }) {
-  const q = useRead<DailyBalance[]>('daily_balances', {
-    p_account_id: base.accountId,
-    p_from: worthFrom(base.ranges, range),
-    p_to: base.ranges.today,
-  });
-  const money = useRead<MoneyInRow[]>('money_in_vs_earned', { p_account_id: base.accountId });
+  const q = useRead<DailyBalance[]>(
+    'daily_balances',
+    {
+      ...base.who,
+      p_from: worthFrom(base.ranges, range),
+      p_to: base.ranges.today,
+    },
+    range,
+  );
+  const money = useRead<MoneyInRow[]>('money_in_vs_earned', base.who);
   const accent = seriesColour(WORTH_LINE.key, WORTH_LINE.colour);
   const [line, setLine] = useState<'worth' | 'earned'>('worth');
   return (
@@ -564,7 +587,7 @@ function WorthGraph({ base, range }: { base: Base; range: WorthRange }) {
               // Which shades are on the graph, so the key names only those.
               const below = data.some((r) => r.worth < r.putIn);
               const above = !below || data.some((r) => r.worth > r.putIn);
-              const start = T.earnedStart(rows[0].earned, formatDate(rows[0].day, base.year));
+              const start = T.earnedStart(rows[0].earned, dayWords(rows[0].day));
               // The breakdown, for each kind of money held in this time.
               const parts = (
                 [
@@ -617,12 +640,7 @@ function WorthGraph({ base, range }: { base: Base; range: WorthRange }) {
                       margin={CHART_MARGIN}
                     >
                       <ChartGrid />
-                      <DayAxis
-                        {...T.dayAxis(
-                          data.map((r) => r.day),
-                          base.year,
-                        )}
-                      />
+                      <DayAxis {...T.dayAxis(data.map((r) => r.day))} />
                       <ValueAxis ticks={ticks} format={axisDollars} />
                       <Tooltip
                         {...TIP}
@@ -646,7 +664,7 @@ function WorthGraph({ base, range }: { base: Base; range: WorthRange }) {
                           };
                           return (
                             <ChartTip
-                              title={formatDate(r.day, base.year)}
+                              title={formatDay(r.day)}
                               lines={[
                                 ...(worth
                                   ? [
@@ -736,7 +754,7 @@ function WorthGraph({ base, range }: { base: Base; range: WorthRange }) {
                         <tr key={r.day}>
                           <Cells
                             cells={[
-                              { label: T.COL_DAY, value: formatDate(r.day, base.year) },
+                              { label: T.COL_DAY, value: formatDay(r.day) },
                               { label: T.COL_TOTAL, value: formatCents(r.total) },
                               { label: T.PUT_IN, value: formatCents(r.putIn) },
                               { label: T.COL_EARNED, value: formatCents(r.earned, { sign: true }) },
@@ -771,11 +789,15 @@ function WorthGraph({ base, range }: { base: Base; range: WorthRange }) {
 
 function GrowthGraph({ base, range }: { base: Base; range: WorthRange }) {
   const [unit, setUnit] = useState<Unit>('pct');
-  const q = useRead<GrowthPoint[]>('growth_by_option', {
-    p_account_id: base.accountId,
-    p_from: worthFrom(base.ranges, range),
-    p_to: base.ranges.today,
-  });
+  const q = useRead<GrowthPoint[]>(
+    'growth_by_option',
+    {
+      ...base.who,
+      p_from: worthFrom(base.ranges, range),
+      p_to: base.ranges.today,
+    },
+    range,
+  );
   return (
     <>
       <div className="graph__controls">
@@ -794,18 +816,13 @@ function GrowthGraph({ base, range }: { base: Base; range: WorthRange }) {
           );
           return (
             <>
-              <p className="muted graph__since">{T.since(formatDate(rows[0].day, base.year))}</p>
+              <p className="muted graph__since">{T.since(dayWords(rows[0].day))}</p>
               <Figure
                 label={`${T.HEADING.growth}: ${shown.map((o) => `${o.name} ${show(last[o.key])}`).join(', ')}`}
               >
                 <LineChart data={rows} margin={CHART_MARGIN}>
                   <ChartGrid />
-                  <DayAxis
-                    {...T.dayAxis(
-                      rows.map((r) => r.day),
-                      base.year,
-                    )}
-                  />
+                  <DayAxis {...T.dayAxis(rows.map((r) => r.day))} />
                   <ValueAxis
                     ticks={ticks}
                     format={(v) => (unit === 'pct' ? `${v}%`.replace('-', '−') : axisDollars(v))}
@@ -818,7 +835,7 @@ function GrowthGraph({ base, range }: { base: Base; range: WorthRange }) {
                       if (!active || !r) return null;
                       return (
                         <ChartTip
-                          title={formatDate(r.day, base.year)}
+                          title={formatDay(r.day)}
                           lines={shown
                             .filter((o) => r.points[o.key])
                             .map((o) => {
@@ -868,7 +885,7 @@ function GrowthGraph({ base, range }: { base: Base; range: WorthRange }) {
                     <tr key={r.day}>
                       <Cells
                         cells={[
-                          { label: T.COL_DAY, value: formatDate(r.day, base.year) },
+                          { label: T.COL_DAY, value: formatDay(r.day) },
                           ...shown.map((o) => ({
                             label: o.name,
                             value: r.points[o.key] ? show(r.points[o.key]) : '—',
@@ -890,7 +907,7 @@ function GrowthGraph({ base, range }: { base: Base; range: WorthRange }) {
 // ---------------------------------------------------------------- 3. My mix today
 
 function MixGraph({ base }: { base: Base }) {
-  const q = useRead<MixRow[]>('my_mix', { p_account_id: base.accountId });
+  const q = useRead<MixRow[]>('my_mix', base.who);
   return (
     <Loaded q={q} empty={(d) => d.length === 0}>
       {(raw) => {
@@ -940,7 +957,7 @@ function MixGraph({ base }: { base: Base }) {
 // ---------------------------------------------------------------- 4. GIC ladder
 
 function LadderGraph({ base }: { base: Base }) {
-  const q = useRead<LadderRow[]>('gic_ladder', { p_account_id: base.accountId });
+  const q = useRead<LadderRow[]>('gic_ladder', base.who);
   const { today, ladder_until: until } = base.ranges;
   if (q.data && q.data.length === 0) return <p className="graph__msg">{T.NO_GICS}</p>;
   return (
@@ -961,7 +978,7 @@ function LadderGraph({ base }: { base: Base }) {
                   />
                 </div>
                 <p className="ladder__ready">
-                  {T.ladderReady(g.maturity_date, g.ready, g.at_maturity_cents, base.year)}
+                  {T.ladderReady(g.maturity_date, g.ready, g.at_maturity_cents)}
                 </p>
               </li>
             ))}
@@ -982,10 +999,10 @@ function LadderGraph({ base }: { base: Base }) {
                         label: T.COL_GIC,
                         value: T.ladderLine(g, termLabel(g.term_months), formatRate(g.rate)),
                       },
-                      { label: T.COL_START, value: formatDate(g.start_date, base.year) },
+                      { label: T.COL_START, value: formatDay(g.start_date) },
                       {
                         label: T.COL_READY,
-                        value: g.ready ? T.READY_NOW : formatDate(g.maturity_date, base.year),
+                        value: g.ready ? T.READY_NOW : formatDay(g.maturity_date),
                       },
                       { label: T.COL_AT_READY, value: formatCents(g.at_maturity_cents) },
                     ]}
@@ -1048,16 +1065,24 @@ function FundGraph({ base, onReady }: { base: Base; onReady: (ready: boolean) =>
   const allowed = fundRanges(base.ranges, fund);
   const range = allowed.includes(rangeWanted) ? rangeWanted : '3M';
   const from = fundFrom(base.ranges, fund, range);
-  const q = useRead<FundChart>('fund_chart', {
-    p_account_id: base.accountId,
-    p_fund_id: fund,
-    p_from: from,
-  });
+  const q = useRead<FundChart>(
+    'fund_chart',
+    {
+      ...base.who,
+      p_fund_id: fund,
+      p_from: from,
+    },
+    `${fund}|${range}`,
+  );
   // What one unit cost, on average (null: none held). The graph works without it.
-  const paid = useRead<FundPaid | null>('kid_fund_paid', {
-    p_account_id: base.accountId,
-    p_fund_id: fund,
-  }).data;
+  const paid = useRead<FundPaid | null>(
+    'kid_fund_paid',
+    {
+      ...base.who,
+      p_fund_id: fund,
+    },
+    fund,
+  ).data;
   const ready = !!q.data;
   useEffect(() => {
     if (ready) onReady(true);
@@ -1114,12 +1139,7 @@ function FundGraph({ base, onReady }: { base: Base; onReady: (ready: boolean) =>
                   >
                     <FillFade id={fill} colour={colour} />
                     <ChartGrid />
-                    <DayAxis
-                      {...T.dayAxis(
-                        rows.map((r) => r.day),
-                        base.year,
-                      )}
-                    />
+                    <DayAxis {...T.dayAxis(rows.map((r) => r.day))} />
                     <ValueAxis
                       ticks={ticks}
                       format={(v) =>
@@ -1135,7 +1155,7 @@ function FundGraph({ base, onReady }: { base: Base; onReady: (ready: boolean) =>
                         return (
                           <ChartTip
                             big={priceToCent(r.closeText)}
-                            title={`${formatDate(r.day, base.year)} · ${signedPct(r.pctText)}`}
+                            title={`${formatDay(r.day)} · ${signedPct(r.pctText)}`}
                             lines={[
                               ...[r.buy, r.sell]
                                 .filter((t) => t)
@@ -1197,7 +1217,7 @@ function FundGraph({ base, onReady }: { base: Base; onReady: (ready: boolean) =>
                 <ul className="graph__list">
                   {c.trades.map((t, i) => (
                     <li key={i}>
-                      <strong>{formatDate(t.d, base.year)}</strong> · {T.tradeWords(t)}
+                      <strong>{formatDay(t.d)}</strong> · {T.tradeWords(t)}
                       {t.fixed && (
                         <>
                           {' '}
@@ -1208,18 +1228,7 @@ function FundGraph({ base, onReady }: { base: Base; onReady: (ready: boolean) =>
                   ))}
                 </ul>
               )}
-              {c.notes.length > 0 && (
-                <>
-                  <h3 className="graph__sub">{T.NOTES_HEADING}</h3>
-                  <ul className="graph__list notes-list">
-                    {c.notes.map((n, i) => (
-                      <li key={i}>
-                        <strong>{formatDate(n.d, base.year)}</strong> · {n.body}
-                      </li>
-                    ))}
-                  </ul>
-                </>
-              )}
+              <BigDays key={`${fund}|${range}`} base={base} fund={fund} from={from} />
               <p className="graph__lesson">{T.LESSON.funds}</p>
               <TableToggle caption={`${T.HEADING.funds}: ${info.name}`}>
                 <Head labels={[T.COL_DAY, T.COL_PRICE, T.COL_CHANGE, T.COL_YOU]} />
@@ -1228,7 +1237,7 @@ function FundGraph({ base, onReady }: { base: Base; onReady: (ready: boolean) =>
                     <tr key={r.day}>
                       <Cells
                         cells={[
-                          { label: T.COL_DAY, value: formatDate(r.day, base.year) },
+                          { label: T.COL_DAY, value: formatDay(r.day) },
                           { label: T.COL_PRICE, value: formatPrice(r.closeText) },
                           {
                             label: T.COL_CHANGE,
@@ -1256,6 +1265,41 @@ function FundGraph({ base, onReady }: { base: Base; onReady: (ready: boolean) =>
   );
 }
 
+/** The big market days in the time shown: the biggest few, then all of them on request. */
+function BigDays({ base, fund, from }: { base: Base; fund: string; from: string | null }) {
+  const [all, setAll] = useState(false);
+  const days = useRead<BigDay[]>('big_market_days', {
+    ...base.who,
+    p_fund_id: fund,
+    p_from: from,
+  }).data;
+  if (!days || days.length === 0) return null;
+  const some = days.length > FEW_DAYS;
+  return (
+    <>
+      <h3 className="graph__sub">{T.NOTES_HEADING}</h3>
+      {some && <p className="muted">{all ? T.allDays(days.length) : T.FEW_DAYS_NOTE}</p>}
+      <ul className="graph__list notes-list">
+        {(all ? days : biggestDays(days)).map((n) => (
+          <li key={n.d}>
+            <strong>{formatDay(n.d)}</strong> · {T.bigDay(n)}
+          </li>
+        ))}
+      </ul>
+      {some && (
+        <button
+          type="button"
+          className="btn btn--soft btn--small graph__all"
+          aria-expanded={all}
+          onClick={() => setAll(!all)}
+        >
+          {all ? T.SHOW_FEW : T.SHOW_ALL}
+        </button>
+      )}
+    </>
+  );
+}
+
 // ---------------------------------------------------------------- 6. Compare the markets
 
 type MarketRange = '1M' | '3M' | '1Y' | '2Y' | 'start';
@@ -1275,10 +1319,14 @@ interface MarketCompare {
 
 function MarketsGraph({ base, onReady }: { base: Base; onReady: (ready: boolean) => void }) {
   const [range, setRange] = useState<MarketRange>('1Y');
-  const q = useRead<MarketCompare>('kid_market_compare', {
-    p_account_id: base.accountId,
-    p_range: range,
-  });
+  const q = useRead<MarketCompare>(
+    'kid_market_compare',
+    {
+      ...base.who,
+      p_range: range,
+    },
+    range,
+  );
   const ready = !!q.data;
   useEffect(() => {
     if (ready) onReady(true);
@@ -1328,12 +1376,7 @@ function MarketsGraph({ base, onReady }: { base: Base; onReady: (ready: boolean)
               >
                 <LineChart data={rows} margin={CHART_MARGIN}>
                   <ChartGrid />
-                  <DayAxis
-                    {...T.dayAxis(
-                      rows.map((r) => String(r.day)),
-                      base.year,
-                    )}
-                  />
+                  <DayAxis {...T.dayAxis(rows.map((r) => String(r.day)))} />
                   <ValueAxis ticks={ticks} format={(v) => `${v}%`.replace('-', '−')} />
                   <ReferenceLine {...ZERO_LINE} />
                   <Tooltip
@@ -1343,7 +1386,7 @@ function MarketsGraph({ base, onReady }: { base: Base; onReady: (ready: boolean)
                       if (!active || !r) return null;
                       return (
                         <ChartTip
-                          title={formatDate(String(r.day), base.year)}
+                          title={formatDay(String(r.day))}
                           lines={d.funds
                             .filter((f) => r[f.fund] !== undefined)
                             .map((f) => ({
@@ -1402,7 +1445,7 @@ interface WhatIf {
 
 function WhatIfGraph({ base }: { base: Base }) {
   const { summary } = useKid();
-  const q = useRead<WhatIf>('kid_what_if', { p_account_id: base.accountId });
+  const q = useRead<WhatIf>('kid_what_if', base.who);
   const basic = summary.viewMode === 'basic';
   return (
     <Loaded q={q} empty={(d) => !d.on}>

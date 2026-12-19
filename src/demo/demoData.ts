@@ -6,37 +6,31 @@
 // made from the money engine's own figures. rebuild.ts turns them back into full answers;
 // only these two files know the layout.
 //
-// Who and when:
-//   * the student is the read's p_account_id (one of class.json's student ids);
-//   * the day is the class clock's day number (setDemoDay). Every read answers as of the
-//     newest snapshot on or before it. The dates inside are made up.
+// Who and when, both sent with the read (the address has the plan and the day: plans.ts):
+//   * p_account_id: one of class.json's student ids;
+//   * p_day: the class clock's day number. Every read answers as of the newest snapshot on or
+//     before it. The dates inside are made up.
 
-import { BUILT_READS, MARKET_READS, rebuild, SNAPSHOT_READS, type Args } from './rebuild';
+import { findMoments } from './moments';
+import { studentFor, type Place } from './plans';
+import {
+  bigMarketDays,
+  BUILT_READS,
+  dateOf,
+  MARKET_READS,
+  numberOf,
+  rebuild,
+  snapshotDay,
+  SNAPSHOT_READS,
+  yearPath,
+  yearOf,
+  type Args,
+  type HistoryFile,
+  type MarketFile,
+  type PricesFile,
+} from './rebuild';
 
 type Result<T> = { data: T | null; error: { message: string } | null };
-
-// ---------------------------------------------------------------- the class clock
-
-/** Where the demo opens: half a year in, so there's some history to look at. */
-export const OPENING_DAY = 183;
-let currentDay = OPENING_DAY;
-
-/** Which day is shown (the teacher's class clock sets this later). */
-export function setDemoDay(day: number): void {
-  if (!Number.isInteger(day) || day < 1) throw new Error(`Not a day number: ${day}`);
-  currentDay = day;
-}
-export function getDemoDay(): number {
-  return currentDay;
-}
-/**
- * Temporary, until the class clock: "?day=1900" at the end of the address shows that day.
- * Anything that isn't a day number is ignored.
- */
-export function dayFromAddress(search: string): number | null {
-  const day = new URLSearchParams(search).get('day') ?? '';
-  return /^[1-9]\d{0,5}$/.test(day) ? Number(day) : null;
-}
 
 // ---------------------------------------------------------------- files (private)
 
@@ -92,6 +86,36 @@ const STATIC: Record<string, () => Promise<unknown>> = {
   glossary: () => file('glossary.json'),
 };
 
+/** Reads the demo adds: nothing in Big Bucks asks these. */
+const ADDED: Record<string, (args: Args) => Promise<unknown>> = {
+  /** The teaching moments, in order, for a student (moments.ts). */
+  teaching_moments: async (args) => {
+    const [market, prices, history] = await Promise.all([
+      file<MarketFile>('market.json'),
+      file<PricesFile>('prices.json'),
+      file<HistoryFile>(`students/${encodeURIComponent(String(args.p_account_id))}/history.json`),
+    ]);
+    return findMoments({ market, prices, history });
+  },
+  /** A fund's big market days in a range, each with how far it moved that day. */
+  big_market_days: async (args) => {
+    const [market, prices] = await Promise.all([
+      file<MarketFile>('market.json'),
+      file<PricesFile>('prices.json'),
+    ]);
+    const from = numberOf(market.first_day, String(args.p_from));
+    const to = snapshotDay(market.days, dayOf(args));
+    return bigMarketDays(prices, market.first_day, String(args.p_fund_id), from, to);
+  },
+};
+
+function dayOf(args: Args): number {
+  const day = args.p_day;
+  if (typeof day !== 'number' || !Number.isInteger(day) || day < 1)
+    throw new Error(`Not a day number: ${String(day)}`);
+  return day;
+}
+
 /** Reads rebuilt from the class's files for the day. */
 const REBUILT = new Set([...MARKET_READS, ...SNAPSHOT_READS, ...BUILT_READS]);
 
@@ -114,6 +138,7 @@ const EMPTY: Record<string, unknown> = {
 export const DEMO_READS = [
   ...Object.keys(STATIC),
   ...REBUILT,
+  ...Object.keys(ADDED),
   ...Object.keys(EMPTY),
   'kid_look',
   'kid_view_mode',
@@ -122,7 +147,8 @@ export const DEMO_READS = [
 
 async function answer(fn: string, args: Args): Promise<unknown> {
   if (fn in STATIC) return STATIC[fn]();
-  if (REBUILT.has(fn)) return rebuild(file, currentDay, fn, args);
+  if (REBUILT.has(fn)) return rebuild(file, dayOf(args), fn, args);
+  if (fn in ADDED) return ADDED[fn](args);
 
   const id = typeof args.p_account_id === 'string' ? args.p_account_id : null;
   if (fn === 'kid_look' || fn === 'kid_view_mode' || fn === 'kid_features') {
@@ -145,6 +171,33 @@ export async function demoRead<T>(fn: string, args: Args = {}): Promise<Result<T
   }
 }
 
+// ---------------------------------------------------------------- moving the clock
+
+export interface Shown {
+  /** The snapshot on or before the day asked for, and whose data it shows. */
+  day: number;
+  accountId: string;
+  /** Every snapshot's day. */
+  days: number[];
+}
+/**
+ * Gets everything a day's screens read, so they can all change at once. The screens on show stay
+ * as they are until it's done.
+ */
+export async function openDay({ plan, day: asked, choice }: Place): Promise<Shown> {
+  const { days, first_day } = await file<MarketFile>('market.json');
+  const day = snapshotDay(days, asked);
+  const accountId = studentFor(plan, day, choice);
+  await Promise.all([
+    classFile(),
+    file('prices.json'),
+    file('funds.json'),
+    file(`students/${accountId}/series.json`),
+    file(`students/${accountId}/history.json`),
+    file(yearPath(accountId, yearOf(first_day, dateOf(first_day, day)))),
+  ]);
+  return { day, accountId, days };
+}
 // ---------------------------------------------------------------- the reveal
 
 export interface Reveal {
