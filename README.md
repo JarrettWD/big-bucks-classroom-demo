@@ -36,3 +36,7 @@ GitHub Pages deploys only when started by hand, and only a `main` commit that pa
 Actions → Deploy to GitHub Pages → Run workflow.
 
 Avatars: see `public/avatars/ATTRIBUTION.md`.
+
+## Copyright
+
+© 2026 Jarrett Deschamps. All rights reserved. This is a demo; the code and content may not be reused without permission.

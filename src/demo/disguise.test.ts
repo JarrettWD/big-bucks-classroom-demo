@@ -1,6 +1,5 @@
 // Keeps the disguise: nothing a student can see names a real fund or a family member.
-// Scans every app file (not tests) and the demo data. The only exception is the engine
-// fund-id map in fundIds.ts, which a later milestone needs.
+// Scans every app file (not tests) and the demo data, with no exceptions.
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -26,11 +25,10 @@ describe('the disguise', () => {
 
   it.each(all.map((f) => [relative(ROOT, f).replaceAll('\\', '/'), f]))(
     '%s names no real fund or family member',
-    (name, path) => {
+    (_name, path) => {
       let text = readFileSync(path, 'utf8');
       // "Something.tsx" in a comment is a file name, not the Toronto exchange.
       text = text.replace(/\.tsx\b/g, '');
-      if (name === 'src/demo/fundIds.ts') text = text.replace(/ENGINE_FUND_IDS[\s\S]*?\};/, '');
       const hits = text.split('\n').filter((line) => WORDS.test(line));
       expect(hits).toEqual([]);
     },
