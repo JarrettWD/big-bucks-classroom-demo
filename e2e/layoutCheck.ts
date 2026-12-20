@@ -66,6 +66,11 @@ export async function layoutProblems(page: Page): Promise<Problem[]> {
       ['.clock__time', '.clock__month', '.clock__day'],
       ['.clock__time', '.clock__day', '.clock__moment'],
       ['.plan', '.plan__name', '.plan__split'],
+      ['.roster__row', '.roster__name', '.roster__total'],
+      ['.roster__row', '.roster__mix', '.roster__more'],
+      ['.roster__row', '.roster__total', '.roster__more'],
+      ['.lesson__top', '.lesson__name', '.btn'],
+      ['.vs', '.vs__rows', '.vs__chart'],
     ];
     const overlap = (a: DOMRect, b: DOMRect) =>
       a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1;
@@ -101,6 +106,17 @@ export async function layoutProblems(page: Page): Promise<Problem[]> {
             problems.push({ what: `"${m[0]}" is split`, where: label(el) });
         }
       }
+
+    // Home's cards never sit on top of each other.
+    const cards = [...document.querySelectorAll('.home > *, .home__class > *, .reveal > *')].filter(
+      (c) => visible(c) && !c.classList.contains('home__class'),
+    );
+    cards.forEach((a, i) =>
+      cards.slice(i + 1).forEach((b) => {
+        if (overlap(a.getBoundingClientRect(), b.getBoundingClientRect()))
+          problems.push({ what: 'cards overlap', where: `${label(a)} and ${label(b)}` });
+      }),
+    );
 
     // Buttons in a row keep clear of each other, and so do the plan cards.
     for (const row of ['.clock__btn', '.plan']) {

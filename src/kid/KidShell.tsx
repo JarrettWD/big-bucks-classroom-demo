@@ -12,11 +12,13 @@ import {
   useOutletContext,
   useParams,
 } from 'react-router-dom';
+import { LAST } from '../demo/classData';
 import { DEMO_TEXT } from '../demo/demoText';
-import { fromOldLink, kidPath, placeFrom, type Place } from '../demo/plans';
+import { fromOldLink, kidPath, placeFrom, SELL_DAY, type Place } from '../demo/plans';
 import { useDemoSummary, type KidSummary } from '../demo/useDemoSummary';
 import { themeOf } from '../lib/look';
 import { ClockBar } from './ClockBar';
+import { DropChoice } from './drop/DropChoice';
 import { KidViewContext, type KidView } from './kidView';
 import { useClassClock } from './useClassClock';
 import './KidShell.css';
@@ -34,6 +36,11 @@ const TABS = [
   { to: '/graphs', label: 'Graphs', icon: '📈' },
 ];
 
+const addressOf = (path: string, { quiz, board }: Pick<Place, 'quiz' | 'board'>) => {
+  const q = new URLSearchParams({ ...(quiz && { quiz }), ...(board && { board: 'on' }) });
+  return q.size ? `${path}?${q}` : path;
+};
+
 /** /kid/s01/graphs, from before there were plans: the matching plan's screen. */
 export function OldLink() {
   const { student = '', '*': screen = '' } = useParams();
@@ -49,22 +56,26 @@ export default function KidShell() {
 }
 
 function Frame({ place }: { place: Place }) {
-  const { plan, choice } = place;
+  const { plan, quiz, board } = place;
+  const { pathname } = useLocation();
   const clock = useClassClock(place);
   const summary = useDemoSummary(plan);
   const day = clock.shown?.day;
   const accountId = clock.shown?.accountId;
+  const choice = clock.shown?.choice ?? null;
   const view = useMemo<KidView | null>(
     () =>
       day && accountId
         ? {
             plan,
             day,
+            choice,
+            board: board === true,
             who: { p_account_id: accountId, p_day: day },
-            to: (screen, more) => kidPath({ plan, day, choice }, screen, more),
+            to: (screen, more) => kidPath({ plan, day, choice, quiz, board }, screen, more),
           }
         : null,
-    [plan, choice, day, accountId],
+    [plan, choice, quiz, board, day, accountId],
   );
 
   if (!clock.shown || !view)
@@ -93,16 +104,37 @@ function Frame({ place }: { place: Place }) {
         }
       >
         <div className="kid__head">
-          <ClockBar shown={clock.shown} failed={clock.failed} retry={clock.retry} go={clock.go} />
+          <ClockBar
+            shown={clock.shown}
+            failed={clock.failed}
+            retry={clock.retry}
+            go={clock.go}
+            waiting={day === SELL_DAY && choice === null}
+          />
           <header className="kid__top">
             <span className="kid__hi">{DEMO_TEXT.yourMoney(plan.name)}</span>
-            <Link to="/" className="kid__switch">
+            <Link to={addressOf('/plans', { quiz, board })} className="kid__switch">
               {DEMO_TEXT.changePlan}
+            </Link>
+            <Link to={view.to('').replace('/kid', '/teacher')} className="kid__switch">
+              {DEMO_TEXT.teacherView}
             </Link>
           </header>
         </div>
 
         <main className="kid__main">
+          <DropChoice
+            key={choice}
+            day={clock.shown.day}
+            choice={choice}
+            quiz={quiz}
+            choose={clock.choose}
+          />
+          {day === LAST && !pathname.endsWith('/reveal') && (
+            <Link className="btn btn--gold kid__reveal" to={view.to('/reveal')}>
+              {DEMO_TEXT.seeReveal}
+            </Link>
+          )}
           {summary.loading ? (
             <div aria-busy="true" aria-label={DEMO_TEXT.loading} />
           ) : (

@@ -2,12 +2,16 @@
 // clock's day. Every read goes through demoRead (src/demo/demoData.ts) with `who`.
 
 import { createContext, useContext } from 'react';
-import type { Plan } from '../demo/plans';
+import type { Choice, Plan } from '../demo/plans';
 
 export interface KidView {
   plan: Plan;
   /** The snapshot on screen. */
   day: number;
+  /** Hold or sell, once it's chosen. */
+  choice: Choice | null;
+  /** The teacher has the patience board on. */
+  board: boolean;
   /** The student and the day, as every read takes them. A new object whenever either changes. */
   who: { p_account_id: string; p_day: number };
   /** The address of one of the student's screens ('' is Home), keeping the plan and the day. */

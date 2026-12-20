@@ -43,7 +43,7 @@ describe('no calendar in the app’s words', () => {
 });
 
 describe('no calendar in the data’s words', () => {
-  // The reveal names real years on purpose, and no screen shows it yet.
+  // The reveal names real years on purpose, and only the reveal screen shows one.
   const json = files('public/demo-data', /\.json$/).filter((f) => !f.endsWith('reveal.json'));
   /** Sentences the screens put through rewordDates(). Everything else is shown as it is. */
   const REWORDED = new Set(['note', 'fixes', 'title', 'body']);

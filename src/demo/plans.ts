@@ -6,14 +6,16 @@
 // and one sells. studentFor() is the ONE place that decides whose data to show.
 
 import type { Look } from '../components/Avatar';
+import { isDone } from './quiz';
 
 export type PlanId = 'saver' | 'balanced' | 'funds';
-/** What was decided in the Year 6 drop. Nothing on screen asks yet: "&choice=sell" in the address. */
+/** What was decided in the Year 6 drop: "&choice=sell" in the address. */
 export type Choice = 'hold' | 'sell';
 
 export interface Plan {
   id: PlanId;
   name: string;
+  risk: 'low risk' | 'medium risk' | 'high risk';
   /** How the $1,000 was split, in dollars (plans.test.ts checks it against the data). */
   savings: number;
   gics: number;
@@ -29,6 +31,7 @@ export const PLANS: Plan[] = [
   {
     id: 'saver',
     name: 'Saver',
+    risk: 'low risk',
     savings: 300,
     gics: 500,
     funds: 200,
@@ -39,6 +42,7 @@ export const PLANS: Plan[] = [
   {
     id: 'balanced',
     name: 'Balanced',
+    risk: 'medium risk',
     savings: 200,
     gics: 300,
     funds: 500,
@@ -48,6 +52,7 @@ export const PLANS: Plan[] = [
   {
     id: 'funds',
     name: 'All in funds',
+    risk: 'high risk',
     savings: 50,
     gics: 0,
     funds: 950,
@@ -59,8 +64,15 @@ export const PLANS: Plan[] = [
 /** Year 6, Month 3, day 21: the day the sell request appears. Until then the pair are the same. */
 export const SELL_DAY = 1907;
 
-/** Whose data a plan shows on a day. */
-export const studentFor = (plan: Plan, day: number, choice: Choice): string =>
+/**
+ * Where the clock lands when it's moved: it can't pass the sell day until hold or sell is chosen.
+ * (An older link to a later day with no choice in it is somebody who held.)
+ */
+export const clockStop = (from: number, to: number, choice: Choice | null): number =>
+  choice === null && from <= SELL_DAY && to > SELL_DAY ? SELL_DAY : to;
+
+/** Whose data a plan shows on a day. Somebody who hasn't chosen yet is still holding. */
+export const studentFor = (plan: Plan, day: number, choice: Choice | null): string =>
   choice === 'sell' && day >= SELL_DAY ? plan.sell : plan.hold;
 
 // ---------------------------------------------------------------- the address
@@ -71,7 +83,12 @@ export const START_DAY = 1;
 export interface Place {
   plan: Plan;
   day: number;
-  choice: Choice;
+  /** null until it's made. */
+  choice: Choice | null;
+  /** The quiz answers (quiz.ts), once it's been taken. */
+  quiz?: string;
+  /** The patience board is switched on. */
+  board?: boolean;
 }
 
 /** The day in an address, or null. Anything that isn't a day number is ignored. */
@@ -85,17 +102,23 @@ export function placeFrom(search: string): Place | null {
   const asked = new URLSearchParams(search);
   const plan = PLANS.find((p) => p.id === asked.get('plan'));
   if (!plan) return null;
+  const choice = asked.get('choice');
+  const quiz = asked.get('quiz');
   return {
     plan,
     day: dayFromAddress(search) ?? START_DAY,
-    choice: asked.get('choice') === 'sell' ? 'sell' : 'hold',
+    choice: choice === 'sell' || choice === 'hold' ? choice : null,
+    ...(quiz && isDone(quiz) && { quiz }),
+    ...(asked.get('board') === 'on' && { board: true }),
   };
 }
 
-/** The address of a student screen, always with its plan and day: kidPath(place, '/graphs'). */
+/** The address of a student screen, with its plan, day and choices: kidPath(place, '/graphs'). */
 export function kidPath(place: Place, screen = '', more: Record<string, string> = {}): string {
   const q = new URLSearchParams({ plan: place.plan.id, day: String(place.day) });
-  if (place.choice === 'sell') q.set('choice', 'sell');
+  if (place.choice) q.set('choice', place.choice);
+  if (place.quiz) q.set('quiz', place.quiz);
+  if (place.board) q.set('board', 'on');
   for (const [k, v] of Object.entries(more)) q.set(k, v);
   return `/kid${screen}?${q}`;
 }
@@ -104,7 +127,7 @@ export function kidPath(place: Place, screen = '', more: Record<string, string> 
 export function fromOldLink(student: string, screen: string, search: string): string | null {
   const plan = PLANS.find((p) => p.hold === student || p.sell === student);
   if (!plan) return null;
-  const choice = plan.sell === student ? 'sell' : 'hold';
+  const choice = plan.sell === student ? 'sell' : null;
   const more = Object.fromEntries(
     [...new URLSearchParams(search)].filter(([k]) => !['plan', 'day', 'choice'].includes(k)),
   );

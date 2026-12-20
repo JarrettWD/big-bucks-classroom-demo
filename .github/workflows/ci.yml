@@ -45,17 +45,35 @@ jobs:
       - name: Build
         run: npm run build
 
-      # The welcome screen, Home and Graphs at six screen sizes, normal and large text.
+  # The browser tests (every screen at six sizes, normal and large text), in four parts at once.
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
       - name: Install the test browser
         run: npx playwright install --with-deps chromium
 
-      - name: Layout tests
-        run: npm run test:e2e
+      - name: Browser tests, part ${{ matrix.part }} of 4
+        run: npx playwright test --shard=${{ matrix.part }}/4
 
       - name: Upload the layout screenshots
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: layout-screenshots
+          name: layout-screenshots-${{ matrix.part }}
           path: test-results/
           if-no-files-found: ignore

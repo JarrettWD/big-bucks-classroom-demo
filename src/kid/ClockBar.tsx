@@ -44,18 +44,24 @@ export function ClockBar({
   failed,
   retry,
   go,
+  waiting = false,
+  teacher = false,
 }: {
-  shown: NonNullable<ClassClock['shown']>;
+  shown: Pick<NonNullable<ClassClock['shown']>, 'day' | 'days' | 'moments'>;
   failed: boolean;
   retry: () => void;
   go: (day: number) => void;
+  /** The drop's choice comes first: the clock can't go on. */
+  waiting?: boolean;
+  /** On the teacher view, where the clock moves the whole class. */
+  teacher?: boolean;
 }) {
   const { day, days, moments } = shown;
   const still = useReducedMotion();
   const [playing, setPlaying] = useState(false);
   const atStart = day === START_DAY;
   const atEnd = day === days[days.length - 1];
-  const plays = playing && !atEnd && !still;
+  const plays = playing && !atEnd && !still && !waiting;
   useEffect(() => {
     if (!plays) return;
     const t = setTimeout(() => go(addWeek(days, day)), PLAY_MS);
@@ -66,8 +72,9 @@ export function ClockBar({
   const now = moments.find((m) => m.day === day);
   /** A button that moves the clock. Moving it by hand pauses Play. One with nowhere to go stays
    *  in place, so the keyboard doesn't lose it. */
-  const step = (label: string, to: number | null, name?: string) => (
+  const step = (label: string, to: number | null, name?: string, tour?: string) => (
     <button
+      data-tour={tour}
       type="button"
       className="clock__btn"
       aria-label={name}
@@ -80,16 +87,21 @@ export function ClockBar({
       {label}
     </button>
   );
-  const ahead = (to: number) => (atEnd ? null : to);
+  const ahead = (to: number) => (atEnd || waiting ? null : to);
 
   return (
-    <section className="clock" aria-label="Class clock">
+    <section
+      className="clock"
+      aria-label="Class clock"
+      data-tour={teacher ? 'teacher-clock' : 'clock-bar'}
+    >
       <div className="clock__now">
-        <p className="clock__label">{DEMO_TEXT.clockLabel}</p>
+        <p className="clock__label">{teacher ? DEMO_TEXT.teacherClock : DEMO_TEXT.clockLabel}</p>
         <p className="clock__time" aria-live={plays ? 'off' : 'polite'}>
           <ClockDay day={day} />
           {now && now.id !== 'end' && <span className="clock__moment">{now.label}</span>}
         </p>
+        {waiting && <p className="clock__wait">{DEMO_TEXT.dropWaiting}</p>}
         {failed && (
           <p className="clock__failed" role="alert">
             {DEMO_TEXT.dayFailed}{' '}
@@ -104,8 +116,8 @@ export function ClockBar({
           <button
             type="button"
             className="clock__btn clock__btn--play"
-            aria-disabled={atEnd}
-            onClick={() => setPlaying(!plays && !atEnd)}
+            aria-disabled={atEnd || waiting}
+            onClick={() => setPlaying(!plays && !atEnd && !waiting)}
           >
             <span aria-hidden="true">{plays ? '⏸' : '▶'}</span> {plays ? 'Pause' : 'Play'}
           </button>
@@ -113,7 +125,12 @@ export function ClockBar({
         {step('+1 week', ahead(addWeek(days, day)))}
         {step('+1 month', ahead(addMonths(days, day, 1)))}
         {step('+1 year', ahead(addYear(days, day)))}
-        {step('Next moment ›', next?.day ?? null, next && `Next moment: ${next.label}`)}
+        {step(
+          'Next moment ›',
+          waiting ? null : (next?.day ?? null),
+          next && `Next moment: ${next.label}`,
+          teacher ? undefined : 'next-moment',
+        )}
         {step('Back to Year 1', atStart ? null : START_DAY)}
       </div>
     </section>

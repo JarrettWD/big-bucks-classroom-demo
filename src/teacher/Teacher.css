@@ -1,0 +1,182 @@
+.teacher .kid__hi {
+  margin: 0;
+}
+.teacher__main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  width: 100%;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 1rem 1rem 3rem;
+}
+.teacher__main p {
+  margin: 0;
+}
+.teacher__sample {
+  justify-self: start;
+  padding: 0.3rem 0.9rem;
+  border-radius: 999px;
+  background: var(--bb-gold);
+  font-weight: 600;
+}
+.teacher__spot {
+  padding: 0.75rem 1rem;
+  border-radius: 14px;
+  background: var(--bb-purple-tint);
+  font-weight: 600;
+  font-size: 1.1rem;
+  line-height: 1.4;
+}
+
+/* One row per student; on a phone each row stacks. */
+.roster,
+.lessons,
+.lesson__asks {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.roster__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: 'name total' 'mix mix' 'more more';
+  gap: 0.3rem 1rem;
+  padding: 0.75rem 0;
+  border-top: 1px solid var(--bb-purple-tint);
+}
+.roster__name {
+  grid-area: name;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.roster__nick {
+  display: inline-block;
+  color: var(--bb-ink-soft);
+  font-weight: 400;
+}
+.roster__total {
+  grid-area: total;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.roster__mix {
+  grid-area: mix;
+}
+.roster__more {
+  grid-area: more;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.75rem;
+}
+.roster__more:empty {
+  display: none;
+}
+.roster__badges {
+  font-size: 1.1rem;
+}
+.roster__sold {
+  padding: 0 0.6rem;
+  border-radius: 999px;
+  background: var(--bb-purple-tint);
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
+@media (min-width: 60rem) {
+  .roster__row {
+    grid-template-columns: 13rem minmax(0, 1fr) 7rem minmax(0, 16rem);
+    grid-template-areas: 'name mix total more';
+    align-items: center;
+  }
+  .roster__total {
+    text-align: right;
+  }
+}
+
+.lessons {
+  display: grid;
+  gap: 0.75rem;
+}
+.lesson {
+  display: grid;
+  gap: 0.4rem;
+  padding: 0.75rem 1rem;
+  border-left: 6px solid var(--bb-purple-soft);
+  border-radius: 14px;
+  background: var(--bb-page);
+}
+.lesson--now {
+  border-left-color: var(--bb-gold);
+  background: var(--bb-purple-tint);
+}
+.lesson--now .btn--soft {
+  background: var(--bb-white);
+}
+.lesson__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+}
+.lesson__name {
+  margin: 0;
+  font-family: var(--bb-font-heading);
+  font-weight: 600;
+  font-size: 1.15rem;
+}
+.lesson__asks {
+  display: grid;
+  gap: 0.3rem;
+  padding-left: 1.2rem;
+  list-style: disc;
+  line-height: 1.45;
+}
+
+.switch {
+  display: grid;
+  gap: 0.3rem;
+}
+.switch__btn {
+  justify-self: start;
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 48px;
+  padding: 0.25rem 0.75rem;
+  border: 2px solid var(--bb-purple-soft);
+  border-radius: 14px;
+  background: var(--bb-white);
+  color: var(--bb-ink);
+  font-weight: 700;
+}
+.switch__track {
+  position: relative;
+  width: 2.75rem;
+  height: 1.5rem;
+  border-radius: 999px;
+  background: var(--bb-ink-soft);
+}
+.switch__track::after {
+  content: '';
+  position: absolute;
+  top: 0.2rem;
+  left: 0.2rem;
+  width: 1.1rem;
+  height: 1.1rem;
+  border-radius: 50%;
+  background: var(--bb-white);
+}
+.switch__btn[aria-checked='true'] .switch__track {
+  background: var(--bb-purple);
+}
+.switch__btn[aria-checked='true'] .switch__track::after {
+  left: auto;
+  right: 0.2rem;
+}
+.switch__state {
+  min-width: 2rem;
+  color: var(--bb-ink-soft);
+}

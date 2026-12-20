@@ -14,6 +14,16 @@ all made up. Prices are illustrative, not actual market data. Nothing here is fi
   (see the README there).
 - The three plans, whose data each shows, and the addresses are in `src/demo/plans.ts`. A student
   screen's address has the plan and the class clock's day: `/kid/graphs?plan=balanced&day=1908`.
+- The quiz and which plan its answers suggest are in `src/demo/quiz.ts`. The answers, hold or sell,
+  and the patience board's switch are in the address too, so a refresh keeps them.
+- The clock can't pass Year 6, Month 3, day 21 until hold or sell is chosen: `clockStop` in
+  `src/demo/plans.ts`.
+- The class's averages, mixes, points and results are worked out when the data is made.
+  `src/demo/classData.ts` only looks up the day.
+- The teacher view is in `src/teacher/`, with its discussion questions in `questions.ts`.
+- The reveal (`src/kid/reveal/`) is the only screen that loads `reveal.json`, the only file with
+  real years in it.
+- The walkthrough's labels (`data-tour`) are listed in `src/demo/tour.ts`.
 - The class clock's steps are in `src/demo/clock.ts`, and the teaching moments, one list for every
   feature that needs them, in `src/demo/moments.ts`.
 - Students see "Year 3, Month 4, day 12", never a date. All of that is in `src/lib/classTime.ts`,
@@ -28,7 +38,7 @@ all made up. Prices are illustrative, not actual market data. Nothing here is fi
 | `npm run lint`      | ESLint and Prettier                                           |
 | `npm test`          | Unit tests (Vitest), including the fund and family word scan |
 | `npm run build`     | Type-check and build                                          |
-| `npm run test:e2e`  | The student journey, and layout at six screen sizes           |
+| `npm run test:e2e`  | The journeys, the tour labels, and layout at six sizes        |
 
 Git hooks (turn them on once with `git config core.hooksPath .githooks`):
 

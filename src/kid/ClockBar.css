@@ -38,6 +38,10 @@
   color: var(--bb-ink-soft);
   font-size: 0.95rem;
 }
+/* The drop's choice comes first. */
+.clock__wait {
+  font-weight: 600;
+}
 /* The teaching moment this day is. */
 .clock__moment {
   padding: 0 0.6rem;

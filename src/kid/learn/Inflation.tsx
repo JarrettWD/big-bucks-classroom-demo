@@ -79,7 +79,13 @@ export function InflationProvider({ children }: { children: (toggle: ReactNode) 
   // hidden from it and the button's name stays the question.
   const toggle = available ? (
     <>
-      <button type="button" className="infl__toggle" aria-pressed={on} onClick={flip}>
+      <button
+        type="button"
+        data-tour="inflation-switch"
+        className="infl__toggle"
+        aria-pressed={on}
+        onClick={flip}
+      >
         <span>{TEXT.whatBuy}</span>{' '}
         <span className="infl__tag" aria-hidden="true">
           {on ? TEXT.whatBuyHide : TEXT.whatBuyShow}

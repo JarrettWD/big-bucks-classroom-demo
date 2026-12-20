@@ -20,15 +20,16 @@ for (const size of SIZES) {
   test(`the picker and the student screens fit at ${size.name} (${size.width}×${size.height})`, async ({
     page,
   }) => {
-    test.setTimeout(120_000);
+    test.setTimeout(240_000);
     await page.setViewportSize({ width: size.width, height: size.height });
 
     await page.goto('./');
     await expect(page.getByRole('heading', { name: DEMO_TEXT.welcomeTitle })).toBeVisible();
     await expect(page.getByText(DEMO_TEXT.welcomeBody)).toBeVisible();
-    await expect(page.getByRole('heading', { name: DEMO_TEXT.pickHeading })).toBeVisible();
-    await expect(page.locator('.plan')).toHaveCount(3);
     await everyText(page, `welcome-${size.name}`);
+    await page.goto('./plans?quiz=212');
+    await expect(page.locator('.plan')).toHaveCount(3);
+    await everyText(page, `plans-${size.name}`);
 
     // The longest words in the clock bar: two-figure months and days, and a moment's name.
     for (const [day, words] of [
@@ -59,6 +60,47 @@ for (const size of SIZES) {
     await page.goto(at('/history', 2000));
     await expect(page.locator('.activity__row').first()).toBeVisible();
     await everyText(page, `history-${size.name}`);
+  });
+}
+
+for (const size of SIZES) {
+  test(`the quiz, the drop and the class cards fit at ${size.name}`, async ({ page }) => {
+    test.setTimeout(240_000);
+    await page.setViewportSize({ width: size.width, height: size.height });
+    await page.goto('./quiz?quiz=111');
+    await expect(page.getByText('Your answers sound like')).toBeVisible();
+    await everyText(page, `quiz-${size.name}`);
+    await page.goto(at('', 1907) + '&quiz=212');
+    await expect(page.getByRole('heading', { name: DEMO_TEXT.dropTitle })).toBeVisible();
+    await everyText(page, `drop-${size.name}`);
+    await page.goto(at('', 1907) + '&choice=sell');
+    await expect(page.getByRole('heading', { name: /Why did you sell/ })).toBeVisible();
+    await everyText(page, `sold-${size.name}`);
+    await page.goto(at('', 3654, 'funds') + '&choice=hold&board=on');
+    await expect(page.getByRole('heading', { name: DEMO_TEXT.pathsTitle })).toBeVisible();
+    await page.getByText(DEMO_TEXT.boardHow).click();
+    await everyText(page, `class-cards-${size.name}`);
+    await page.getByRole('button', { name: /Simpler view/ }).click();
+    await expect(page.locator('.home--basic .vs')).toBeVisible();
+    await everyText(page, `class-cards-simple-${size.name}`);
+  });
+
+  test(`the reveal fits at ${size.name}`, async ({ page }) => {
+    test.setTimeout(240_000);
+    await page.setViewportSize({ width: size.width, height: size.height });
+    await page.goto(at('/reveal', 3654, 'funds') + '&choice=hold');
+    await expect(page.getByRole('heading', { name: DEMO_TEXT.luckTitle })).toBeVisible();
+    await everyText(page, `reveal-${size.name}`);
+  });
+
+  test(`the teacher view fits at ${size.name}`, async ({ page }) => {
+    test.setTimeout(240_000);
+    await page.setViewportSize({ width: size.width, height: size.height });
+    for (const day of [1, 1908, 3654]) {
+      await page.goto(`./teacher?day=${day}`);
+      await expect(page.locator('.roster__row')).toHaveCount(25);
+      await everyText(page, `teacher-day${day}-${size.name}`);
+    }
   });
 }
 

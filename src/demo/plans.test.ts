@@ -3,6 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import { loadData, market, readData } from '../test/data';
 import {
+  clockStop,
   dayFromAddress,
   fromOldLink,
   kidPath,
@@ -57,6 +58,25 @@ describe('the plans', () => {
     }
     expect(dateOf(market().first_day, SELL_DAY)).toBe('2120-03-21');
   });
+});
+
+describe('the decision day', () => {
+  it('stops the clock until hold or sell is chosen, however far it was moved', () => {
+    for (const to of [SELL_DAY + 1, SELL_DAY + 30, SELL_DAY + 366, 3654]) {
+      expect(clockStop(SELL_DAY - 1, to, null)).toBe(SELL_DAY);
+      expect(clockStop(1, to, null)).toBe(SELL_DAY);
+      expect(clockStop(SELL_DAY, to, null)).toBe(SELL_DAY);
+      for (const choice of ['hold', 'sell'] as const)
+        expect(clockStop(SELL_DAY, to, choice)).toBe(to);
+    }
+  });
+  it('leaves every other move alone, and older links past it', () => {
+    expect(clockStop(1, 8, null)).toBe(8);
+    expect(clockStop(1800, SELL_DAY, null)).toBe(SELL_DAY);
+    expect(clockStop(SELL_DAY + 1, 3654, null)).toBe(3654);
+    expect(clockStop(3000, 1, null)).toBe(1);
+  });
+  it('is a day the clock can show', () => expect(market().days).toContain(SELL_DAY));
 });
 
 /** An answer without the ids that are only there to tell records apart. */
@@ -119,7 +139,7 @@ describe.each(PLANS.map((p) => [p.name, p] as const))('the two %s students', (_n
           different.push(`statement ${p_month}`);
       }
     expect(different).toEqual([]);
-  });
+  }, 30_000);
   it('part ways on the sell day (so the test above can tell)', async () => {
     expect(await same(p, SELL_DAY, 'my_activity')).toBe(false);
     expect(await same(p, SELL_DAY + 1, 'balances')).toBe(false);
@@ -128,16 +148,25 @@ describe.each(PLANS.map((p) => [p.name, p] as const))('the two %s students', (_n
 
 describe('addresses', () => {
   it('say the plan and the day, and come back the same', () => {
-    const place = { plan: balanced, day: 1908, choice: 'hold' as const };
+    const place = { plan: balanced, day: 1908, choice: null };
     expect(kidPath(place, '/graphs')).toBe('/kid/graphs?plan=balanced&day=1908');
     expect(placeFrom('?plan=balanced&day=1908')).toEqual(place);
     const sold = { plan: saver, day: 1908, choice: 'sell' as const };
     const path = kidPath(sold, '', { g: 'funds' });
     expect(path).toBe('/kid?plan=saver&day=1908&choice=sell&g=funds');
     expect(placeFrom(path.slice(path.indexOf('?')))).toEqual(sold);
+    const all = { plan: funds, day: 5, choice: 'hold' as const, quiz: '120', board: true };
+    const long = kidPath(all);
+    expect(long).toBe('/kid?plan=funds&day=5&choice=hold&quiz=120&board=on');
+    expect(placeFrom(long.slice(4))).toEqual(all);
+    expect(placeFrom('?plan=funds&day=5&quiz=1-0&board=off&choice=maybe')).toEqual({
+      plan: funds,
+      day: 5,
+      choice: null,
+    });
   });
   it('start on day 1 without a day, and are nowhere without a plan', () => {
-    expect(placeFrom('?plan=funds')).toEqual({ plan: funds, day: 1, choice: 'hold' });
+    expect(placeFrom('?plan=funds')).toEqual({ plan: funds, day: 1, choice: null });
     for (const search of ['', '?day=5', '?plan=', '?plan=other&day=5'])
       expect(placeFrom(search)).toBeNull();
   });

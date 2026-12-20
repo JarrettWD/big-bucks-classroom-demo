@@ -105,3 +105,96 @@
   font-weight: 600;
   white-space: nowrap;
 }
+.plan__risk {
+  color: var(--bb-ink-soft);
+  font-weight: 600;
+}
+.plan--suggested {
+  border-color: var(--bb-purple);
+  background: var(--bb-purple-tint);
+}
+.plan__suggested {
+  align-self: flex-start;
+  padding: 0.1rem 0.6rem;
+  border-radius: 999px;
+  background: var(--bb-gold);
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+/* The ways on from the welcome screen, the quiz and the picker. */
+.welcome__go {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+.go {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0.5rem 1.25rem;
+  border-radius: 14px;
+  background: var(--bb-purple);
+  color: var(--bb-white);
+  font-family: var(--bb-font-heading);
+  font-weight: 600;
+  font-size: 1.1rem;
+  text-align: center;
+  text-decoration: none;
+}
+.go--soft {
+  background: var(--bb-purple-tint);
+  color: var(--bb-purple);
+}
+
+.quiz__q {
+  display: grid;
+  gap: 0.4rem;
+  min-width: 0;
+  margin: 0.5rem 0 0;
+  padding: 0;
+  border: 0;
+}
+.quiz__q legend {
+  padding: 0 0 0.4rem;
+  font-weight: 700;
+  font-size: 1.1rem;
+  line-height: 1.4;
+}
+.quiz__answer {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 48px;
+  padding: 0.4rem 0.8rem;
+  border: 2px solid var(--bb-purple-soft);
+  border-radius: 12px;
+  line-height: 1.4;
+  cursor: pointer;
+}
+.quiz__answer:has(:checked) {
+  border-color: var(--bb-purple);
+  background: var(--bb-purple-tint);
+}
+.quiz__answer:has(:focus-visible) {
+  outline: 3px solid var(--bb-gold);
+  outline-offset: 2px;
+}
+.quiz__answer input {
+  flex: none;
+  width: 1.2rem;
+  height: 1.2rem;
+  margin: 0;
+  accent-color: var(--bb-purple);
+}
+.quiz__answer span {
+  min-width: 0;
+}
+.quiz__result {
+  display: grid;
+  gap: 0.4rem;
+  padding: 0.9rem 1rem;
+  border-radius: 14px;
+  background: var(--bb-purple-tint);
+}

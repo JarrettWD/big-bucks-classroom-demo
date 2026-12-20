@@ -21,6 +21,7 @@ import { formatCents } from '../../lib/money';
 import { useKid } from '../KidShell';
 import { useKidView } from '../kidView';
 import { interestLines, useRateHelp } from '../rateHelp';
+import { ClassCards } from '../class/ClassCards';
 import { MeCard } from '../look/MeCard';
 import {
   FundsInflation,
@@ -78,6 +79,7 @@ export default function Home() {
             <Banner data={data} />
           </div>
           <MeCard />
+          <ClassCards />
           <SavingsCard data={data} />
           <GicCard data={data} />
           <FundsCard data={data} />
@@ -138,6 +140,7 @@ function BasicHome({ data }: { data: HomeData }) {
         <Banner data={data} />
       </div>
       <MeCard />
+      <ClassCards />
       <section className="card" aria-labelledby="h-basic-money">
         <h2 id="h-basic-money" className="card__title">
           Your money

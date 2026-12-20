@@ -9,6 +9,19 @@ export const DEMO_TEXT = {
   welcomeBody:
     'This is an early demo of Big Bucks Classroom. The class, students and prices are all made up. Prices are illustrative, inspired by real market history but not actual market data. Nothing here is financial advice. The finished version will let students make their own choices and teachers run their own classes.',
 
+  start: 'Start',
+  skipQuiz: 'Skip the quiz',
+  teacherView: 'Teacher view',
+
+  quizTitle: 'What kind of investor are you?',
+  quizIntro: 'Three quick questions. There are no wrong answers.',
+  quizAnyPlan: 'You can pick any plan you like.',
+  notAdvice: 'This is for learning, not financial advice.',
+  seePlans: 'See the plans',
+  takeQuiz: 'Take the quiz first',
+  changeAnswers: 'Change my answers',
+  suggested: 'Your match',
+
   pickHeading: 'Pick a plan to see how it grows.',
   pickNote: 'Every plan starts with $1,000.',
   pickLater:
@@ -17,11 +30,69 @@ export const DEMO_TEXT = {
   yourMoney: (plan: string) => `Your money, ${plan} plan`,
   changePlan: 'Change plan',
   clockLabel: 'Class clock: your teacher controls time.',
+  teacherClock: 'Class clock: you move the whole class.',
   dayFailed: "That day couldn't load, so the clock stayed here.",
 
   loading: 'Loading the demo…',
   loadFailed: "The demo couldn't load just now. Please try again.",
   tryAgain: 'Try again',
+
+  dropTitle: 'Hold or sell?',
+  dropBody: 'Funds have fallen about 35% in a few weeks. Hold or sell everything?',
+  dropWaiting: 'Choose hold or sell to keep going.',
+  hold: 'Hold',
+  sell: 'Sell everything',
+  held: 'You held. Move the class clock to see what happens next.',
+  sold: 'You sold. Your funds sell at the next market close. Move the class clock to see what happens next.',
+
+  pathsTitle: 'Two paths from the drop',
+  pathsNote: 'The path that sold bought funds again a year later, in Year 7, Month 3.',
+
+  vsTitle: 'You vs the class',
+  you: 'You',
+  classAverage: 'Class average',
+  typicalMix: 'Typical mix',
+
+  boardTitle: 'Patience board',
+  boardEmpty: 'Points are counted at the end of each month.',
+  boardHow: 'How points work',
+  boardCool:
+    'Cool under pressure: you earn points for holding through a drop, and a few extra the more you had riding on it.',
+  boardRules: [
+    'Hold all your funds through a big drop: 150, plus up to 100 for the share of your money in funds.',
+    'Go a full year without selling any funds: 20.',
+    'Keep a GIC until it matures: 1 for every 4 months it was locked.',
+    'Have savings, GICs and funds together: 1 for every 6 months.',
+  ],
+  boardMoney: 'How much money you have never counts.',
+
+  seeReveal: '✨ See the big reveal',
+  revealTitle: 'The big reveal',
+  revealYear: (real: number) => `Year 1 was really ${real}.`,
+  revealShape: 'You just lived through 10 years shaped like real market history.',
+  revealPrices: 'Prices in this demo are illustrative.',
+  resultTitle: 'Your result',
+  topTitle: 'Top 5 by money',
+  replayTitle: 'What if the drop had come in Year 10?',
+  replayIntro:
+    'We ran the ten years again. This time Years 6 to 9 were smooth, and a drop of about 35% came in Year 10, Months 2 and 3. Everyone held.',
+  replayStays: 'Prices stayed low to the end. Some drops take years to recover.',
+  replayDrop:
+    'The leaders lost more than a quarter of their money. Slow & Steady lost almost nothing.',
+  replayLesson:
+    'Over 10 years, investing still came out ahead, but when the drop came changed the result a lot.',
+  luckTitle: 'Smart or lucky?',
+  luckAsk: "Would you make the same choices if you didn't know when the next drop was coming?",
+
+  teacherSample: 'Sample class: no real students.',
+  teacherBack: 'Student screens',
+  glance: 'Class at a glance',
+  moments: 'Lesson moments',
+  momentsNote: 'Jump to a moment, then talk it over.',
+  switches: 'Switches',
+  boardSwitch: 'Patience board',
+  boardNote: 'Shows on the student Home screen. Points are for patience, never for how much money.',
+  moneyNote: 'The top 5 by money shows only at the reveal, after End of Year 10.',
 
   /** Shown where a copied screen would save something (the demo saves nothing). */
   notSaved: 'This is a demo, so nothing is saved.',

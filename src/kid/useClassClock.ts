@@ -7,7 +7,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useLocation, useNavigate, useNavigationType } from 'react-router-dom';
 import { demoRead, openDay, type Shown } from '../demo/demoData';
 import type { Moment } from '../demo/moments';
-import type { Place } from '../demo/plans';
+import { clockStop, SELL_DAY, START_DAY, type Choice, type Place } from '../demo/plans';
 import { snapshotDay } from '../demo/rebuild';
 
 export interface ClassClock {
@@ -16,7 +16,9 @@ export interface ClassClock {
   /** The day asked for couldn't be loaded. */
   failed: boolean;
   retry: () => void;
+  /** Moves the clock, but not past the drop until hold or sell is chosen. */
   go: (day: number) => void;
+  choose: (choice: Choice) => void;
 }
 
 export function useClassClock({ plan, day, choice }: Place): ClassClock {
@@ -27,25 +29,38 @@ export function useClassClock({ plan, day, choice }: Place): ClassClock {
   const [failed, setFailed] = useState(false);
   const [tries, setTries] = useState(0);
 
-  const go = useCallback(
-    (to: number) => {
+  const move = useCallback(
+    (to: number, chosen: Choice | null) => {
       const q = new URLSearchParams(search);
       q.set('day', String(to));
+      if (chosen) q.set('choice', chosen);
+      else q.delete('choice');
       void navigate({ pathname, search: `?${q}`, hash }, { replace: true });
     },
     [navigate, pathname, search, hash],
   );
 
-  // Back (or Forward) to a screen left on another day: the clock stays where it is now.
-  const back = how === 'POP' && shown !== null && snapshotDay(shown.days, day) !== shown.day;
+  // Back (or Forward) to a screen left on another day, or before the choice: both stay as they are.
+  const back =
+    how === 'POP' &&
+    shown !== null &&
+    (snapshotDay(shown.days, day) !== shown.day || choice !== shown.choice);
   const wanted = back ? shown.day : day;
+  const chosen = back ? shown.choice : choice;
   useEffect(() => {
-    if (back) go(wanted);
-  }, [back, go, wanted]);
+    if (back) move(wanted, chosen);
+  }, [back, move, wanted, chosen]);
+
+  const go = useCallback(
+    // Starting over: the drop is still to come, so the choice is too.
+    (to: number) => (to === START_DAY ? move(to, null) : move(clockStop(day, to, choice), choice)),
+    [move, day, choice],
+  );
+  const choose = useCallback((c: Choice) => move(SELL_DAY, c), [move]);
 
   useEffect(() => {
     let live = true;
-    const place = { plan, choice };
+    const place = { plan, choice: chosen };
     void (async () => {
       try {
         const next = await openDay({ ...place, day: wanted });
@@ -63,7 +78,7 @@ export function useClassClock({ plan, day, choice }: Place): ClassClock {
     return () => {
       live = false;
     };
-  }, [plan, choice, wanted, tries]);
+  }, [plan, chosen, wanted, tries]);
 
-  return { shown, failed, retry: useCallback(() => setTries((t) => t + 1), []), go };
+  return { shown, failed, retry: useCallback(() => setTries((t) => t + 1), []), go, choose };
 }

@@ -224,7 +224,7 @@ describe('the whole class, month by month', () => {
       expect(during(id, 'year6_drop')).toEqual([{ event: 'held', during: 'year6_drop' }]);
     for (const id of ['s04', 's05', 's06'])
       expect(during(id, 'year6_drop')).toEqual([
-        expect.objectContaining({ event: 'sold', on: '2120-03-22' }),
+        expect.objectContaining({ event: 'sold', on: 1908 }),
       ]);
   });
 });

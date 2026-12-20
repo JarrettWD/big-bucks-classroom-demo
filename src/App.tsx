@@ -1,11 +1,15 @@
 // Routes. The DEMO banner sits above every screen.
 //
-//   /                 welcome screen and plan picker (shown first)
+//   /                 welcome screen (shown first)
+//   /quiz             What kind of investor are you?
+//   /plans            the plan picker
+//   /teacher          the teacher view
 //   /kid              the student's Home
 //   /kid/graphs       Graphs
 //   /kid/history      all history lines
 //   /kid/badges       badges
 //   /kid/statements   monthly statements
+//   /kid/reveal       the reveal, at End of Year 10
 //
 // Student screens carry the plan and the class clock's day: /kid/graphs?plan=balanced&day=1908
 // (src/demo/plans.ts). Older links, /kid/s01/graphs, go to the matching plan.
@@ -16,12 +20,16 @@ import { ScreenBoundary } from './components/ErrorBoundary';
 import { GlossaryProvider } from './components/Glossary';
 import { OfflineScreen, useOnline } from './components/Offline';
 import { DemoBanner } from './demo/DemoBanner';
+import PlanPicker from './demo/PlanPicker';
+import QuizScreen from './demo/QuizScreen';
 import Welcome from './demo/Welcome';
 import KidShell, { OldLink } from './kid/KidShell';
 import History from './kid/History';
 import Home from './kid/home/Home';
 import Badges from './kid/look/Badges';
 import Statements from './kid/learn/Statements';
+import Reveal from './kid/reveal/Reveal';
+import Teacher from './teacher/Teacher';
 
 // Graphs carries Recharts, so it loads only when the Graphs tab opens.
 const Graphs = lazy(() => import('./kid/graphs/Graphs'));
@@ -39,6 +47,9 @@ export default function App() {
           <ScreenBoundary>
             <Routes>
               <Route path="/" element={<Welcome />} />
+              <Route path="/quiz" element={<QuizScreen />} />
+              <Route path="/plans" element={<PlanPicker />} />
+              <Route path="/teacher" element={<Teacher />} />
               <Route path="/kid" element={<KidShell />}>
                 <Route index element={<Home />} />
                 <Route path="history" element={<History />} />
@@ -52,6 +63,7 @@ export default function App() {
                 />
                 <Route path="badges" element={<Badges />} />
                 <Route path="statements" element={<Statements />} />
+                <Route path="reveal" element={<Reveal />} />
               </Route>
               <Route path="/kid/:student/*" element={<OldLink />} />
               <Route path="*" element={<Navigate to="/" replace />} />

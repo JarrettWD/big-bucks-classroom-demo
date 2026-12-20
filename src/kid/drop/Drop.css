@@ -1,0 +1,53 @@
+.drop,
+.drop__after {
+  max-width: 1100px;
+  margin: 0 auto 1rem;
+}
+.drop {
+  display: grid;
+  gap: 0.6rem;
+  padding: 1rem;
+  border: 3px solid var(--bb-purple);
+  border-radius: 20px;
+  background: var(--bb-white);
+}
+.drop p {
+  margin: 0;
+  line-height: 1.45;
+}
+.drop__title {
+  margin: 0;
+  font-family: var(--bb-font-heading);
+  font-weight: 600;
+  font-size: 1.5rem;
+}
+.drop__title:focus {
+  outline: none;
+}
+.drop__body {
+  font-weight: 600;
+  font-size: 1.1rem;
+}
+.drop__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+.drop__buttons .btn {
+  flex: 1 1 9rem;
+}
+.drop__after {
+  display: grid;
+  gap: 1rem;
+}
+.drop__after:empty {
+  display: none;
+}
+.drop__said {
+  margin: 0;
+  padding: 0.75rem 1rem;
+  border-radius: 14px;
+  background: var(--bb-purple-tint);
+  font-weight: 600;
+  line-height: 1.45;
+}

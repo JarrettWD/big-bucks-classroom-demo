@@ -1,5 +1,5 @@
-// The teaching moments: ONE list, for the class clock's "Next moment" and (later) the teacher's
-// walkthrough. Each says which day it is by looking at the data, never by hand. The names stay
+// The teaching moments: ONE list, for the class clock's "Next moment" and the teacher view's
+// timeline. Each says which day it is by looking at the data, never by hand. The names stay
 // neutral: what happened and when in the class, nothing about the world outside.
 
 import { FIRST_DATE } from '../lib/classTime';
@@ -69,7 +69,7 @@ export const MOMENTS: {
     find: (d) => firstLine(d, 'interest'),
   },
   { id: 'first_dividend', label: 'First dividend', find: (d) => firstLine(d, 'dividend') },
-  { id: 'first_gic', label: 'First GIC matures', find: (d) => firstLine(d, 'gic_interest') },
+  { id: 'first_gic', label: 'First 1-year GIC matures', find: (d) => firstLine(d, 'gic_interest') },
   { id: 'year4_dip', label: 'The Year 4 dip', find: (d) => lowest(worstFund(d.prices, 4)) },
   { id: 'year6_drop', label: 'The Year 6 drop', find: (d) => dropStarts(worstFund(d.prices, 6)) },
   {

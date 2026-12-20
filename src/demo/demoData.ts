@@ -11,8 +11,18 @@
 //   * p_day: the class clock's day number. Every read answers as of the newest snapshot on or
 //     before it. The dates inside are made up.
 
-import { findMoments } from './moments';
-import { studentFor, type Place } from './plans';
+import {
+  bothPaths,
+  classHome,
+  patienceBoard,
+  planOf,
+  type BoardFile,
+  type DaysFile,
+  type HomeFile,
+  type SummaryFile,
+} from './classData';
+import { findMoments, type Moment } from './moments';
+import { PLANS, studentFor, type Choice, type Place } from './plans';
 import {
   bigMarketDays,
   BUILT_READS,
@@ -107,6 +117,24 @@ const ADDED: Record<string, (args: Args) => Promise<unknown>> = {
     const to = snapshotDay(market.days, dayOf(args));
     return bigMarketDays(prices, market.first_day, String(args.p_fund_id), from, to);
   },
+  /** A student next to the class: totals, mixes, and who sold in the drop. Nobody else's balance. */
+  class_home: async (args) => {
+    const f = await file<HomeFile>('class-home.json');
+    return classHome(f, String(args.p_account_id), snapshotDay(f.days, dayOf(args)));
+  },
+  /** The patience board at the newest month's end, by nickname and points. */
+  patience_board: async (args) =>
+    patienceBoard(
+      await file<BoardFile>('class-board.json'),
+      String(args.p_account_id),
+      dayOf(args),
+    ),
+  /** What the plan came to if held, and if sold, once the two have had time to part. */
+  both_paths: async (args) => {
+    const f = await file<HomeFile>('class-home.json');
+    const plan = planOf(String(args.p_account_id));
+    return plan ? bothPaths(f, plan, snapshotDay(f.days, dayOf(args))) : null;
+  },
 };
 
 function dayOf(args: Args): number {
@@ -177,6 +205,7 @@ export interface Shown {
   /** The snapshot on or before the day asked for, and whose data it shows. */
   day: number;
   accountId: string;
+  choice: Choice | null;
   /** Every snapshot's day. */
   days: number[];
 }
@@ -196,18 +225,48 @@ export async function openDay({ plan, day: asked, choice }: Place): Promise<Show
     file(`students/${accountId}/history.json`),
     file(yearPath(accountId, yearOf(first_day, dateOf(first_day, day)))),
   ]);
-  return { day, accountId, days };
+  return { day, accountId, choice, days };
+}
+
+export interface ClassView {
+  day: number;
+  days: number[];
+  moments: Moment[];
+  list: DaysFile;
+  summary: SummaryFile;
+}
+/** Everything the teacher view shows on a day. The moments' days are the Balanced plan's. */
+export async function openClass(asked: number): Promise<ClassView> {
+  const [market, list, summary, moments] = await Promise.all([
+    file<MarketFile>('market.json'),
+    file<DaysFile>('class-days.json'),
+    file<SummaryFile>('class-summary.json'),
+    ADDED.teaching_moments({ p_account_id: PLANS[1].hold }) as Promise<Moment[]>,
+  ]);
+  return { day: snapshotDay(market.days, asked), days: market.days, moments, list, summary };
 }
 // ---------------------------------------------------------------- the reveal
 
 export interface Reveal {
-  draft: boolean;
-  title: string;
-  body: string;
   years: { year: number; real_year: number }[];
 }
 /**
- * The end-of-unit reveal, the only file that names real years. Loaded on its own, and only when
- * it's shown: no screen does yet.
+ * The end-of-unit reveal, the only file that names real years. Loaded on its own, and only by the
+ * reveal screen. So are the results: the top 5 by money, and the replay's final totals.
  */
 export const demoReveal = () => file<Reveal>('reveal.json');
+export const demoResults = () => file<Results>('class-results.json');
+
+export interface ClassResult {
+  id: string;
+  nickname: string;
+  /** At the end: their total, and how much of it was in funds. */
+  total: number;
+  funds: number;
+  /** "What if the drop had come in Year 10?": just before that drop, and at the end. */
+  replay: { before: number; total: number };
+}
+export interface Results {
+  top: ClassResult[];
+  slow: ClassResult;
+}

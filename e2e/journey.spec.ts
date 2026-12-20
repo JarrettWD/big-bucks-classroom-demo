@@ -14,7 +14,7 @@ for (const [name, id, split] of [
   ['All in funds', 'funds', '$50 savings · $950 funds'],
 ])
   test(`${name}: pick it, and a week buys the funds`, async ({ page }) => {
-    await page.goto('./');
+    await page.goto('./plans');
     const card = page.locator('.plan', { hasText: name });
     await expect(card).toContainText(split);
     await card.click();
@@ -51,9 +51,20 @@ test('every clock button, from the keyboard', async ({ page }) => {
   await expect(time(page)).toContainText('Year 2 · Month 2');
   await key('Back to Year 1');
   await expect(time(page)).toHaveText('Year 1 · Month 1 day 1');
-  for (let y = 2; y <= 10; y++) {
+  for (let y = 2; y <= 6; y++) {
     await key('+1 year');
     await expect(time(page)).toContainText(`Year ${y} · Month 1`);
+  }
+  // The drop stops the clock until there's a choice, made from the keyboard too.
+  await key('+1 year');
+  await expect(time(page)).toContainText('Year 6 · Month 3 day 21', { useInnerText: false });
+  await expect(page.getByRole('heading', { name: DEMO_TEXT.dropTitle })).toBeFocused();
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/choice=hold/);
+  for (let y = 7; y <= 10; y++) {
+    await key('+1 year');
+    await expect(time(page)).toContainText(`Year ${y} · Month 3`);
   }
   await key('+1 year');
   await expect(time(page)).toHaveText('End of Year 10');
@@ -63,7 +74,7 @@ test('every clock button, from the keyboard', async ({ page }) => {
     await key(name);
   }
   await expect(time(page)).toHaveText('End of Year 10');
-  await expect(page).toHaveURL(/day=3654$/);
+  await expect(page).toHaveURL(/day=3654&choice=hold$/);
 });
 
 test('Next moment goes through them all, on the screen you’re on', async ({ page }) => {
@@ -71,7 +82,7 @@ test('Next moment goes through them all, on the screen you’re on', async ({ pa
   for (const [label, day, when] of [
     ['First interest paid', 36, 'Year 1 · Month 2'],
     ['First dividend', 92, 'Year 1 · Month 4'],
-    ['First GIC matures', 372, 'Year 2 · Month 1'],
+    ['First 1-year GIC matures', 372, 'Year 2 · Month 1'],
     ['The Year 4 dip', 1429, 'Year 4 · Month 11'],
     ['The Year 6 drop', 1878, 'Year 6 · Month 2'],
     ['The bottom of the Year 6 drop', 1908, 'Year 6 · Month 3'],
@@ -79,9 +90,16 @@ test('Next moment goes through them all, on the screen you’re on', async ({ pa
     ['End of Year 10', 3654, 'End of Year 10'],
   ] as const) {
     await press(page, `Next moment: ${label}`);
+    if (day === 1908) {
+      // The drop's choice comes first.
+      await page.getByRole('button', { name: DEMO_TEXT.hold, exact: true }).click();
+      await press(page, `Next moment: ${label}`);
+    }
     await expect(time(page)).toContainText(when);
     await expect(time(page)).toContainText(label);
-    await expect(page).toHaveURL(new RegExp(`/graphs\\?plan=balanced&day=${day}&g=funds$`));
+    await expect(page).toHaveURL(
+      new RegExp(`/graphs\\?plan=balanced&day=${day}&g=funds(&choice=hold)?$`),
+    );
   }
   await expect(page.getByRole('button', { name: /Next moment/ })).toBeDisabled();
 });
@@ -113,7 +131,7 @@ test('a refresh keeps the place, and links keep the plan and day', async ({ page
 const worthOrTotal = (page: Page) => page.getByRole('heading', { name: /Total worth/ });
 
 test('Back goes to the screen before, not back through the clock', async ({ page }) => {
-  await page.goto('./');
+  await page.goto('./plans');
   await page.locator('.plan', { hasText: 'Balanced' }).click();
   await press(page, '+1 month');
   await expect(time(page)).toContainText('Year 1 · Month 2');
@@ -203,7 +221,7 @@ test('older links go to the matching plan', async ({ page }) => {
   await page.goto('./kid/s05?day=1950');
   await expect(page.getByText('Your money, All in funds plan')).toBeVisible();
   await page.goto('./kid');
-  await expect(page.getByRole('heading', { name: DEMO_TEXT.pickHeading })).toBeVisible();
+  await expect(page.getByRole('heading', { name: DEMO_TEXT.welcomeTitle })).toBeVisible();
 });
 
 test('a fund that’s all sold says when', async ({ page }) => {

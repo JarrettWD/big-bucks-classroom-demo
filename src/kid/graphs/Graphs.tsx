@@ -285,7 +285,11 @@ export default function Graphs() {
 function GraphCard({ graph, children }: { graph: GraphName; children: ReactNode }) {
   const id = useId();
   return (
-    <section className="card graph" aria-labelledby={id}>
+    <section
+      className="card graph"
+      aria-labelledby={id}
+      data-tour={graph === 'funds' ? 'fund-graph' : undefined}
+    >
       <div className="graph__head">
         <h2 className="graph__title" id={id}>
           {T.HEADING[graph]}
