@@ -1,6 +1,7 @@
 // The whole class's figures, as the screens ask for them. Every amount, average, share and point
 // was worked out by the private engine's export step: this only looks up the day.
 
+import { badgeWords } from '../kid/dataWords';
 import { END_DATE, FIRST_DATE } from '../lib/classTime';
 import { PLANS, SELL_DAY, type Plan } from './plans';
 import { numberOf } from './rebuild';
@@ -100,7 +101,6 @@ export type DropEvent =
 export interface SummaryFile {
   month_ends: number[];
   periods: Record<'year6_drop' | 'year8_slide', [from: number, to: number]>;
-  badge_kinds: { key: string; name: string; emoji: string }[];
   students: {
     id: string;
     nickname: string;
@@ -117,7 +117,7 @@ export interface ClassRow {
   nickname: string;
   total: number;
   mix: Mix;
-  badges: { name: string; emoji: string }[];
+  badges: { key: string; name: string }[];
   /** "Sold in the Year 6 drop", for each big drop so far. */
   sold: string[];
 }
@@ -139,7 +139,7 @@ export function classRows(days: DaysFile, summary: SummaryFile, day: number): Cl
       mix: s.mix[i],
       badges: more.badges
         .filter((b) => b.on <= day)
-        .map((b) => summary.badge_kinds.find((k) => k.key === b.badge)!),
+        .map((b) => ({ key: b.badge, name: badgeWords(b.badge).name })),
       sold: DROPS.flatMap((d) => {
         const e = more.events.find((x) => x.event === 'sold' && x.during === d.key);
         if (e?.event !== 'sold' || e.on > day) return [];

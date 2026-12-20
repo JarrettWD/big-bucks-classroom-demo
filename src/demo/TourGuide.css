@@ -1,0 +1,96 @@
+/* The walkthrough. Above everything else on the page; the page underneath still scrolls. */
+.tour__dim,
+.tour__hole {
+  position: fixed;
+  z-index: 60;
+  pointer-events: none;
+}
+.tour__dim {
+  inset: 0;
+  background: rgb(22 13 56 / 70%);
+}
+.tour__hole {
+  border-radius: 12px;
+  outline: 3px solid var(--bb-gold);
+  box-shadow: 0 0 0 200vmax rgb(22 13 56 / 70%);
+}
+.tour__bubble {
+  position: fixed;
+  z-index: 61;
+  display: grid;
+  gap: 0.5rem;
+  width: min(100vw - 1rem, 30rem);
+  max-height: 60dvh;
+  overflow-y: auto;
+  padding: 0.9rem 1rem;
+  border: 2px solid var(--bb-purple);
+  border-radius: 12px;
+  background: var(--bb-white);
+  color: var(--bb-ink);
+}
+.tour__bubble p {
+  margin: 0;
+  line-height: 1.45;
+}
+.tour__bubble .tour__count {
+  color: var(--bb-ink-soft);
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+.tour__title {
+  margin: 0;
+  font-family: var(--bb-font-heading);
+  font-weight: 700;
+  font-size: 1.3rem;
+  color: var(--bb-purple);
+}
+.tour__title:focus {
+  outline: none;
+}
+.tour__bubble .tour__tag {
+  justify-self: start;
+  padding: 0.15rem 0.6rem;
+  border-radius: 6px;
+  background: var(--bb-purple-tint);
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+.tour__tries {
+  display: grid;
+  gap: 0.5rem;
+}
+.tour__go {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  /* Always in reach, even when very large text makes the words scroll. */
+  position: sticky;
+  bottom: -0.9rem;
+  margin-bottom: -0.9rem;
+  padding-bottom: 0.9rem;
+  background: var(--bb-white);
+}
+.tour__skip {
+  min-height: 44px;
+  margin-right: auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--bb-purple);
+  font-weight: 600;
+  text-decoration: underline;
+}
+/* A projector or a big screen: easy to read from the back. */
+@media (min-width: 1600px) {
+  .tour__bubble {
+    width: 38rem;
+    font-size: 1.25rem;
+  }
+}
+/* Room to bring the last part of a page up above the bubble. */
+.app--touring {
+  padding-bottom: 60vh;
+  background: var(--bb-page);
+}

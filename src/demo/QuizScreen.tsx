@@ -2,12 +2,14 @@
 
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { DEMO_TEXT } from './demoText';
-import { PLANS } from './plans';
+import { PLANS, settingsFrom, withSettings } from './plans';
 import { isDone, QUESTIONS, quizFrom, suggest, withAnswer } from './quiz';
 import './demo.css';
 
 export default function QuizScreen() {
-  const quiz = quizFrom(useLocation().search);
+  const { search } = useLocation();
+  const quiz = quizFrom(search);
+  const settings = settingsFrom(search);
   const navigate = useNavigate();
   const plan = PLANS.find((p) => p.id === suggest(quiz));
   return (
@@ -29,7 +31,10 @@ export default function QuizScreen() {
                   name={`q${i}`}
                   checked={quiz[i] === String(n)}
                   onChange={() =>
-                    void navigate(`/quiz?quiz=${withAnswer(quiz, i, n)}`, { replace: true })
+                    void navigate(
+                      withSettings('/quiz', { ...settings, quiz: withAnswer(quiz, i, n) }),
+                      { replace: true },
+                    )
                   }
                 />
                 <span>{answer}</span>
@@ -53,11 +58,14 @@ export default function QuizScreen() {
         </div>
         <div className="welcome__go">
           {isDone(quiz) && (
-            <Link className="go" to={`/plans?quiz=${quiz}`}>
+            <Link className="go" to={withSettings('/plans', settings)}>
               {DEMO_TEXT.seePlans}
             </Link>
           )}
-          <Link className="go go--soft" to="/plans">
+          <Link
+            className="go go--soft"
+            to={withSettings('/plans', { ...settings, quiz: undefined })}
+          >
             {DEMO_TEXT.skipQuiz}
           </Link>
         </div>

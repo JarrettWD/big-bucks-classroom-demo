@@ -1,0 +1,83 @@
+/* "Did you know?": a quiet card at the top of the page. */
+.tip {
+  display: grid;
+  gap: 0.4rem;
+  max-width: 1100px;
+  margin: 0 auto 1rem;
+  padding: 0.5rem 1rem 0.35rem;
+  border: 1px solid var(--bb-gold);
+  border-left-width: 6px;
+  border-radius: 12px;
+  background: #fffaf0;
+  color: var(--bb-ink);
+}
+.tip p,
+.tips p {
+  margin: 0;
+  line-height: 1.45;
+}
+.tip__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.tip__title {
+  margin: 0;
+  font-family: var(--bb-font-heading);
+  font-weight: 700;
+  font-size: 1.05rem;
+}
+.tip__close {
+  flex: none;
+  min-width: 44px;
+  min-height: 44px;
+  margin-right: -0.75rem;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--bb-ink-soft);
+}
+.tip__go {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.25rem;
+}
+.tip__btn {
+  display: inline-flex;
+  align-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--bb-purple);
+  font-weight: 600;
+  text-decoration: underline;
+}
+.tip__source {
+  color: var(--bb-ink-soft);
+  font-size: 0.9rem;
+}
+.tip__link {
+  display: inline-block;
+  min-width: 44px;
+  padding: 0.75rem 0;
+  color: var(--bb-purple);
+}
+.tips {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tips__one {
+  display: grid;
+  gap: 0.3rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--bb-line);
+}
+.tips__words {
+  font-weight: 600;
+}

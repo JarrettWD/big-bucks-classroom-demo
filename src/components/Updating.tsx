@@ -9,7 +9,7 @@ export function Updating({ updating, children }: { updating: boolean; children: 
   return (
     <div className="updating" role="status">
       <strong>Updating…</strong>
-      <span>Your numbers are being double-checked. They'll be back soon.</span>
+      <span>Your figures are being checked and will be back soon.</span>
     </div>
   );
 }

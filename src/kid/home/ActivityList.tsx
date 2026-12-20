@@ -4,6 +4,7 @@
 // Nothing is worked out here. (Asking the teacher about a line comes in a later milestone.)
 
 import { useEffect, useId, useState } from 'react';
+import { Icon } from '../../components/Icon';
 import { demoRead } from '../../demo/demoData';
 import { formatDay } from '../../lib/classTime';
 import { useKid } from '../KidShell';
@@ -43,7 +44,7 @@ export function ActivityList({ rows }: { rows: ActivityRow[] }) {
   const id = useId();
 
   if (rows.length === 0)
-    return <p className="muted">Nothing here yet. Your story starts with your first deposit!</p>;
+    return <p className="muted">Nothing here yet. Your activity starts with your first deposit.</p>;
   return (
     <ul className="activity">
       {rows.map((r) => {
@@ -54,7 +55,7 @@ export function ActivityList({ rows }: { rows: ActivityRow[] }) {
         const text = (
           <>
             <span className="activity__icon" aria-hidden="true">
-              {line.icon}
+              <Icon name={line.icon} />
             </span>
             <span className="activity__text">
               <span className="activity__title">{line.title}</span>

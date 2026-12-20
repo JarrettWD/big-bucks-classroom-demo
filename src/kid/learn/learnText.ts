@@ -8,17 +8,17 @@ import { fundLabel } from '../fundNames';
 
 export const TEXT = {
   // Modes
-  simpler: '👀 Simpler view',
-  moreDetail: '🔎 More detail',
-  simplerNote: 'Big numbers and fewer graphs. You can switch back any time.',
-  // Inflation: a question, a Show / Hide tag, and a hint while it's on. Its lines start with 🛒.
-  whatBuy: '🛒 Will my money buy as much next year?',
+  simpler: 'Simpler view',
+  moreDetail: 'More detail',
+  simplerNote: 'Larger numbers and less detail. You can switch back at any time.',
+  // Inflation: a question, a Show / Hide tag, and a hint while it's on.
+  whatBuy: 'Will my money buy as much next year?',
   whatBuyShow: 'Show',
   whatBuyHide: 'Hide',
   whatBuyHint:
-    'The 🛒 lines on your cards show what your money could buy later on. Tap again to hide them.',
+    'The highlighted lines on each card show what your money could buy later on. Tap again to hide them.',
   // What-if
-  whatIfTitle: 'What if? 🤔',
+  whatIfTitle: 'What if?',
   whatIfIntro:
     "Here's what would have happened if all the money you put in had gone into just one place.",
   whatIfYours: 'What you have',
@@ -37,7 +37,7 @@ export const TEXT = {
     'Interest counts when it would be paid, just like your money.',
   ],
   // Markets
-  marketsTitle: 'Compare the markets 🌎',
+  marketsTitle: 'Compare the markets',
   marketsIntro: 'Same time, different markets. Each fund follows a different group of companies.',
   marketsRanges: {
     '1M': '1M',
@@ -47,7 +47,7 @@ export const TEXT = {
     start: 'Since you started',
   } as Record<string, string>,
   // Reflection
-  reflectTitle: 'Why did you sell? ✏️',
+  reflectTitle: 'Why did you sell?',
   reflectNote: 'Your teacher can see this.',
   reflectSkipNote: 'You can skip this.',
   reflectSave: 'Save',
@@ -55,8 +55,8 @@ export const TEXT = {
   reflectSaved: 'Saved. You can find it in your history.',
   whyISold: 'Why I sold:',
   // Statements
-  statementsLink: '📄 Your statements',
-  statementsTitle: 'Your statements 📄',
+  statementsLink: 'Your statements',
+  statementsTitle: 'Your statements',
   statementsIntro:
     'Each month: where your money started, what came in and went out, what it earned, and where it ended.',
   start: 'Starting balance',
@@ -68,8 +68,8 @@ export const TEXT = {
   fixes: 'Corrections',
   earned: 'Earned',
   end: 'Ending balance',
-  print: '🖨️ Print or save as PDF',
-  checking: "This statement is being checked. It'll be here soon.",
+  print: 'Print or save as PDF',
+  checking: 'This statement is being checked and will be available soon.',
   none: 'Your first statement comes at the end of your first month.',
 } as const;
 
@@ -150,7 +150,7 @@ export function totalInflation(
   inflation: string,
 ): string {
   if (BigInt(t.now_cents) <= 0n) return totalInflationNote(inflation);
-  return `Prices go up about ${formatRate(inflation)} a year, so if it didn't grow at all, next year your ${formatCents(t.now_cents)} would buy about what ${formatCents(t.buys_like_cents)} buys today. Growing your money is how you keep up. That's why GICs and funds matter.`;
+  return `Prices go up about ${formatRate(inflation)} a year, so if it didn't grow at all, next year your ${formatCents(t.now_cents)} would buy about what ${formatCents(t.buys_like_cents)} buys today. To keep up, your money has to grow as fast as prices do.`;
 }
 
 export interface FundYear {

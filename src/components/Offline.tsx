@@ -32,8 +32,8 @@ export function OfflineScreen() {
       />
       <h1>You're offline</h1>
       <p>
-        Big Bucks needs the internet to show your money. It'll come back as soon as you're
-        connected.
+        Big Bucks Classroom needs an internet connection. Your screen will return when you're back
+        online.
       </p>
     </main>
   );

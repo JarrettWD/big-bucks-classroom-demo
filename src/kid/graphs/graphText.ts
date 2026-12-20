@@ -3,6 +3,7 @@
 import { formatCents, toCents, type Cents } from '../../lib/money';
 import { formatPct } from '../../lib/format';
 import { AXIS, dayPhrase } from '../../lib/classTime';
+import { marketNote } from '../dataWords';
 import type { DayLabel } from '../../charts/chartStyle';
 import type { BigDay, FundRange, GraphName, GraphTab, WorthRange } from './graphData';
 import { FEW_DAYS, formatPrice, signedPct } from './graphData';
@@ -20,11 +21,11 @@ export const TAB_LABEL: Record<GraphTab, string> = {
 export const HEADING: Record<GraphName, string> = {
   worth: 'Total worth over time',
   growth: 'How each option grew',
-  mix: 'My mix today',
+  mix: 'Your mix today',
   gics: 'GIC ladder',
   funds: 'Stock fund detail',
-  whatif: 'What if? 🤔',
-  markets: 'Compare the markets 🌎',
+  whatif: 'What if?',
+  markets: 'Compare the markets',
 };
 
 /** One sentence on what each graph shows. */
@@ -32,9 +33,9 @@ export const WHAT: Record<GraphName, string> = {
   worth:
     'Your total worth, next to the money you’ve put in (minus what you’ve taken out). The gap between them is what your money earned.',
   growth:
-    'How much each option grew by itself. Money you put in or take out doesn’t count, only what it earned.',
+    'How much each option grew on its own. Money you put in or take out doesn’t count, only what it earned.',
   mix: 'Where your money is today.',
-  gics: 'When each of your GICs is ready, so you can see when your money unlocks.',
+  gics: 'When each of your GICs matures and its money becomes available.',
   funds: 'The price of one unit of a fund, with your buys and sells marked.',
   whatif:
     "Here's what would have happened if all the money you put in had gone into just one place.",
@@ -58,19 +59,18 @@ export const TERM_LABEL: Record<string, string> = { 'Net deposits': 'You put in'
 
 /** A short lesson under each graph. */
 export const LESSON: Partial<Record<GraphName, string>> = {
-  growth:
-    'Savings grows slow and steady, GICs grow in a step when they’re ready, and funds bounce up and down.',
-  mix: 'Spreading your money out is called diversification: one bad day doesn’t hurt as much.',
+  growth: 'Savings grows slowly, GICs pay when they mature, and fund prices rise and fall.',
+  mix: 'Spreading your money out is called diversification. A bad day for one investment then affects only part of it.',
   funds: 'Buying low and selling high is hard to time. Nobody knows tomorrow’s price.',
 };
 
 export const RANGE_LABEL: Record<WorthRange | FundRange, { short: string; long: string }> = {
-  '1M': { short: '1M', long: '1 month' },
-  '3M': { short: '3M', long: '3 months' },
-  '6M': { short: '6M', long: '6 months' },
-  '1Y': { short: '1Y', long: '1 year' },
-  All: { short: 'All', long: 'All of it' },
-  first: { short: 'Since I bought', long: 'Since your first buy' },
+  '1M': { short: '1M', long: '1M, 1 month' },
+  '3M': { short: '3M', long: '3M, 3 months' },
+  '6M': { short: '6M', long: '6M, 6 months' },
+  '1Y': { short: '1Y', long: '1Y, 1 year' },
+  All: { short: 'All', long: 'All time' },
+  first: { short: 'Since you bought', long: 'Since you bought' },
 };
 
 export const RANGE_GROUP = 'Time range';
@@ -97,7 +97,7 @@ export const LOAD_FAILED =
   'Big Bucks couldn’t load this graph just now. Please try again in a minute.';
 export const TRY_AGAIN = 'Try again';
 export const NOTHING_YET =
-  'Nothing to show yet. Once you have money in Big Bucks, it’ll show up here.';
+  'Nothing to show yet. Your graph starts once you have money in your account.';
 
 // ---- Total worth ----
 
@@ -125,7 +125,7 @@ export const LINE_EARNED = 'Earned';
 /** The key's name for the grey stripes, only when there are some. */
 export const BELOW_PUT_IN = 'Below what you put in';
 /** Under the figure, only when ahead. */
-export const CHEER = 'That’s what your money has made for you. 🎉';
+export const CHEER = 'This is what your money has earned.';
 /** Above the Earned line. */
 export const EARNED_WHAT =
   'Only what your money earned. Putting money in or taking it out doesn’t move this line.';
@@ -155,7 +155,7 @@ export const LINE_TOTAL = 'Total worth';
 export const COL_EARNED = 'Earned';
 export function earnedSentence(earned: Cents): string {
   const c = toCents(earned);
-  if (c > 0n) return `So far, your money has earned ${formatCents(c)}. 🎉`;
+  if (c > 0n) return `So far, your money has earned ${formatCents(c)}.`;
   if (c < 0n)
     return `Right now your total worth is ${formatCents(-c)} less than you put in. Funds go up and down, so that can change.`;
   return 'Your total worth is the same as the money you put in.';
@@ -189,12 +189,12 @@ export function ladderLine(
 export function ladderReady(maturity: string, ready: boolean, at: Cents): string {
   return ready
     ? `Ready now: ${formatCents(at)}`
-    : `Ready ${dayPhrase(maturity)}: ${formatCents(at)}`;
+    : `Matures ${dayPhrase(maturity)}: ${formatCents(at)}`;
 }
 export const COL_GIC = 'GIC';
 export const COL_START = 'Started';
-export const COL_READY = 'Ready';
-export const COL_AT_READY = 'You’ll get';
+export const COL_READY = 'Matures';
+export const COL_AT_READY = 'Pays';
 export const READY_NOW = 'Now';
 
 // ---- Stock fund detail ----
@@ -208,8 +208,8 @@ export const SHOW_ALL = 'Show all';
 export const SHOW_FEW = `Show the ${FEW_DAYS} biggest`;
 /** "Down 9.21%. Big drop today. …" */
 export function bigDay(n: BigDay): string {
-  if (n.change_pct === null) return n.body;
-  return `${n.change_pct < 0 ? 'Down' : 'Up'} ${formatPct(n.change_pct, 2)}. ${n.body}`;
+  if (n.change_pct === null) return marketNote(n.body);
+  return `${n.change_pct < 0 ? 'Down' : 'Up'} ${formatPct(n.change_pct, 2)}. ${marketNote(n.body)}`;
 }
 export const COL_PRICE = 'Unit price';
 export const COL_CHANGE = 'Change';

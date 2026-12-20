@@ -50,7 +50,8 @@ export async function layoutProblems(page: Page): Promise<Problem[]> {
       if (
         ['hidden', 'clip'].includes(s.overflowX) &&
         el.scrollWidth > el.clientWidth + 1 &&
-        el.childElementCount === 0
+        el.childElementCount === 0 &&
+        !el.matches('.sr-only')
       )
         problems.push({ what: 'text cut off', where: label(el) });
     }
@@ -71,6 +72,8 @@ export async function layoutProblems(page: Page): Promise<Problem[]> {
       ['.roster__row', '.roster__total', '.roster__more'],
       ['.lesson__top', '.lesson__name', '.btn'],
       ['.vs', '.vs__rows', '.vs__chart'],
+      ['.demo-bar', '.demo-banner', '.demo-menu'],
+      ['.tip__top', '.tip__title', '.tip__close'],
     ];
     const overlap = (a: DOMRect, b: DOMRect) =>
       a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1;
@@ -220,11 +223,15 @@ export async function layoutProblems(page: Page): Promise<Problem[]> {
 
 /**
  * Months' names, and years like 2116, anywhere in the page: students see "Year 3, Month 4" only.
- * Looks at all the text, shown or not, and at the words only a screen reader says.
+ * Looks at all the text, shown or not, and at the words only a screen reader says. The reveal's own
+ * tips (.reveal__real) name real years and months on purpose.
  */
 export async function calendarWords(page: Page): Promise<string[]> {
   return page.evaluate(() => {
-    const said = [...document.querySelectorAll('#root *')].flatMap((el) => [
+    const all = [...document.querySelectorAll('#root *')].filter(
+      (el) => !el.closest('.reveal__real'),
+    );
+    const said = all.flatMap((el) => [
       ...['aria-label', 'title', 'alt', 'placeholder', 'aria-description', 'aria-valuetext'].map(
         (a) => el.getAttribute(a) ?? '',
       ),
@@ -256,10 +263,17 @@ export async function setText(page: Page, scale: number, wide = false) {
   );
 }
 
-export async function check(page: Page, file: string, scale: number, wide = false) {
+/** Measures a screen and takes its picture: all of it, or one screenful. */
+export async function check(
+  page: Page,
+  file: string,
+  scale: number,
+  wide = false,
+  fullPage = true,
+) {
   await setText(page, scale, wide);
   await page.waitForTimeout(150);
   expect(await layoutProblems(page), `layout problems on ${file}`).toEqual([]);
   expect(await calendarWords(page), `calendar words on ${file}`).toEqual([]);
-  await page.screenshot({ path: `test-results/layout/${file}.png`, fullPage: true });
+  await page.screenshot({ path: `test-results/layout/${file}.png`, fullPage });
 }

@@ -112,6 +112,7 @@ test('a plan with no GICs skips the GIC moment', async ({ page }) => {
 test('a refresh keeps the place, and links keep the plan and day', async ({ page }) => {
   await page.goto('./kid?plan=saver&day=1');
   await press(page, '+1 year');
+  await expect(time(page)).toContainText('Year 2 · Month 1');
   await press(page, '+1 month');
   await expect(time(page)).toContainText('Year 2 · Month 2');
   const label = await time(page).innerText();
@@ -237,9 +238,55 @@ test('a fund that’s all sold says when', async ({ page }) => {
   await expect(page.getByText(/^Yours: \$/)).toHaveCount(3);
 });
 
+/** Presses a clock button several times in one go, faster than any day can load. */
+const rapid = (page: Page, name: string, times: number) =>
+  page
+    .getByRole('group', { name: 'Move the class clock' })
+    .getByRole('button', { name })
+    .evaluate((b: HTMLElement, n) => {
+      for (let i = 0; i < n; i++) b.click();
+    }, times);
+
+for (const screen of ['kid?plan=balanced&day=1', 'teacher?day=1'])
+  test(`quick presses on the clock all count: ${screen}`, async ({ page }) => {
+    // Every file takes a while, so a press always comes before the last one's day is in.
+    await page.route('**/demo-data/**', async (r) => {
+      await new Promise((done) => setTimeout(done, 400));
+      await r.continue();
+    });
+    await page.goto(`./${screen}`);
+    await expect(time(page)).toContainText('Year 1 · Month 1');
+    await rapid(page, '+1 week', 5);
+    await expect(page).toHaveURL(/day=36\b/);
+    await expect(time(page)).toContainText('Year 1 · Month 2 day 5');
+    // Different buttons, pressed as fast as a person could.
+    await press(page, '+1 year');
+    await press(page, '+1 year');
+    await press(page, '+1 month');
+    await press(page, '+1 month');
+    await expect(time(page)).toContainText('Year 3 · Month 4');
+    // Eight more years: a student stops at the drop, and the teacher's clock stops at the end.
+    await rapid(page, '+1 year', 12);
+    await expect(time(page)).toContainText(
+      screen.startsWith('kid') ? 'Year 6 · Month 3' : 'End of Year 10',
+    );
+  });
+
+test('a press right after choosing in the drop counts too', async ({ page }) => {
+  await page.goto('./kid?plan=balanced&day=1907');
+  await expect(page.getByRole('heading', { name: DEMO_TEXT.dropTitle })).toBeVisible();
+  await page.route('**/demo-data/**', async (r) => {
+    await new Promise((done) => setTimeout(done, 400));
+    await r.continue();
+  });
+  await page.getByRole('button', { name: DEMO_TEXT.hold, exact: true }).click();
+  await press(page, '+1 year');
+  await expect(time(page)).toContainText('Year 7 · Month 3');
+});
+
 test('big market days: the 5 biggest, then all of them', async ({ page }) => {
   await page.goto('./kid/graphs?plan=balanced&day=3654&g=funds');
-  await page.getByRole('button', { name: 'Since your first buy' }).click();
+  await page.getByRole('button', { name: 'Since you bought' }).click();
   const rows = page.locator('.notes-list li');
   await expect(rows).toHaveCount(5);
   await page.getByRole('button', { name: 'Show all' }).click();

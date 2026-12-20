@@ -1,0 +1,5 @@
+/* Sized in em, so an icon grows with the words beside it. */
+.icon {
+  flex: none;
+  vertical-align: -0.25em;
+}

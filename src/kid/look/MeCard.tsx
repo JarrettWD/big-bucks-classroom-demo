@@ -1,38 +1,25 @@
-// Home's card for the student's avatar, with "Your badges" beside it. Absent while both
-// switches are off. (Changing the avatar comes in a later milestone.)
+// Home's card for the student's picture (initials, or an animal if they chose one), with "Your
+// badges" beside it.
 
 import { Link } from 'react-router-dom';
 import { Avatar } from '../../components/Avatar';
-import { useKid } from '../KidShell';
+import { Icon } from '../../components/Icon';
+import { useKidView } from '../kidView';
 import { TEXT } from './lookText';
 import './Look.css';
 
 export function MeCard() {
-  const { view, summary } = useKid();
-  const look = summary.look;
-  if (!look || (!look.on && !look.badges_on)) return null;
+  const view = useKidView();
   return (
     <section className="card home__me me" aria-label="You">
-      {look.on && (
-        <span className="me__avatar">
-          <Avatar
-            theme={look.theme}
-            animal={look.animal}
-            accessory={look.accessory}
-            size={72}
-            label=""
-          />
-        </span>
-      )}
-      <div className="me__words">
-        <div className="me__links">
-          {look.badges_on && (
-            <Link className="btn btn--soft btn--small" to={view.to('/badges')}>
-              {TEXT.badgesLink}
-            </Link>
-          )}
-        </div>
-      </div>
+      <Avatar
+        name={view.plan.nickname}
+        animal={view.settings.animal ? view.plan.animal : null}
+        size={56}
+      />
+      <Link className="btn btn--soft btn--small" to={view.to('/badges')}>
+        <Icon name="badge" size={1} /> {TEXT.badgesLink}
+      </Link>
     </section>
   );
 }

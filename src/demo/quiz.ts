@@ -21,9 +21,9 @@ export const QUESTIONS: Question[] = [
   {
     ask: 'Which sounds most like you?',
     answers: [
-      "I'd rather grow slowly and not see big drops",
-      'Some ups and downs are okay',
-      'I want the most growth, even with scary drops',
+      "I'd rather grow slowly and avoid big drops",
+      "I'm fine with some ups and downs",
+      'I want the most growth, even if it means big drops',
     ],
   },
 ];

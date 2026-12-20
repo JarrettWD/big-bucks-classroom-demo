@@ -1,4 +1,4 @@
-/* A student's avatar: a circle in their colour (sized in rem, so it grows with large text). */
+/* A student's avatar: a circle (sized in rem, so it grows with large text). */
 .avatar {
   display: inline-flex;
   flex: none;
@@ -7,7 +7,7 @@
   width: var(--avatar-size, 3.5rem);
   height: var(--avatar-size, 3.5rem);
   border-radius: 50%;
-  box-shadow: inset 0 0 0 2px rgb(255 255 255 / 0.6);
+  background: var(--bb-purple);
   overflow: visible;
 }
 .avatar__inner {
@@ -26,7 +26,7 @@
   pointer-events: none;
   transform-origin: 50% 100%;
 }
-.avatar__none {
+.avatar__initials {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -34,5 +34,6 @@
   height: 100%;
   color: var(--bb-white);
   font-family: var(--bb-font-heading);
-  font-size: calc(var(--avatar-size, 3.5rem) * 0.45);
+  font-size: calc(var(--avatar-size, 3.5rem) * 0.36);
+  font-weight: 700;
 }

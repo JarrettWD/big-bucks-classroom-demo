@@ -1,11 +1,13 @@
-// The inflation view: "🛒 Will my money buy as much next year?" on Home. When it's on
+// The inflation view: "Will my money buy as much next year?" on Home. When it's on
 // (remembered on this device only, like a graph range), each option card gets one line about
 // what its money will buy, from the data (kid_inflation). Never in basic mode.
 
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import { Explain } from '../../components/Glossary';
+import { Icon } from '../../components/Icon';
 import { demoRead } from '../../demo/demoData';
 import { useKid } from '../KidShell';
+import { inflationRemembered, rememberInflation } from './inflationSwitch';
 import { inflationLines, useRateHelp } from '../rateHelp';
 import { fundsInflation, gicInflation, savingsInflation, TEXT, totalInflation } from './learnText';
 import './Learn.css';
@@ -29,16 +31,7 @@ export interface InflationData {
   funds: { fund: string; name: string; year_change_pct: string | null }[];
 }
 
-const KEY = 'bbc:what-will-it-buy';
 const Ctx = createContext<{ data: InflationData | null }>({ data: null });
-
-function remembered(): boolean {
-  try {
-    return localStorage.getItem(KEY) === 'on';
-  } catch {
-    return false;
-  }
-}
 
 /** Is the inflation view available on this screen? (Its switch is on, and detailed mode.) */
 // eslint-disable-next-line react-refresh/only-export-components
@@ -49,9 +42,9 @@ export function useInflationAvailable(): boolean {
 
 /** Wraps Home: the toggle's state and, while it's on, the data's figures. */
 export function InflationProvider({ children }: { children: (toggle: ReactNode) => ReactNode }) {
-  const { view } = useKid();
+  const { view, showInflationTip } = useKid();
   const available = useInflationAvailable();
-  const [on, setOn] = useState(remembered);
+  const [on, setOn] = useState(inflationRemembered);
   const [data, setData] = useState<InflationData | null>(null);
 
   useEffect(() => {
@@ -68,11 +61,8 @@ export function InflationProvider({ children }: { children: (toggle: ReactNode) 
   const flip = () => {
     const next = !on;
     setOn(next);
-    try {
-      localStorage.setItem(KEY, next ? 'on' : 'off');
-    } catch {
-      // a private window: it just isn't remembered
-    }
+    rememberInflation(next);
+    if (next) showInflationTip();
   };
 
   // The tag says what a tap does. aria-pressed tells a screen reader the state, so the tag is
@@ -86,7 +76,9 @@ export function InflationProvider({ children }: { children: (toggle: ReactNode) 
         aria-pressed={on}
         onClick={flip}
       >
-        <span>{TEXT.whatBuy}</span>{' '}
+        <span>
+          <Icon name="prices" size={1} /> {TEXT.whatBuy}
+        </span>{' '}
         <span className="infl__tag" aria-hidden="true">
           {on ? TEXT.whatBuyHide : TEXT.whatBuyShow}
         </span>
@@ -103,8 +95,7 @@ export function InflationProvider({ children }: { children: (toggle: ReactNode) 
 function Line({ children }: { children: ReactNode }) {
   return (
     <p className="infl__line">
-      <span aria-hidden="true">🛒 </span>
-      {children}
+      <Icon name="prices" size={1} /> {children}
     </p>
   );
 }
@@ -146,8 +137,7 @@ export function FundsInflation() {
   return (
     <div className="infl__line infl__funds">
       <p>
-        <span aria-hidden="true">🛒 </span>
-        {t.intro}
+        <Icon name="prices" size={1} /> {t.intro}
       </p>
       <ul>
         {t.lines.map((l) => (
@@ -165,8 +155,7 @@ export function TotalInflation() {
   if (!data) return null;
   return (
     <p className="infl__total">
-      <span aria-hidden="true">🛒 </span>
-      {totalInflation(data.total, data.inflation_rate)}
+      <Icon name="prices" size={1} /> {totalInflation(data.total, data.inflation_rate)}
     </p>
   );
 }

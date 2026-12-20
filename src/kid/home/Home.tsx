@@ -13,9 +13,17 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Explain } from '../../components/Glossary';
+import { Icon, type IconName } from '../../components/Icon';
 import { DEMO_TEXT } from '../../demo/demoText';
 import { fundLabel } from '../fundNames';
-import { dayPhrase, dayWords, formatDay, onDay, rewordDates } from '../../lib/classTime';
+import {
+  dayPhrase,
+  dayWords,
+  formatDay,
+  isAfterClass,
+  onDay,
+  rewordDates,
+} from '../../lib/classTime';
 import { daysBetween, formatPct, formatRate, termLabel } from '../../lib/format';
 import { formatCents } from '../../lib/money';
 import { useKid } from '../KidShell';
@@ -32,7 +40,8 @@ import {
 } from '../learn/Inflation';
 import { TEXT as LEARN } from '../learn/learnText';
 import { ModeSwitch } from '../learn/ModeSwitch';
-import { GIC_TIME_UP, gicGoesToSavings } from '../deadlineText';
+import { noticeWords } from '../dataWords';
+import { gicGoesToSavings } from '../deadlineText';
 import { ActivityList } from './ActivityList';
 import { Sparkline } from './Sparkline';
 import { isWaiting, useHome, type Cents, type Fund, type Gic, type HomeData } from './useHome';
@@ -61,7 +70,7 @@ export default function Home() {
   return (
     <InflationProvider>
       {(toggle) => (
-        <div className="home">
+        <div className="home" data-tour="home">
           <section className="hero" aria-labelledby="h-total">
             <h1 id="h-total" className="hero__label">
               Total worth <Explain term="Total worth" light />
@@ -71,7 +80,6 @@ export default function Home() {
               updating={data.updating}
               className="hero__amount"
             />
-            <p className="hero__tag">Watch your bucks grow.</p>
             {toggle}
             <TotalInflation />
           </section>
@@ -114,6 +122,11 @@ function LearnFooter() {
           {LEARN.statementsLink}
         </Link>
       )}
+      {!view.settings.noTips && (
+        <Link className="btn btn--soft" to={view.to('/tips')}>
+          {DEMO_TEXT.tipsSoFar}
+        </Link>
+      )}
       <ModeSwitch />
     </div>
   );
@@ -123,10 +136,10 @@ function LearnFooter() {
 function BasicHome({ data }: { data: HomeData }) {
   const view = useKidView();
   const b = data.balances;
-  const lines: [string, string, Cents][] = [
-    ['🐷', 'Savings', b.savings_cents],
-    ['🔒', 'GICs', b.gic_cents],
-    ['📈', 'Stock funds', b.stock_value_cents],
+  const lines: [IconName, string, Cents][] = [
+    ['savings', 'Savings', b.savings_cents],
+    ['gic', 'GICs', b.gic_cents],
+    ['funds', 'Stock funds', b.stock_value_cents],
   ];
   return (
     <div className="home home--single home--basic">
@@ -149,8 +162,7 @@ function BasicHome({ data }: { data: HomeData }) {
           {lines.map(([icon, name, cents]) => (
             <li key={name} className="basic__line">
               <span className="basic__name">
-                <span aria-hidden="true">{icon} </span>
-                {name}
+                <Icon name={icon} size={1.1} /> {name}
               </span>
               <span className="basic__amount">
                 {data.updating ? 'Updating…' : formatCents(cents)}
@@ -189,18 +201,20 @@ function Money({
     return (
       <p className={`${className ?? ''} money--updating`} role="status">
         Updating…
-        <span className="money__why">
-          Your numbers are being double-checked. They'll be back soon.
-        </span>
+        <span className="money__why">Your figures are being checked and will be back soon.</span>
       </p>
     );
   return <p className={className}>{formatCents(cents)}</p>;
 }
 
-function OptionIcon({ colour, icon }: { colour: string; icon: string }) {
+function OptionIcon({ colour, icon }: { colour: string; icon: IconName }) {
   return (
-    <span className="opt-icon" style={{ background: colour }} aria-hidden="true">
-      {icon}
+    <span
+      className={icon === 'savings' ? 'opt-icon opt-icon--light' : 'opt-icon'}
+      style={{ background: colour }}
+      aria-hidden="true"
+    >
+      <Icon name={icon} />
     </span>
   );
 }
@@ -238,15 +252,13 @@ function Banner({ data }: { data: HomeData }) {
         g.choice_over ? (
           <div key={g.gic_id} className="banner__card banner__card--over">
             <p className="banner__title" id={`gic-over-${g.gic_id}`}>
-              <span aria-hidden="true">⏰ </span>
-              {GIC_TIME_UP}
+              <Icon name="waiting" size={1} /> {gicGoesToSavings(g.balance_cents)}
             </p>
-            <p>{gicGoesToSavings(g.balance_cents)}</p>
           </div>
         ) : (
           <div key={g.gic_id} className="banner__card banner__card--celebrate">
             <p className="banner__title">
-              <span aria-hidden="true">🎉 </span>Your GIC grew!
+              <Icon name="ready" size={1} /> Your GIC has matured
             </p>
             <p>
               Your {termLabel(g.term_months)} GIC earned {formatCents(g.interest_at_maturity_cents)}
@@ -257,19 +269,21 @@ function Banner({ data }: { data: HomeData }) {
           </div>
         ),
       )}
-      {shown.map((n) => (
-        <div key={n.id} className="banner__card">
-          <p className="banner__title">{rewordDates(n.title, data.today)}</p>
-          {n.body && <p>{rewordDates(n.body, data.today)}</p>}
-          <button
-            type="button"
-            className="btn btn--soft"
-            onClick={() => setSeen((s) => [...s, n.id])}
-          >
-            Got it
-          </button>
-        </div>
-      ))}
+      {shown
+        .map((n) => ({ id: n.id, ...noticeWords(n.title, n.body) }))
+        .map((n) => (
+          <div key={n.id} className="banner__card">
+            <p className="banner__title">{rewordDates(n.title, data.today)}</p>
+            {n.body && <p>{rewordDates(n.body, data.today)}</p>}
+            <button
+              type="button"
+              className="btn btn--soft"
+              onClick={() => setSeen((s) => [...s, n.id])}
+            >
+              Got it
+            </button>
+          </div>
+        ))}
     </section>
   );
 }
@@ -284,7 +298,7 @@ function SavingsCard({ data }: { data: HomeData }) {
   return (
     <section className="card home__savings" aria-labelledby="h-savings">
       <div className="card__head">
-        <OptionIcon colour="var(--opt-savings)" icon="🐷" />
+        <OptionIcon colour="var(--opt-savings)" icon="savings" />
         <h2 id="h-savings" className="card__title">
           Savings <Explain term="Savings account" />
         </h2>
@@ -329,7 +343,7 @@ function GicCard({ data }: { data: HomeData }) {
   return (
     <section className="card home__gics" aria-labelledby="h-gics">
       <div className="card__head">
-        <OptionIcon colour="var(--opt-gic)" icon="🔒" />
+        <OptionIcon colour="var(--opt-gic)" icon="gic" />
         <h2 id="h-gics" className="card__title">
           GICs <Explain term="GIC" />
         </h2>
@@ -337,8 +351,8 @@ function GicCard({ data }: { data: HomeData }) {
       <Money cents={data.balances.gic_cents} updating={data.updating} className="card__amount" />
       {data.gics.length === 0 ? (
         <p className="muted">
-          No GICs right now. A GIC locks your money away for a while and pays more interest than
-          savings.
+          No GICs right now. A GIC locks in your money for a set time and usually pays more interest
+          than savings.
         </p>
       ) : (
         <ul className="gics">
@@ -368,14 +382,13 @@ function GicRow({ g, today, updating }: { g: Gic; today: string; updating: boole
       {waiting && g.choice_over ? (
         <div className="gic__ready gic__ready--over">
           <span>
-            <span aria-hidden="true">⏰ </span>
-            {GIC_TIME_UP} {gicGoesToSavings(g.balance_cents)}
+            <Icon name="waiting" size={1} /> {gicGoesToSavings(g.balance_cents)}
           </span>
         </div>
       ) : waiting ? (
         <div className="gic__ready">
           <span>
-            <span aria-hidden="true">🎉 </span>Ready now!
+            <Icon name="ready" size={1} /> Ready now
           </span>
           <DemoChoice label="Choose" className="btn btn--small" />
         </div>
@@ -393,9 +406,10 @@ function GicRow({ g, today, updating }: { g: Gic; today: string; updating: boole
             <span style={{ width: `${pct}%` }} />
           </div>
           <p className="gic__when">
-            Ready {dayPhrase(g.maturity_date)} · {left === 1 ? '1 day' : `${left} days`} to go
+            Matures {dayPhrase(g.maturity_date)}
+            {!isAfterClass(g.maturity_date) && ` · ${left === 1 ? '1 day' : `${left} days`} to go`}
             <br />
-            Earns {formatCents(g.interest_at_maturity_cents)} by then
+            Earns {formatCents(g.interest_at_maturity_cents)} at maturity
           </p>
           <GicInflation gicId={g.gic_id} />
         </>
@@ -414,7 +428,7 @@ function FundsCard({ data }: { data: HomeData }) {
   return (
     <section className="card home__funds" aria-labelledby="h-funds">
       <div className="card__head">
-        <OptionIcon colour="var(--bb-purple)" icon="📈" />
+        <OptionIcon colour="var(--bb-purple)" icon="funds" />
         <h2 id="h-funds" className="card__title">
           Stock funds <Explain term="Stock fund" />
         </h2>
@@ -505,19 +519,19 @@ function FundRow({
         <span className={`move move--${dir}`}>
           {dir === 'up' && (
             <>
-              <span aria-hidden="true">▲ </span>Up {formatPct(pct, 2)}
+              <Icon name="up" size={1} /> Up {formatPct(pct, 2)}
               {on}
             </>
           )}
           {dir === 'down' && (
             <>
-              <span aria-hidden="true">▼ </span>Down {formatPct(pct, 2)}
+              <Icon name="down" size={1} /> Down {formatPct(pct, 2)}
               {on}
             </>
           )}
           {dir === 'flat' && (
             <>
-              <span aria-hidden="true">● </span>No change
+              <Icon name="flat" size={1} /> No change
               {on}
             </>
           )}

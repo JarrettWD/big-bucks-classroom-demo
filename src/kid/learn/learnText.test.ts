@@ -48,7 +48,7 @@ describe('what-if wording teaches, never scolds', () => {
 
 describe('the reflection box', () => {
   it('says the teacher can see it, and that it can be skipped', () => {
-    expect(TEXT.reflectTitle).toBe('Why did you sell? ✏️');
+    expect(TEXT.reflectTitle).toBe('Why did you sell?');
     expect(TEXT.reflectNote).toBe('Your teacher can see this.');
     expect(TEXT.reflectSkipNote).toBe('You can skip this.');
   });
@@ -203,7 +203,7 @@ describe('the inflation view', () => {
   });
   it('the Total card uses the student’s own figures', () => {
     expect(totalInflation({ now_cents: 9518, buys_like_cents: 9331 }, '2.0')).toBe(
-      "Prices go up about 2.0% a year, so if it didn't grow at all, next year your $95.18 would buy about what $93.31 buys today. Growing your money is how you keep up. That's why GICs and funds matter.",
+      "Prices go up about 2.0% a year, so if it didn't grow at all, next year your $95.18 would buy about what $93.31 buys today. To keep up, your money has to grow as fast as prices do.",
     );
     expect(totalInflation({ now_cents: '123456', buys_like_cents: '121035' }, '2.0')).toContain(
       'your $1,234.56 would buy about what $1,210.35 buys today',
@@ -213,11 +213,11 @@ describe('the inflation view', () => {
       totalInflationNote('2.0'),
     );
   });
-  it('the switch asks a question, says what a tap does, and explains the 🛒 lines', () => {
-    expect(TEXT.whatBuy).toBe('🛒 Will my money buy as much next year?');
+  it('the switch asks a question, says what a tap does, and explains the extra lines', () => {
+    expect(TEXT.whatBuy).toBe('Will my money buy as much next year?');
     expect([TEXT.whatBuyShow, TEXT.whatBuyHide]).toEqual(['Show', 'Hide']);
     expect(TEXT.whatBuyHint).toBe(
-      'The 🛒 lines on your cards show what your money could buy later on. Tap again to hide them.',
+      'The highlighted lines on each card show what your money could buy later on. Tap again to hide them.',
     );
   });
   it('is never scary', () => {

@@ -17,7 +17,7 @@
 .offline h1 {
   margin: 0;
   font-family: var(--bb-font-heading);
-  font-weight: 600;
+  font-weight: 700;
   color: var(--bb-gold);
 }
 .offline p {

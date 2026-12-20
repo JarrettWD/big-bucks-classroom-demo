@@ -4,8 +4,8 @@
 import { Link, useLocation } from 'react-router-dom';
 import { OPTION } from '../lib/colours';
 import { DEMO_TEXT } from './demoText';
-import { kidPath, PLANS, START_DAY, type Plan } from './plans';
-import { isDone, quizFrom, suggest } from './quiz';
+import { kidPath, PLANS, settingsFrom, START_DAY, withSettings, type Plan } from './plans';
+import { suggest } from './quiz';
 import './demo.css';
 
 /** The plan's parts: what goes where, and the colour each has on every screen. */
@@ -18,10 +18,9 @@ const parts = (p: Plan) =>
 
 export default function PlanPicker() {
   const { search } = useLocation();
-  const asked = quizFrom(search);
-  const quiz = isDone(asked) ? asked : undefined;
-  const board = new URLSearchParams(search).get('board') === 'on';
-  const suggested = suggest(asked);
+  const settings = settingsFrom(search);
+  const { quiz } = settings;
+  const suggested = quiz ? suggest(quiz) : null;
   return (
     <main className="welcome">
       <section className="welcome__card" aria-labelledby="h-pick" data-tour="plan-picker">
@@ -34,7 +33,7 @@ export default function PlanPicker() {
             <li key={p.id}>
               <Link
                 className={p.id === suggested ? 'plan plan--suggested' : 'plan'}
-                to={kidPath({ plan: p, day: START_DAY, choice: null, quiz, board })}
+                to={kidPath({ plan: p, day: START_DAY, choice: null, ...settings })}
               >
                 <span className="plan__name">{p.name}</span>{' '}
                 <span className="plan__risk">({p.risk})</span>{' '}
@@ -62,7 +61,7 @@ export default function PlanPicker() {
         </ul>
         <p className="welcome__note">{DEMO_TEXT.pickLater}</p>
         <div className="welcome__go">
-          <Link className="go go--soft" to={quiz ? `/quiz?quiz=${quiz}` : '/quiz'}>
+          <Link className="go go--soft" to={withSettings('/quiz', settings)}>
             {quiz ? DEMO_TEXT.changeAnswers : DEMO_TEXT.takeQuiz}
           </Link>
         </div>

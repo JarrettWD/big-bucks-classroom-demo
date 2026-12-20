@@ -148,7 +148,7 @@ describe('the teacher’s class list', () => {
     expect(
       on(LAST)
         .flatMap((r) => r.badges)
-        .every((b) => b.name && b.emoji),
+        .every((b) => b.name && b.key),
     ).toBe(true);
   });
   it('says who sold, and only once they have', () => {

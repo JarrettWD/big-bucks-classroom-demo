@@ -11,6 +11,7 @@ import {
   type ReactNode,
 } from 'react';
 import { demoRead } from '../demo/demoData';
+import { glossaryWords } from '../kid/dataWords';
 import './Glossary.css';
 
 type Glossary = Map<string, { term: string; text: string }>;
@@ -23,7 +24,12 @@ export function GlossaryProvider({ children }: { children: ReactNode }) {
     void demoRead<{ term: string; kid_text: string }[]>('glossary').then(({ data }) => {
       if (!alive || !data) return;
       setGlossary(
-        new Map(data.map((g) => [g.term.toLowerCase(), { term: g.term, text: g.kid_text }])),
+        new Map(
+          data.map((g) => [
+            g.term.toLowerCase(),
+            { term: g.term, text: glossaryWords(g.term, g.kid_text) },
+          ]),
+        ),
       );
     });
     return () => {

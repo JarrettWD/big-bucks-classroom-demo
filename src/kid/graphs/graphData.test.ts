@@ -278,7 +278,7 @@ describe('formats', () => {
 
 describe('graph wording', () => {
   it('says what the money earned, kindly either way', () => {
-    expect(earnedSentence(1876)).toBe('So far, your money has earned $18.76. 🎉');
+    expect(earnedSentence(1876)).toBe('So far, your money has earned $18.76.');
     expect(earnedSentence('-1395')).toBe(
       'Right now your total worth is $13.95 less than you put in. Funds go up and down, so that can change.',
     );

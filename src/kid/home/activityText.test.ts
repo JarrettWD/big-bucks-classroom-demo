@@ -80,7 +80,7 @@ describe('history lines', () => {
     ],
     [
       { kind: 'request_pending', request_type: 'deposit', amount_cents: 5000 },
-      'Asked to put money in',
+      'Deposit requested',
       '$50.00',
       'waiting',
     ],
@@ -97,7 +97,7 @@ describe('history lines', () => {
         amount_cents: 50000,
         note: "Let's talk.",
       },
-      'Your teacher said not this time (money in)',
+      'Your teacher declined this request (money in)',
       '$500.00',
       'declined',
     ],

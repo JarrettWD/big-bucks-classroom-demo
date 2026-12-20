@@ -8,7 +8,7 @@
   gap: 0.6rem;
   padding: 1rem;
   border: 3px solid var(--bb-purple);
-  border-radius: 20px;
+  border-radius: 12px;
   background: var(--bb-white);
 }
 .drop p {
@@ -18,7 +18,7 @@
 .drop__title {
   margin: 0;
   font-family: var(--bb-font-heading);
-  font-weight: 600;
+  font-weight: 700;
   font-size: 1.5rem;
 }
 .drop__title:focus {
@@ -46,7 +46,7 @@
 .drop__said {
   margin: 0;
   padding: 0.75rem 1rem;
-  border-radius: 14px;
+  border-radius: 10px;
   background: var(--bb-purple-tint);
   font-weight: 600;
   line-height: 1.45;

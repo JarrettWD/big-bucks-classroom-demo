@@ -5,7 +5,6 @@
 // Each plan has two made-up students who started the same way: one holds through the Year 6 drop
 // and one sells. studentFor() is the ONE place that decides whose data to show.
 
-import type { Look } from '../components/Avatar';
 import { isDone } from './quiz';
 
 export type PlanId = 'saver' | 'balanced' | 'funds';
@@ -23,8 +22,10 @@ export interface Plan {
   /** Students in class.json. */
   hold: string;
   sell: string;
-  /** Worn instead of the HOLD student's own look, where theirs is switched off in the data. */
-  look?: Look;
+  /** The sample student's nickname: their picture is its initials. */
+  nickname: string;
+  /** The animal, for whoever would rather have one. */
+  animal: string;
 }
 
 export const PLANS: Plan[] = [
@@ -37,7 +38,8 @@ export const PLANS: Plan[] = [
     funds: 200,
     hold: 's03',
     sell: 's06',
-    look: { on: true, badges_on: true, theme: '#1B5E20', animal: 'koala', accessory: null },
+    nickname: 'Cozy Acorn',
+    animal: 'koala',
   },
   {
     id: 'balanced',
@@ -48,6 +50,8 @@ export const PLANS: Plan[] = [
     funds: 500,
     hold: 's01',
     sell: 's04',
+    nickname: 'Maple Comet',
+    animal: 'fox',
   },
   {
     id: 'funds',
@@ -58,6 +62,8 @@ export const PLANS: Plan[] = [
     funds: 950,
     hold: 's02',
     sell: 's05',
+    nickname: 'Rocket Otter',
+    animal: 'owl',
   },
 ];
 
@@ -80,15 +86,46 @@ export const studentFor = (plan: Plan, day: number, choice: Choice | null): stri
 /** Where the class clock starts when a plan is picked. */
 export const START_DAY = 1;
 
-export interface Place {
-  plan: Plan;
-  day: number;
-  /** null until it's made. */
-  choice: Choice | null;
+/** What goes along from screen to screen, whichever plan is picked. Each is left out of the address
+ *  unless it's been changed. */
+export interface Settings {
   /** The quiz answers (quiz.ts), once it's been taken. */
   quiz?: string;
   /** The patience board is switched on. */
   board?: boolean;
+  /** "Did you know?" tips are switched off. */
+  noTips?: boolean;
+  /** An animal for a picture, instead of initials. */
+  animal?: boolean;
+}
+
+export interface Place extends Settings {
+  plan: Plan;
+  day: number;
+  /** null until it's made. */
+  choice: Choice | null;
+}
+
+const SETTINGS = [
+  ['board', 'board', 'on'],
+  ['noTips', 'tips', 'off'],
+  ['animal', 'pic', 'animal'],
+] as const;
+
+export function settingsFrom(search: string): Settings {
+  const asked = new URLSearchParams(search);
+  const quiz = asked.get('quiz');
+  const set: Settings = quiz && isDone(quiz) ? { quiz } : {};
+  for (const [key, name, value] of SETTINGS) if (asked.get(name) === value) set[key] = true;
+  return set;
+}
+
+/** An address with the settings on the end. */
+export function withSettings(path: string, set: Settings, first: Record<string, string> = {}) {
+  const q = new URLSearchParams(first);
+  if (set.quiz) q.set('quiz', set.quiz);
+  for (const [key, name, value] of SETTINGS) if (set[key]) q.set(name, value);
+  return q.size ? `${path}?${q}` : path;
 }
 
 /** The day in an address, or null. Anything that isn't a day number is ignored. */
@@ -103,24 +140,23 @@ export function placeFrom(search: string): Place | null {
   const plan = PLANS.find((p) => p.id === asked.get('plan'));
   if (!plan) return null;
   const choice = asked.get('choice');
-  const quiz = asked.get('quiz');
   return {
     plan,
     day: dayFromAddress(search) ?? START_DAY,
     choice: choice === 'sell' || choice === 'hold' ? choice : null,
-    ...(quiz && isDone(quiz) && { quiz }),
-    ...(asked.get('board') === 'on' && { board: true }),
+    ...settingsFrom(search),
   };
 }
 
 /** The address of a student screen, with its plan, day and choices: kidPath(place, '/graphs'). */
 export function kidPath(place: Place, screen = '', more: Record<string, string> = {}): string {
-  const q = new URLSearchParams({ plan: place.plan.id, day: String(place.day) });
-  if (place.choice) q.set('choice', place.choice);
-  if (place.quiz) q.set('quiz', place.quiz);
-  if (place.board) q.set('board', 'on');
-  for (const [k, v] of Object.entries(more)) q.set(k, v);
-  return `/kid${screen}?${q}`;
+  const address = withSettings(`/kid${screen}`, place, {
+    plan: place.plan.id,
+    day: String(place.day),
+    ...(place.choice && { choice: place.choice }),
+  });
+  const extra = new URLSearchParams(more);
+  return extra.size ? `${address}&${extra}` : address;
 }
 
 /** Where an older link goes: /kid/s01/graphs?g=mix → the matching plan's graphs. Null if it isn't one. */

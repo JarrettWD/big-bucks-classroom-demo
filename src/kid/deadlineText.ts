@@ -7,15 +7,13 @@ import { formatCents, type Cents } from '../lib/money';
 /** The evening a request is cancelled: tonight, unless tonight's run is already done. */
 const when = (tonight: boolean) => (tonight ? 'tonight' : 'tomorrow evening');
 
-export const GIC_TIME_UP = "Time's up for this GIC.";
-
-/** "Your $30.07 goes into your savings tonight." */
+/** A matured GIC nobody chose for in time. */
 export const gicGoesToSavings = (balance: Cents) =>
-  `Your ${formatCents(balance)} goes into your savings tonight.`;
+  `You didn't choose what to do with this GIC, so its ${formatCents(balance)} moves to your savings tonight.`;
 
 /** A waiting deposit or withdrawal past its days, worded for its kind. */
 export function requestRanOut(type: 'deposit' | 'withdraw', tonight: boolean): string {
   return type === 'withdraw'
-    ? `This request ran out of time. It will be cancelled ${when(tonight)}, and its money is no longer on hold after that.`
-    : `This request ran out of time. It will be cancelled ${when(tonight)}.`;
+    ? `This request has expired. It will be cancelled ${when(tonight)}, and its money is no longer on hold after that.`
+    : `This request has expired. It will be cancelled ${when(tonight)}.`;
 }

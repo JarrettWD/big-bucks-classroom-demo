@@ -31,7 +31,7 @@ export function Reflection() {
         onChange={(e) => setText(e.target.value)}
       />
       <p className="muted" aria-live="polite">
-        {300 - text.length} letters left
+        {300 - text.length} characters left
       </p>
       <div className="reflect__buttons">
         <button type="button" className="btn" onClick={() => setState('saved')}>

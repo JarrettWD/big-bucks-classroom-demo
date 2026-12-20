@@ -11,6 +11,7 @@
 //   * p_day: the class clock's day number. Every read answers as of the newest snapshot on or
 //     before it. The dates inside are made up.
 
+import type { Tip } from './tips';
 import {
   bothPaths,
   classHome,
@@ -249,6 +250,8 @@ export async function openClass(asked: number): Promise<ClassView> {
 
 export interface Reveal {
   years: { year: number; real_year: number }[];
+  /** Tips that name real years, so they wait for the reveal. */
+  tips: Tip[];
 }
 /**
  * The end-of-unit reveal, the only file that names real years. Loaded on its own, and only by the

@@ -23,7 +23,14 @@ all made up. Prices are illustrative, not actual market data. Nothing here is fi
 - The teacher view is in `src/teacher/`, with its discussion questions in `questions.ts`.
 - The reveal (`src/kid/reveal/`) is the only screen that loads `reveal.json`, the only file with
   real years in it.
-- The walkthrough's labels (`data-tour`) are listed in `src/demo/tour.ts`.
+- The teacher walkthrough is in `src/demo/tour.ts` (its words, the screen each step opens, and the
+  `data-tour` labels it points at) and `src/demo/TourGuide.tsx`. `docs/tour-script.md` is the same
+  script to read: after changing the words, run `npm test` with `WRITE_TOUR=1` to write it again.
+- The "Did you know?" tips, their days and their sources are in `src/demo/tips.json`. The two that
+  name real years are in `reveal.json`.
+- The feedback form's address is in one place: `src/demo/links.ts`. The demo collects nothing itself.
+- The data keeps the money engine's own sentences; `src/kid/dataWords.ts` puts them in words for
+  grades 7 to 9. `docs/wording-changes.md` lists what changed.
 - The class clock's steps are in `src/demo/clock.ts`, and the teaching moments, one list for every
   feature that needs them, in `src/demo/moments.ts`.
 - Students see "Year 3, Month 4, day 12", never a date. All of that is in `src/lib/classTime.ts`,
@@ -38,7 +45,7 @@ all made up. Prices are illustrative, not actual market data. Nothing here is fi
 | `npm run lint`      | ESLint and Prettier                                           |
 | `npm test`          | Unit tests (Vitest), including the fund and family word scan |
 | `npm run build`     | Type-check and build                                          |
-| `npm run test:e2e`  | The journeys, the tour labels, and layout at six sizes        |
+| `npm run test:e2e`  | The journeys, the tour, accessibility, and layout at six sizes |
 
 Git hooks (turn them on once with `git config core.hooksPath .githooks`):
 
@@ -51,7 +58,11 @@ Git hooks (turn them on once with `git config core.hooksPath .githooks`):
 GitHub Pages deploys only when started by hand, and only a `main` commit that passed CI:
 Actions → Deploy to GitHub Pages → Run workflow.
 
-Avatars: see `public/avatars/ATTRIBUTION.md`.
+## Credits
+
+- Icons: Lucide (ISC, some from Feather, MIT). Fonts: Figtree and Fredoka (OFL 1.1). The licences are in
+  `public/licences/`.
+- Animal pictures: see `public/avatars/ATTRIBUTION.md`.
 
 ## Copyright
 

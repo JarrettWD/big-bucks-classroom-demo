@@ -4,14 +4,25 @@
 
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { BadgeIcon } from '../components/Icon';
 import { classRows, spotlight, type ClassRow } from '../demo/classData';
 import { openClass, type ClassView } from '../demo/demoData';
 import { DEMO_TEXT } from '../demo/demoText';
-import { clockStop, dayFromAddress, kidPath, placeFrom, START_DAY } from '../demo/plans';
-import { dateOf } from '../demo/rebuild';
-import { ClockBar } from '../kid/ClockBar';
+import {
+  clockStop,
+  dayFromAddress,
+  kidPath,
+  placeFrom,
+  settingsFrom,
+  START_DAY,
+  withSettings,
+} from '../demo/plans';
+import { classTips, INFLATION_TIP } from '../demo/tips';
+import { dateOf, snapshotDay } from '../demo/rebuild';
+import { ClockBar, type Step } from '../kid/ClockBar';
 import { MixBar } from '../kid/class/MixBar';
 import '../kid/home/Home.css';
+import '../kid/tips/Tips.css';
 import { FIRST_DATE, formatDay } from '../lib/classTime';
 import { formatCents } from '../lib/money';
 import { QUESTIONS } from './questions';
@@ -41,12 +52,22 @@ export default function Teacher() {
   const retry = () => setTries((t) => t + 1);
 
   const change = (key: string, value: string | null) => {
-    const q = new URLSearchParams(search);
+    const q = new URLSearchParams(window.location.search);
     if (value === null) q.delete(key);
     else q.set(key, value);
     void navigate(`/teacher?${q}`, { replace: true });
   };
-  const go = (day: number) => change('day', String(day));
+  // A step on from the address's day, not the one on show: a quick second press counts too.
+  const go = (step: Step) => {
+    if (!shown) return;
+    const latest = dayFromAddress(window.location.search) ?? START_DAY;
+    const from = failed ? shown.day : snapshotDay(shown.days, latest);
+    if (failed) {
+      setFailed(false);
+      retry();
+    }
+    change('day', String(step(from)));
+  };
 
   if (!shown)
     return failed ? (
@@ -62,14 +83,13 @@ export default function Teacher() {
 
   const { day, moments, list, summary } = shown;
   const rows = classRows(list, summary, day);
-  const board = new URLSearchParams(search).get('board') === 'on';
+  const settings = settingsFrom(search);
+  const board = settings.board === true;
   // The student's own clock still can't pass the drop without a choice.
   const place = placeFrom(search);
   const back = place
     ? kidPath({ ...place, day: place.choice ? day : clockStop(START_DAY, day, null) })
-    : board
-      ? '/plans?board=on'
-      : '/plans';
+    : withSettings('/plans', settings);
 
   return (
     <div className="kid teacher">
@@ -112,8 +132,8 @@ export default function Teacher() {
                   <button
                     type="button"
                     className="btn btn--soft btn--small"
-                    aria-label={`Go to ${m.label}`}
-                    onClick={() => go(m.day)}
+                    aria-label={`${formatDay(dateOf(FIRST_DATE, m.day))}: go to ${m.label}`}
+                    onClick={() => go(() => m.day)}
                   >
                     {formatDay(dateOf(FIRST_DATE, m.day))}
                   </button>
@@ -127,29 +147,67 @@ export default function Teacher() {
             ))}
           </ol>
         </section>
+        <section className="card" aria-labelledby="h-tips">
+          <h2 id="h-tips" className="card__title">
+            {DEMO_TEXT.tipsSeen}
+          </h2>
+          {settings.noTips && <p className="muted">{DEMO_TEXT.tipsOff}</p>}
+          <ul className="tips">
+            {[...classTips(day).reverse(), INFLATION_TIP].map((t) => (
+              <li key={t.id} className="tips__one">
+                <p className="muted">
+                  {t.moment}
+                  {'needs' in t && t.needs === 'gic' && `. ${DEMO_TEXT.tipsGic}`}
+                </p>
+                <p>{t.tip}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
         <section className="card" aria-labelledby="h-switches">
           <h2 id="h-switches" className="card__title">
             {DEMO_TEXT.switches}
           </h2>
-          <div className="switch">
-            <button
-              type="button"
-              role="switch"
-              aria-checked={board}
-              className="switch__btn"
-              onClick={() => change('board', board ? null : 'on')}
-            >
-              <span className="switch__track" aria-hidden="true" />
-              <span>{DEMO_TEXT.boardSwitch}</span>
-              <span className="switch__state" aria-hidden="true">
-                {board ? 'On' : 'Off'}
-              </span>
-            </button>
-            <p className="muted">{DEMO_TEXT.boardNote}</p>
-          </div>
+          <Switch
+            on={board}
+            flip={() => change('board', board ? null : 'on')}
+            name={DEMO_TEXT.boardSwitch}
+            note={DEMO_TEXT.boardNote}
+          />
+          <Switch
+            on={!settings.noTips}
+            flip={() => change('tips', settings.noTips ? null : 'off')}
+            name={DEMO_TEXT.tipsSwitch}
+            note={DEMO_TEXT.tipsNote}
+          />
           <p className="muted">{DEMO_TEXT.moneyNote}</p>
         </section>
       </main>
+    </div>
+  );
+}
+
+function Switch({
+  on,
+  flip,
+  name,
+  note,
+}: {
+  on: boolean;
+  flip: () => void;
+  name: string;
+  note: string;
+}) {
+  return (
+    <div className="switch">
+      <button type="button" role="switch" aria-checked={on} className="switch__btn" onClick={flip}>
+        <span className="switch__track" aria-hidden="true" />
+        <span>{name}</span>
+        <span className="switch__state" aria-hidden="true">
+          {on ? 'On' : 'Off'}
+        </span>
+      </button>
+      <p className="muted">{note}</p>
     </div>
   );
 }
@@ -172,7 +230,9 @@ function RosterRow({ r }: { r: ClassRow }) {
             aria-label={`Badges: ${r.badges.map((b) => b.name).join(', ')}`}
             title={r.badges.map((b) => b.name).join(', ')}
           >
-            {r.badges.map((b) => b.emoji).join(' ')}
+            {r.badges.map((b) => (
+              <BadgeIcon key={b.key} badge={b.key} />
+            ))}
           </span>
         )}
         {r.sold.map((s) => (

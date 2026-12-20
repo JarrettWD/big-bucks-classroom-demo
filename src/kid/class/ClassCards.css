@@ -30,7 +30,7 @@
 }
 .vs__total {
   font-family: var(--bb-font-heading);
-  font-weight: 600;
+  font-weight: 700;
   font-size: 1.5rem;
   overflow-wrap: anywhere;
 }
@@ -110,7 +110,7 @@
   align-items: baseline;
   gap: 0.6rem;
   padding: 0.35rem 0.7rem;
-  border-radius: 10px;
+  border-radius: 8px;
   background: var(--bb-page);
 }
 .board__row--me {

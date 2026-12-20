@@ -5,11 +5,36 @@ export const DEMO_TEXT = {
   banner: 'DEMO · Made-up class and sample numbers',
   bannerHint: 'Open the demo welcome screen',
 
+  name: 'Big Bucks Classroom',
+  welcomeTo: 'Welcome to',
   welcomeTitle: 'Welcome to Big Bucks Classroom',
   welcomeBody:
     'This is an early demo of Big Bucks Classroom. The class, students and prices are all made up. Prices are illustrative, inspired by real market history but not actual market data. Nothing here is financial advice. The finished version will let students make their own choices and teachers run their own classes.',
 
-  start: 'Start',
+  takeTour: 'Take the 5-minute tour (recommended)',
+  explore: 'Explore on my own',
+
+  menu: 'Menu',
+  replayTour: 'Replay the tour',
+  soon: 'Coming soon',
+  feedback: 'Give feedback',
+  newTab: 'opens in a new tab',
+  startAgain: 'Start again',
+
+  tipTitle: 'Did you know?',
+  tipMore: 'Tell me more',
+  tipLess: 'Show less',
+  tipClose: 'Close this tip',
+  tipsSoFar: 'Tips so far',
+  source: 'Source',
+
+  soonTitle: 'What should Big Bucks Classroom teach next?',
+  soonIntro: 'These are ideas, not promises. Tell us which one would help your class most.',
+  soonStarted: 'Started',
+  soonSample: 'Sample:',
+  soonFirst: "Tell us you'd want this first",
+  soonBack: 'Back to the demo',
+
   skipQuiz: 'Skip the quiz',
   teacherView: 'Teacher view',
 
@@ -20,12 +45,12 @@ export const DEMO_TEXT = {
   seePlans: 'See the plans',
   takeQuiz: 'Take the quiz first',
   changeAnswers: 'Change my answers',
-  suggested: 'Your match',
+  suggested: 'Suggested for you',
 
-  pickHeading: 'Pick a plan to see how it grows.',
+  pickHeading: 'Choose a plan',
   pickNote: 'Every plan starts with $1,000.',
   pickLater:
-    'In this demo you pick a ready-made plan. In the full version, students choose any split they like.',
+    'In this demo you choose a ready-made plan. In the full version, students choose any split they like.',
 
   yourMoney: (plan: string) => `Your money, ${plan} plan`,
   changePlan: 'Change plan',
@@ -66,8 +91,8 @@ export const DEMO_TEXT = {
   ],
   boardMoney: 'How much money you have never counts.',
 
-  seeReveal: '✨ See the big reveal',
-  revealTitle: 'The big reveal',
+  seeReveal: 'See the reveal',
+  revealTitle: 'The reveal',
   revealYear: (real: number) => `Year 1 was really ${real}.`,
   revealShape: 'You just lived through 10 years shaped like real market history.',
   revealPrices: 'Prices in this demo are illustrative.',
@@ -92,6 +117,11 @@ export const DEMO_TEXT = {
   switches: 'Switches',
   boardSwitch: 'Patience board',
   boardNote: 'Shows on the student Home screen. Points are for patience, never for how much money.',
+  tipsSwitch: 'Tips for students',
+  tipsNote: 'Short "Did you know?" tips on the student screens, at most one for each clock step.',
+  tipsSeen: 'Tips your class has seen so far',
+  tipsOff: 'Tips are off, so students see none of these.',
+  tipsGic: 'Only for students with GICs.',
   moneyNote: 'The top 5 by money shows only at the reveal, after End of Year 10.',
 
   /** Shown where a copied screen would save something (the demo saves nothing). */

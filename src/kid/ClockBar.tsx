@@ -2,6 +2,7 @@
 // buttons that move it. It stands in for the teacher's control of time in the full version.
 
 import { useEffect, useState, useSyncExternalStore } from 'react';
+import { Icon } from '../components/Icon';
 import { addMonths, addWeek, addYear } from '../demo/clock';
 import { DEMO_TEXT } from '../demo/demoText';
 import { START_DAY } from '../demo/plans';
@@ -9,6 +10,8 @@ import { dateOf } from '../demo/rebuild';
 import { classDay, END_DATE, FIRST_DATE, formatDay } from '../lib/classTime';
 import type { ClassClock } from './useClassClock';
 import './ClockBar.css';
+
+export type Step = (from: number) => number;
 
 const PLAY_MS = 1000;
 
@@ -50,7 +53,8 @@ export function ClockBar({
   shown: Pick<NonNullable<ClassClock['shown']>, 'day' | 'days' | 'moments'>;
   failed: boolean;
   retry: () => void;
-  go: (day: number) => void;
+  /** Moves the clock a step on from its latest day, which quick presses can put ahead of `shown`. */
+  go: (step: Step) => void;
   /** The drop's choice comes first: the clock can't go on. */
   waiting?: boolean;
   /** On the teacher view, where the clock moves the whole class. */
@@ -64,7 +68,7 @@ export function ClockBar({
   const plays = playing && !atEnd && !still && !waiting;
   useEffect(() => {
     if (!plays) return;
-    const t = setTimeout(() => go(addWeek(days, day)), PLAY_MS);
+    const t = setTimeout(() => go((from) => addWeek(days, from)), PLAY_MS);
     return () => clearTimeout(t);
   }, [plays, days, day, go]);
 
@@ -72,7 +76,7 @@ export function ClockBar({
   const now = moments.find((m) => m.day === day);
   /** A button that moves the clock. Moving it by hand pauses Play. One with nowhere to go stays
    *  in place, so the keyboard doesn't lose it. */
-  const step = (label: string, to: number | null, name?: string, tour?: string) => (
+  const step = (label: string, to: Step | null, name?: string, tour?: string) => (
     <button
       data-tour={tour}
       type="button"
@@ -87,7 +91,7 @@ export function ClockBar({
       {label}
     </button>
   );
-  const ahead = (to: number) => (atEnd || waiting ? null : to);
+  const ahead = (to: Step) => (atEnd || waiting ? null : to);
 
   return (
     <section
@@ -119,19 +123,28 @@ export function ClockBar({
             aria-disabled={atEnd || waiting}
             onClick={() => setPlaying(!plays && !atEnd && !waiting)}
           >
-            <span aria-hidden="true">{plays ? '⏸' : '▶'}</span> {plays ? 'Pause' : 'Play'}
+            <Icon name={plays ? 'pause' : 'play'} size={1} /> {plays ? 'Pause' : 'Play'}
           </button>
         )}
-        {step('+1 week', ahead(addWeek(days, day)))}
-        {step('+1 month', ahead(addMonths(days, day, 1)))}
-        {step('+1 year', ahead(addYear(days, day)))}
+        {step(
+          '+1 week',
+          ahead((from) => addWeek(days, from)),
+        )}
+        {step(
+          '+1 month',
+          ahead((from) => addMonths(days, from, 1)),
+        )}
+        {step(
+          '+1 year',
+          ahead((from) => addYear(days, from)),
+        )}
         {step(
           'Next moment ›',
-          waiting ? null : (next?.day ?? null),
+          waiting || !next ? null : (from) => moments.find((m) => m.day > from)?.day ?? from,
           next && `Next moment: ${next.label}`,
           teacher ? undefined : 'next-moment',
         )}
-        {step('Back to Year 1', atStart ? null : START_DAY)}
+        {step('Back to Year 1', atStart ? null : () => START_DAY)}
       </div>
     </section>
   );

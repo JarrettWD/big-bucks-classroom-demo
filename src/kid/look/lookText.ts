@@ -3,28 +3,26 @@
 import { dayPhrase } from '../../lib/classTime';
 
 export const TEXT = {
-  lookTitle: 'Make it yours',
-  badgesLink: '🏅 Your badges',
+  badgesLink: 'Your badges',
   badgesTitle: 'Your badges',
-  badgesIntro:
-    'Badges are for smart money choices. Each one unlocks something fun for your animal to wear.',
-  earnedHead: 'Your badges',
-  todoHead: 'Still to discover',
-  noneYet: 'No badges yet. They come from smart money choices, like the ones below.',
+  badgesIntro: 'Badges mark good money habits.',
+  earnedHead: 'Earned',
+  todoHead: 'Not earned yet',
+  noneYet: 'No badges yet. These are the ones you can earn.',
   wear: 'Wear it',
-  wearing: 'Wearing it ✓',
+  wearing: 'Wearing it',
+  pictureHead: 'Your picture',
+  pictureNote: 'Use your initials, or an animal if you like.',
+  initials: 'Initials',
+  animal: 'Animal',
 } as const;
 
 export const earnedOn = (day: string) => `Earned ${dayPhrase(day)}`;
 
 export interface BadgeKind {
   key: string;
-  name: string;
-  emoji: string;
   accessory: string;
   accessory_name: string;
-  earned_line: string;
-  todo_line: string;
 }
 export interface EarnedBadge {
   badge: string;

@@ -129,13 +129,13 @@ for (const size of SIZES)
       await expect(page.locator('.ladder__row').first()).toBeVisible();
       await check(page, `charts-gics-${size.name}-${text.name}`, text.scale);
       await page.goto(GRAPHS);
-      for (const range of ['1 month', '1 year', 'All of it']) {
+      for (const range of ['1M, 1 month', '1Y, 1 year', 'All time']) {
         await page.getByRole('button', { name: range, exact: true }).click();
         await look(`worth-${range}`.replace(/ /g, '-'));
       }
       await page.getByRole('button', { name: 'Show as a table' }).first().click();
       await look('worth-table');
-      for (const range of ['1 month', 'All of it']) {
+      for (const range of ['1M, 1 month', 'All time']) {
         await page.goto(GRAPHS);
         await page.getByRole('button', { name: range, exact: true }).click();
         await page.getByRole('button', { name: 'Earned', exact: true }).click();
@@ -153,7 +153,7 @@ for (const size of SIZES)
       await page.goto(`${GRAPHS}&g=funds`);
       for (const fund of FUNDS) {
         await page.locator('.ch-pill', { hasText: fund }).click();
-        for (const range of ['1 month', '6 months', 'Since your first buy']) {
+        for (const range of ['1M, 1 month', '6M, 6 months', 'Since you bought']) {
           const button = page.getByRole('button', { name: range, exact: true });
           if (!(await button.isVisible())) continue;
           await button.click();
@@ -215,7 +215,7 @@ for (const day of [1, 1908, 3654])
             await expect(page.locator('section.graph').first()).toBeVisible();
             await page.waitForLoadState('networkidle');
             const longest = page.getByRole('button', {
-              name: /^(All of it|Since your first buy)$/,
+              name: /^(All time|Since you bought)$/,
             });
             if (await longest.isVisible()) await longest.click();
             await check(page, `${g}-${at}`, text.scale);
@@ -234,9 +234,9 @@ for (const size of [SIZES[0], SIZES[2], SIZES[5]])
     for (const g of ['worth', 'funds']) {
       await page.goto(`./kid/graphs?plan=balanced&g=${g}&day=3654`);
       for (const range of [
-        '1 month',
-        '3 months',
-        g === 'funds' ? 'Since your first buy' : 'All of it',
+        '1M, 1 month',
+        '3M, 3 months',
+        g === 'funds' ? 'Since you bought' : 'All time',
       ]) {
         await page.getByRole('button', { name: range, exact: true }).click();
         await expect(page.locator('.ch-figure svg.recharts-surface').first()).toBeVisible();
@@ -268,7 +268,7 @@ test('each thing keeps its colour in every range and on every chart', async ({ p
       ),
     );
   const seen: Record<string, string> = {};
-  for (const range of ['1 month', '3 months', '1 year', 'All of it']) {
+  for (const range of ['1M, 1 month', '3M, 3 months', '1Y, 1 year', 'All time']) {
     await page.getByRole('button', { name: range, exact: true }).click();
     await expect(page.locator('section.graph:last-child .key__item').first()).toBeVisible();
     for (const [name, colour] of Object.entries(await colours())) {

@@ -7,8 +7,10 @@ import { useCallback, useEffect, useState } from 'react';
 import { useLocation, useNavigate, useNavigationType } from 'react-router-dom';
 import { demoRead, openDay, type Shown } from '../demo/demoData';
 import type { Moment } from '../demo/moments';
-import { clockStop, SELL_DAY, START_DAY, type Choice, type Place } from '../demo/plans';
+import { clockStop, placeFrom, SELL_DAY, START_DAY, type Choice, type Place } from '../demo/plans';
 import { snapshotDay } from '../demo/rebuild';
+import type { Step } from './ClockBar';
+import { tourFrom } from '../demo/tour';
 
 export interface ClassClock {
   /** null until the first day has loaded. */
@@ -17,7 +19,7 @@ export interface ClassClock {
   failed: boolean;
   retry: () => void;
   /** Moves the clock, but not past the drop until hold or sell is chosen. */
-  go: (day: number) => void;
+  go: (step: Step) => void;
   choose: (choice: Choice) => void;
 }
 
@@ -31,18 +33,20 @@ export function useClassClock({ plan, day, choice }: Place): ClassClock {
 
   const move = useCallback(
     (to: number, chosen: Choice | null) => {
-      const q = new URLSearchParams(search);
+      const q = new URLSearchParams(window.location.search);
       q.set('day', String(to));
       if (chosen) q.set('choice', chosen);
       else q.delete('choice');
       void navigate({ pathname, search: `?${q}`, hash }, { replace: true });
     },
-    [navigate, pathname, search, hash],
+    [navigate, pathname, hash],
   );
 
+  // (Not in the walkthrough, where every step has its own day.)
   // Back (or Forward) to a screen left on another day, or before the choice: both stay as they are.
   const back =
     how === 'POP' &&
+    tourFrom(search) === null &&
     shown !== null &&
     (snapshotDay(shown.days, day) !== shown.day || choice !== shown.choice);
   const wanted = back ? shown.day : day;
@@ -52,9 +56,23 @@ export function useClassClock({ plan, day, choice }: Place): ClassClock {
   }, [back, move, wanted, chosen]);
 
   const go = useCallback(
-    // Starting over: the drop is still to come, so the choice is too.
-    (to: number) => (to === START_DAY ? move(to, null) : move(clockStop(day, to, choice), choice)),
-    [move, day, choice],
+    // From the browser's own address, which is up to date even when a second press comes before the
+    // first one's day has loaded. After a day that couldn't load, it's from the day still on show.
+    (step: Step) => {
+      if (!shown) return;
+      const now = placeFrom(window.location.search);
+      const chosen = now?.choice ?? null;
+      const from = failed ? shown.day : snapshotDay(shown.days, now?.day ?? shown.day);
+      if (failed) {
+        setFailed(false);
+        setTries((t) => t + 1);
+      }
+      const to = step(from);
+      // Starting over: the drop is still to come, so the choice is too.
+      if (to === START_DAY) move(to, null);
+      else move(clockStop(from, to, chosen), chosen);
+    },
+    [move, shown, failed],
   );
   const choose = useCallback((c: Choice) => move(SELL_DAY, c), [move]);
 

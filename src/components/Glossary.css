@@ -11,7 +11,7 @@
   background: radial-gradient(circle, var(--bb-purple) 0 11px, transparent 12px);
   color: var(--bb-white);
   font-family: var(--bb-font-heading);
-  font-weight: 600;
+  font-weight: 700;
   font-size: 0.95rem;
   vertical-align: middle;
   cursor: pointer;
@@ -40,7 +40,7 @@
   width: 100%;
   max-width: 420px;
   padding: 1.25rem;
-  border-radius: 20px;
+  border-radius: 12px;
   background: var(--bb-white);
   color: var(--bb-ink);
   box-shadow: 0 10px 30px rgb(0 0 0 / 25%);
@@ -48,7 +48,7 @@
 .explain__card h2 {
   margin: 0 0 0.5rem;
   font-family: var(--bb-font-heading);
-  font-weight: 600;
+  font-weight: 700;
   color: var(--bb-purple);
 }
 .explain__card p {
@@ -66,10 +66,10 @@
   width: 100%;
   min-height: 48px;
   border: 0;
-  border-radius: 14px;
+  border-radius: 10px;
   background: var(--bb-purple);
   color: var(--bb-white);
   font-family: var(--bb-font-heading);
-  font-weight: 600;
+  font-weight: 700;
   font-size: 1.15rem;
 }

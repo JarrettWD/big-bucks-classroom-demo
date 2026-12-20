@@ -165,10 +165,10 @@ const CSS = `
 .ch-figures dd{margin:0;font-family:var(--ch-font-big);font-weight:600;font-size:1.7rem;line-height:1.2;color:var(--ch-ink);font-variant-numeric:tabular-nums;overflow-wrap:anywhere;}
 .ch-figures dd.ch-figures--up{color:var(--ch-up);}
 .ch-figures dd.ch-figures--down{color:var(--ch-down);}
-.ch-pills{align-self:flex-start;display:flex;flex-wrap:wrap;gap:0.15rem;max-width:100%;padding:0.2rem;border-radius:26px;background:var(--ch-pill);}
-.ch-pill{min-height:44px;min-width:44px;padding:0.2rem 0.8rem;border:0;border-radius:22px;background:transparent;color:var(--ch-soft);font-weight:600;font-size:0.9rem;}
+.ch-pills{align-self:flex-start;display:flex;flex-wrap:wrap;gap:0.15rem;max-width:100%;padding:0.2rem;border-radius:10px;background:var(--ch-pill);}
+.ch-pill{min-height:44px;min-width:44px;padding:0.2rem 0.8rem;border:0;border-radius:8px;background:transparent;color:var(--ch-soft);font-weight:600;font-size:0.9rem;}
 .ch-pill[aria-pressed='true']{background:var(--ch-pillOn);color:var(--ch-ink);box-shadow:0 1px 4px rgb(31 22 64 / 24%);}
-.ch-tip{${vars(DARK_SERIES, 's-')}--ch-outline:${DARK.outline};max-width:16rem;padding:0.5rem 0.75rem;border-radius:12px;background:var(--ch-tip);color:var(--ch-tipInk);font-size:0.85rem;line-height:1.4;box-shadow:0 6px 20px rgb(31 22 64 / 30%);font-variant-numeric:tabular-nums;}
+.ch-tip{${vars(DARK_SERIES, 's-')}--ch-outline:${DARK.outline};max-width:16rem;padding:0.5rem 0.75rem;border-radius:8px;background:var(--ch-tip);color:var(--ch-tipInk);font-size:0.85rem;line-height:1.4;box-shadow:0 6px 20px rgb(31 22 64 / 30%);font-variant-numeric:tabular-nums;}
 :root[data-theme='dark'] .ch-tip{${Object.keys(DARK_SERIES)
   .map((k) => `--ch-s-${k}:initial;`)
   .join('')}--ch-outline:${LIGHT.outline};}
@@ -910,7 +910,7 @@ export function ChartHeadline({
       <p className="ch-head__value">{value}</p>
       <p>
         <span className={`ch-head__change ch-head__change--${kind}`}>
-          {way !== 0 && <span aria-hidden="true">{way > 0 ? '▲ ' : '▼ '}</span>}
+          {way !== 0 && <span aria-hidden="true">{way > 0 ? '↑ ' : '↓ '}</span>}
           {change}
         </span>{' '}
         <span className="ch-head__note">{note}</span>

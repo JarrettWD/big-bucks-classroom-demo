@@ -18,6 +18,8 @@ export function classDay(date: string): ClassDay {
   if (!m) throw new Error(`Not a date: "${date}"`);
   return { year: Number(m[1]) - YEAR_0, month: Number(m[2]), day: Number(m[3]) };
 }
+/** A GIC can run past the class's last day. There's no Year 11, so no day is given. */
+export const isAfterClass = (date: string) => date.slice(0, 10) > END_DATE;
 const isEnd = (date: string) => date.slice(0, 10) === END_DATE;
 const isBefore = (date: string) => date < FIRST_DATE;
 
@@ -28,18 +30,30 @@ const full = (date: string) => {
 
 /** A day by itself: "Year 3, Month 4, day 12", "End of Year 10" or "Before Year 1". */
 export const formatDay = (date: string) =>
-  isBefore(date) ? 'Before Year 1' : isEnd(date) ? 'End of Year 10' : full(date);
+  isBefore(date)
+    ? 'Before Year 1'
+    : isEnd(date)
+      ? 'End of Year 10'
+      : isAfterClass(date)
+        ? 'After the class ends'
+        : full(date);
 
 /** A day after "by", "from" or "until": "…by Year 2, Month 1, day 7", "…by the end of Year 10". */
 export const dayWords = (date: string) =>
-  isBefore(date) ? 'before Year 1' : isEnd(date) ? 'the end of Year 10' : full(date);
+  isBefore(date)
+    ? 'before Year 1'
+    : isEnd(date)
+      ? 'the end of Year 10'
+      : isAfterClass(date)
+        ? 'after the class ends'
+        : full(date);
 
 /** A day straight after a word like "Ready": "Ready Year 2, Month 1, day 7", "Ready at the end…". */
 export const dayPhrase = (date: string) => (isEnd(date) ? 'at the end of Year 10' : dayWords(date));
 
 /** "on Year 3, Month 4, day 12", "at the end of Year 10" or "before Year 1". */
 export const onDay = (date: string) =>
-  isBefore(date) || isEnd(date) ? dayPhrase(date) : `on ${full(date)}`;
+  isBefore(date) || date >= END_DATE ? dayPhrase(date) : `on ${full(date)}`;
 
 /** A month: "Year 2, Month 12". */
 export function formatMonth(date: string): string {
@@ -49,7 +63,7 @@ export function formatMonth(date: string): string {
 
 /** The ways to write a day under a chart, fullest first. */
 const within = (write: (d: ClassDay) => string) => (date: string) =>
-  isBefore(date) || isEnd(date) ? formatDay(date) : write(classDay(date));
+  isBefore(date) || date >= END_DATE ? formatDay(date) : write(classDay(date));
 export const AXIS = {
   day: within((d) => `Year ${d.year}, Month ${d.month}, day ${d.day}`),
   shortDay: within((d) => `Y${d.year} M${d.month} day ${d.day}`),

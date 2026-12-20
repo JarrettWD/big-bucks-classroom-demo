@@ -1,29 +1,30 @@
-// The welcome screen, shown first: what this demo is, then the quiz, the plans or the teacher view.
+// The welcome screen, shown first: what this demo is, then the tour or a look around.
 // Wording lives in demoText.ts.
 
 import { Link } from 'react-router-dom';
 import { DEMO_TEXT } from './demoText';
+import { tourAt } from './tour';
 import './demo.css';
 
 export default function Welcome() {
   return (
     <main className="welcome">
-      <section className="welcome__card" aria-labelledby="h-welcome">
+      <section className="welcome__card" aria-labelledby="h-welcome" data-tour="welcome">
         <h1 id="h-welcome" className="welcome__title">
-          {DEMO_TEXT.welcomeTitle}
+          {DEMO_TEXT.welcomeTo} <span className="brand">{DEMO_TEXT.name}</span>
         </h1>
         <p className="welcome__body">{DEMO_TEXT.welcomeBody}</p>
         <div className="welcome__go">
-          <Link className="go" to="/quiz">
-            {DEMO_TEXT.start}
+          <Link className="go" to={tourAt('1')}>
+            {DEMO_TEXT.takeTour}
           </Link>
-          <Link className="go go--soft" to="/plans">
-            {DEMO_TEXT.skipQuiz}
-          </Link>
-          <Link className="go go--soft" to="/teacher">
-            {DEMO_TEXT.teacherView}
+          <Link className="go go--soft" to="/quiz">
+            {DEMO_TEXT.explore}
           </Link>
         </div>
+        <Link className="welcome__link" to="/teacher">
+          {DEMO_TEXT.teacherView}
+        </Link>
       </section>
     </main>
   );

@@ -9,8 +9,8 @@ const card = (page: Page, name: string) => page.locator(`[data-tour="${name}"]`)
 
 async function quizToDrop(page: Page) {
   await page.goto('./');
-  await page.getByRole('link', { name: DEMO_TEXT.start }).click();
-  for (const answer of ['Wait and see', 'In about five years', 'Some ups and downs are okay'])
+  await page.getByRole('link', { name: DEMO_TEXT.explore }).click();
+  for (const answer of ['Wait and see', 'In about five years', "I'm fine with some ups and downs"])
     await page.getByText(answer).click();
   await expect(page.getByText('Your answers sound like')).toContainText('Balanced (medium risk)');
   await page.reload();
@@ -149,7 +149,7 @@ test('the teacher view: the class clock, the list, the moments and the switch', 
   await expect(page.locator('.teacher__spot')).toHaveText('Everyone starts with $1,000.');
   await press(page, '+1 month');
   await expect(time(page)).toContainText('Year 1 · Month 2');
-  await page.getByRole('button', { name: 'Go to The bottom of the Year 6 drop' }).click();
+  await page.getByRole('button', { name: 'go to The bottom of the Year 6 drop' }).click();
   await expect(time(page)).toContainText('Year 6 · Month 3');
   await expect(page.locator('.teacher__spot')).toHaveText(
     '4 students sold during the Year 6 drop. 21 held on.',
@@ -202,7 +202,7 @@ test('to the teacher view and back keeps the plan, and can’t skip the drop’s
   await page.goto('./kid?plan=saver&day=400&quiz=000');
   await page.getByRole('link', { name: DEMO_TEXT.teacherView }).click();
   await expect(time(page)).toContainText('Year 2 · Month 2');
-  await page.getByRole('button', { name: 'Go to The Year 8 slide' }).click();
+  await page.getByRole('button', { name: 'go to The Year 8 slide' }).click();
   await page.getByRole('link', { name: DEMO_TEXT.teacherBack }).click();
   await expect(page).toHaveURL(/\/kid\?plan=saver&day=1907&quiz=000$/);
   await expect(card(page, 'drop-choice')).toBeVisible();

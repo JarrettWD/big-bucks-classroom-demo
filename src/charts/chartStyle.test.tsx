@@ -260,7 +260,7 @@ describe('the headline', () => {
     render(<ChartHeadline value="$430.10" change="−2.10%" way={-1} note="over the time shown" />);
     expect(screen.getByText('$430.10')).toHaveClass('ch-head__value');
     expect(screen.getByText(/−2\.10%/)).toHaveClass('ch-head__change--down');
-    expect(screen.getByText('▼')).toBeInTheDocument();
+    expect(screen.getByText('↓')).toBeInTheDocument();
   });
 });
 

@@ -1,6 +1,7 @@
 // How each line of the student's history reads. The data groups the ledger into lines
 // (my_activity) and decides every amount; this only chooses the words and icon.
 
+import type { IconName } from '../../components/Icon';
 import { rewordDates } from '../../lib/classTime';
 import { formatCents } from '../../lib/money';
 import { formatRate, termLabel } from '../../lib/format';
@@ -31,7 +32,7 @@ export type Tone = 'in' | 'out' | 'move' | 'waiting' | 'declined';
 
 export interface ActivityLine {
   key: string;
-  icon: string;
+  icon: IconName;
   title: string;
   detail: string | null;
   amount: string;
@@ -63,15 +64,21 @@ export function describeActivity(r: ActivityRow): ActivityLine {
   const base = { key: r.item_key, day: r.on_day, detail: null as string | null };
   switch (r.kind) {
     case 'deposit':
-      return { ...base, icon: '💵', title: 'Money in', amount: `+${money()}`, tone: 'in' };
+      return { ...base, icon: 'moneyIn', title: 'Money in', amount: `+${money()}`, tone: 'in' };
     case 'withdraw':
-      return { ...base, icon: '👛', title: 'Money out', amount: `−${money()}`, tone: 'out' };
+      return { ...base, icon: 'moneyOut', title: 'Money out', amount: `−${money()}`, tone: 'out' };
     case 'interest':
-      return { ...base, icon: '🐷', title: 'Savings interest', amount: `+${money()}`, tone: 'in' };
+      return {
+        ...base,
+        icon: 'interest',
+        title: 'Savings interest',
+        amount: `+${money()}`,
+        tone: 'in',
+      };
     case 'gic_interest':
       return {
         ...base,
-        icon: '🔒',
+        icon: 'gic',
         title: `Interest from your ${gic(r)}`,
         amount: `+${money()}`,
         tone: 'in',
@@ -79,7 +86,7 @@ export function describeActivity(r: ActivityRow): ActivityLine {
     case 'dividend':
       return {
         ...base,
-        icon: '🎁',
+        icon: 'dividend',
         title: `Dividend from ${fund(r.fund_id)}`,
         amount: `+${money()}`,
         tone: 'in',
@@ -87,17 +94,23 @@ export function describeActivity(r: ActivityRow): ActivityLine {
     case 'gic_buy':
       return {
         ...base,
-        icon: '🔒',
+        icon: 'gic',
         title: `Bought a ${gic(r)}${at(r)}`,
         amount: money(),
         tone: 'move',
       };
     case 'gic_break':
-      return { ...base, icon: '🔓', title: 'Broke a GIC early', amount: money(), tone: 'move' };
+      return {
+        ...base,
+        icon: 'unlocked',
+        title: 'Broke a GIC early',
+        amount: money(),
+        tone: 'move',
+      };
     case 'gic_to_savings':
       return {
         ...base,
-        icon: '🐷',
+        icon: 'savings',
         title: r.note?.includes('automatically')
           ? 'GIC moved to savings automatically'
           : 'GIC moved to savings',
@@ -107,7 +120,7 @@ export function describeActivity(r: ActivityRow): ActivityLine {
     case 'gic_renew':
       return {
         ...base,
-        icon: '🔁',
+        icon: 'renew',
         title: `Renewed: a new ${gic(r)}${at(r)}`,
         amount: money(),
         tone: 'move',
@@ -115,7 +128,7 @@ export function describeActivity(r: ActivityRow): ActivityLine {
     case 'fund_buy':
       return {
         ...base,
-        icon: '📈',
+        icon: 'funds',
         title: `Bought ${fund(r.fund_id)}`,
         amount: money(),
         tone: 'move',
@@ -123,7 +136,7 @@ export function describeActivity(r: ActivityRow): ActivityLine {
     case 'fund_sell':
       return {
         ...base,
-        icon: '💰',
+        icon: 'sold',
         title: `Sold ${fund(r.fund_id)}`,
         amount: money(),
         tone: 'move',
@@ -131,7 +144,7 @@ export function describeActivity(r: ActivityRow): ActivityLine {
     case 'split':
       return {
         ...base,
-        icon: '✂️',
+        icon: 'split',
         title: `${fund(r.fund_id)} split its units`,
         detail: 'Same value, more units.',
         amount: '',
@@ -144,7 +157,7 @@ export function describeActivity(r: ActivityRow): ActivityLine {
       const closeFix = isCloseFix(r);
       return {
         ...base,
-        icon: '🛠️',
+        icon: 'fix',
         title: correctionTitle(r),
         detail: closeFix ? null : noteOf(r),
         amount:
@@ -157,7 +170,7 @@ export function describeActivity(r: ActivityRow): ActivityLine {
     case 'penalty':
       return {
         ...base,
-        icon: '⚠️',
+        icon: 'warning',
         title: 'A penalty',
         detail: null, // its working opens under "How was this calculated?"
         amount: `−${money()}`,
@@ -168,11 +181,11 @@ export function describeActivity(r: ActivityRow): ActivityLine {
     case 'request_declined':
       return {
         ...base,
-        icon: '💬',
+        icon: 'message',
         title:
           r.request_type === 'withdraw'
-            ? 'Your teacher said not this time (money out)'
-            : 'Your teacher said not this time (money in)',
+            ? 'Your teacher declined this request (money out)'
+            : 'Your teacher declined this request (money in)',
         detail: r.note ? `Your teacher says: “${noteOf(r)}”` : null,
         amount: money(),
         tone: 'declined',
@@ -180,16 +193,16 @@ export function describeActivity(r: ActivityRow): ActivityLine {
     case 'request_expired':
       return {
         ...base,
-        icon: '⌛',
-        title: 'A request ran out of time',
-        detail: 'Nobody answered in time, so it was cancelled. You can ask again any time.',
+        icon: 'waiting',
+        title: 'A request expired',
+        detail: "It wasn't answered in time, so it was cancelled. You can ask again.",
         amount: money(),
         tone: 'declined',
       };
     default:
       return {
         ...base,
-        icon: '•',
+        icon: 'other',
         title: 'A change to your account',
         amount: money(),
         tone: 'move',
@@ -201,23 +214,23 @@ function pending(r: ActivityRow, amount: string): Omit<ActivityLine, 'key' | 'da
   switch (r.request_type) {
     case 'deposit':
       return {
-        icon: '⏳',
-        title: 'Asked to put money in',
+        icon: 'waiting',
+        title: 'Deposit requested',
         detail: 'Waiting for your teacher',
         amount,
         tone: 'waiting',
       };
     case 'withdraw':
       return {
-        icon: '⏳',
-        title: 'Asked to take money out',
+        icon: 'waiting',
+        title: 'Withdrawal requested',
         detail: 'Waiting for your teacher',
         amount,
         tone: 'waiting',
       };
     case 'buy':
       return {
-        icon: '⏳',
+        icon: 'waiting',
         title: `Buying ${fund(r.fund_id)}`,
         detail: noteOf(r) ?? 'Waiting for the market close',
         amount,
@@ -225,13 +238,13 @@ function pending(r: ActivityRow, amount: string): Omit<ActivityLine, 'key' | 'da
       };
     case 'sell':
       return {
-        icon: '⏳',
+        icon: 'waiting',
         title: `Selling ${fund(r.fund_id)}`,
         detail: noteOf(r) ?? 'Waiting for the market close',
         amount: amount || 'All of it',
         tone: 'waiting',
       };
     default:
-      return { icon: '⏳', title: 'Waiting', detail: null, amount, tone: 'waiting' };
+      return { icon: 'waiting', title: 'Waiting', detail: null, amount, tone: 'waiting' };
   }
 }

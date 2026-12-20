@@ -18,7 +18,7 @@
 }
 .reveal__year {
   font-family: var(--bb-font-heading);
-  font-weight: 600;
+  font-weight: 700;
   font-size: 2rem;
 }
 .reveal__shape {
@@ -54,12 +54,12 @@
   align-items: baseline;
   gap: 0 0.6rem;
   padding: 0.6rem 0.8rem;
-  border-radius: 12px;
+  border-radius: 8px;
   background: var(--bb-page);
 }
 .top5__place {
   font-family: var(--bb-font-heading);
-  font-weight: 600;
+  font-weight: 700;
   font-size: 1.2rem;
 }
 .top5__name,
@@ -75,7 +75,7 @@
   display: grid;
   gap: 0.3rem;
   padding: 0.6rem 0.8rem;
-  border-radius: 12px;
+  border-radius: 8px;
   background: var(--bb-page);
 }
 .replay dl {

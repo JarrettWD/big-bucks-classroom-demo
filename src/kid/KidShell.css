@@ -40,7 +40,7 @@
   flex: 1;
   min-width: min-content; /* a word never splits: "Change plan" goes below instead */
   font-family: var(--bb-font-heading);
-  font-weight: 600;
+  font-weight: 700;
   font-size: 1.35rem;
 }
 .kid__switch {
@@ -48,12 +48,15 @@
   align-items: center;
   min-height: 44px;
   padding: 0 0.75rem;
-  border-radius: 10px;
+  border-radius: 8px;
   color: var(--bb-white);
   font-weight: 600;
   text-decoration: underline;
 }
 
+.kid__main:focus {
+  outline: none;
+}
 .kid__main {
   flex: 1;
   padding: 1rem 1rem 6rem;
@@ -69,7 +72,6 @@
   padding-bottom: env(safe-area-inset-bottom);
   background: var(--bb-white);
   border-top: 1px solid var(--bb-purple-tint);
-  box-shadow: 0 -4px 16px rgb(31 22 64 / 8%);
 }
 .kid__tab {
   flex: 1;
@@ -87,8 +89,8 @@
   text-decoration: none;
 }
 .kid__tab-icon {
-  font-size: 1.4rem;
-  line-height: 1.2;
+  font-size: 1.15rem;
+  line-height: 1.3;
 }
 /* Wide fonts or large text: the label wraps inside its tab instead of widening the bar. */
 .kid__tab > span {
@@ -99,13 +101,4 @@
 .kid__tab.active {
   color: var(--bb-purple);
   box-shadow: inset 0 3px 0 var(--bb-purple);
-}
-
-/* The plan's theme colour. Only the brand purple and its shades follow it; every
-   theme colour keeps white text at 4.5 : 1 or more (look.test.ts). */
-.kid[data-themed] {
-  --bb-purple: var(--kid-theme);
-  --bb-purple-deep: color-mix(in srgb, var(--kid-theme) 80%, black);
-  --bb-purple-soft: color-mix(in srgb, var(--kid-theme) 40%, white);
-  --bb-purple-tint: color-mix(in srgb, var(--kid-theme) 10%, white);
 }

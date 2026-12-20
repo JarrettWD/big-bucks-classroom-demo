@@ -31,7 +31,7 @@
 }
 .clock__month {
   font-family: var(--bb-font-heading);
-  font-weight: 600;
+  font-weight: 700;
   font-size: 1.3rem;
 }
 .clock__day {
@@ -45,7 +45,7 @@
 /* The teaching moment this day is. */
 .clock__moment {
   padding: 0 0.6rem;
-  border-radius: 999px;
+  border-radius: 6px;
   background: var(--bb-gold);
   font-weight: 600;
   font-size: 0.9rem;
@@ -61,7 +61,7 @@
   min-height: 44px;
   padding: 0.25rem 0.7rem;
   border: 2px solid var(--bb-purple-soft);
-  border-radius: 12px;
+  border-radius: 8px;
   background: var(--bb-white);
   color: var(--bb-ink);
   font-weight: 600;

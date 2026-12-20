@@ -3,7 +3,7 @@
 // with real years in it, and the results) load here and nowhere else.
 
 import { useEffect, useState } from 'react';
-import { Navigate } from 'react-router-dom';
+import { Navigate, useLocation } from 'react-router-dom';
 import { LAST, type Paths } from '../../demo/classData';
 import {
   demoRead,
@@ -14,8 +14,10 @@ import {
   type Reveal as RevealFile,
 } from '../../demo/demoData';
 import { DEMO_TEXT } from '../../demo/demoText';
+import { dayFromAddress } from '../../demo/plans';
 import { formatCents } from '../../lib/money';
 import { useKidView } from '../kidView';
+import { TipList } from '../tips/TipsScreen';
 import '../home/Home.css';
 import './Reveal.css';
 
@@ -30,6 +32,7 @@ export default function Reveal() {
   const [data, setData] = useState<Loaded | null>(null);
   const [failed, setFailed] = useState(false);
   const [tries, setTries] = useState(0);
+  const { search } = useLocation();
   const ready = view.day === LAST;
   useEffect(() => {
     if (!ready) return;
@@ -47,8 +50,9 @@ export default function Reveal() {
     };
   }, [ready, view, tries]);
 
-  // Not before the end: the years stay a secret.
-  if (!ready) return <Navigate to={view.to('')} replace />;
+  // Not before the end: the years stay a secret. (The clock may still be on its way there.)
+  const asked = dayFromAddress(search) ?? 0;
+  if (!ready && asked < LAST) return <Navigate to={view.to('')} replace />;
   if (!data)
     return failed ? (
       <section className="card">
@@ -134,6 +138,13 @@ export default function Reveal() {
         <p className="reveal__lesson">
           {DEMO_TEXT.replayDrop} {DEMO_TEXT.replayLesson}
         </p>
+      </section>
+
+      <section className="card reveal__real" aria-labelledby="h-real">
+        <h2 id="h-real" className="card__title">
+          {DEMO_TEXT.tipTitle}
+        </h2>
+        <TipList tips={reveal.tips} />
       </section>
 
       <section className="card reveal__luck" aria-labelledby="h-luck">

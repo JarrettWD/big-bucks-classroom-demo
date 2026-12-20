@@ -16,9 +16,9 @@ export function ClassCards() {
   const paths = useRead<Paths>('both_paths', view);
   if (!vs) return null;
   return (
-    <div className="home__class">
+    <div className="home__class" data-tour="class-cards">
       <VsCard vs={vs} sold={view.choice === 'sell'} />
-      {view.board && <PatienceBoard />}
+      {view.settings.board && <PatienceBoard />}
       {paths && <PathsCard paths={paths} sold={view.choice === 'sell'} end={view.day === LAST} />}
     </div>
   );

@@ -11,7 +11,7 @@
 .graphs__title {
   margin: 0;
   font-family: var(--bb-font-heading);
-  font-weight: 600;
+  font-weight: 700;
   font-size: 1.7rem;
   color: var(--bb-purple);
 }
@@ -21,7 +21,7 @@
   display: flex;
   gap: 0.25rem;
   padding: 0.25rem;
-  border-radius: 16px;
+  border-radius: 10px;
   background: var(--bb-purple-tint);
 }
 /* Both cards of a tab, with the same gap as everywhere else */
@@ -41,11 +41,11 @@
   min-width: min-content; /* never narrower than its longest word */
   padding: 0.25rem min(0.35rem, 1.2vw);
   border: 0;
-  border-radius: 12px;
+  border-radius: 8px;
   background: transparent;
   color: var(--bb-purple);
   font-family: var(--bb-font-heading);
-  font-weight: 600;
+  font-weight: 700;
   font-size: 1rem;
   line-height: 1.15;
   overflow-wrap: break-word;
@@ -74,7 +74,7 @@
   gap: 0.35rem;
   margin: 0;
   font-family: var(--bb-font-heading);
-  font-weight: 600;
+  font-weight: 700;
   font-size: 1.35rem;
   color: var(--bb-ink);
 }
@@ -87,7 +87,7 @@
 .graph__lesson {
   margin: 0;
   padding: 0.75rem 1rem;
-  border-radius: 14px;
+  border-radius: 10px;
   background: var(--bb-purple-tint);
   color: var(--bb-ink);
   line-height: 1.45;
@@ -110,7 +110,7 @@
 .graph__sub {
   margin: 0;
   font-family: var(--bb-font-heading);
-  font-weight: 600;
+  font-weight: 700;
   font-size: 1.1rem;
   color: var(--bb-ink);
 }
@@ -293,7 +293,7 @@
 .figures__why {
   margin: 0;
   padding: 0.75rem 1rem;
-  border-radius: 14px;
+  border-radius: 10px;
   background: var(--bb-purple-tint);
   color: var(--bb-ink);
   line-height: 1.45;

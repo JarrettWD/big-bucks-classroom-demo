@@ -50,7 +50,7 @@ for (const size of SIZES) {
     await everyText(page, `graphs-${size.name}`);
 
     await page.goto(at('/graphs', 3654) + '&g=funds');
-    await page.getByRole('button', { name: 'Since your first buy' }).click();
+    await page.getByRole('button', { name: 'Since you bought' }).click();
     await page.getByRole('button', { name: 'Show all' }).click();
     await everyText(page, `big-days-${size.name}`);
 
@@ -103,6 +103,23 @@ for (const size of SIZES) {
     }
   });
 }
+
+for (const size of SIZES)
+  test(`the tips, the menu and Coming soon fit at ${size.name}`, async ({ page }) => {
+    test.setTimeout(240_000);
+    await page.setViewportSize({ width: size.width, height: size.height });
+    await page.goto(at('', 736));
+    await page.getByRole('button', { name: DEMO_TEXT.tipMore }).click();
+    await everyText(page, `tip-${size.name}`);
+    await page.goto(at('/tips', 3654));
+    await expect(page.locator('.tips__one')).toHaveCount(12);
+    await everyText(page, `tips-${size.name}`);
+    await page.goto('./next');
+    await expect(page.locator('.soon__card')).toHaveCount(3);
+    await page.getByRole('button', { name: DEMO_TEXT.menu }).click();
+    await expect(page.getByRole('link', { name: DEMO_TEXT.startAgain })).toBeVisible();
+    await everyText(page, `coming-soon-${size.name}`);
+  });
 
 test('the banner opens the welcome screen', async ({ page }) => {
   await page.goto(at('/graphs', 400));

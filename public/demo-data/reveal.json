@@ -1,44 +1,46 @@
 {
   "years": [
+    { "year": 1, "real_year": 2015 },
+    { "year": 2, "real_year": 2016 },
+    { "year": 3, "real_year": 2017 },
+    { "year": 4, "real_year": 2018 },
+    { "year": 5, "real_year": 2019 },
+    { "year": 6, "real_year": 2020 },
+    { "year": 7, "real_year": 2021 },
+    { "year": 8, "real_year": 2022 },
+    { "year": 9, "real_year": 2023 },
+    { "year": 10, "real_year": 2024 }
+  ],
+  "tips": [
     {
-      "year": 1,
-      "real_year": 2015
+      "id": "history",
+      "moment": "After the reveal",
+      "tip": "In 2008–09 the US stock market fell about 57% and took until 2013 to climb back. In 2020 it fell fast and was back to new highs by August.",
+      "sources": [
+        {
+          "name": "Federal Reserve History",
+          "url": "https://www.federalreservehistory.org/essays/great-recession-of-200709"
+        },
+        {
+          "name": "NPR",
+          "url": "https://www.npr.org/sections/thetwo-way/2013/03/28/175610809/1-569-s-p-closes-at-all-time-high-rising-above-oct-2007-mark"
+        },
+        {
+          "name": "Reuters, on Investing.com",
+          "url": "https://www.investing.com/news/stock-market-news/say-goodbye-to-the-shortest-bear-market-in-sp-500-history-2270085"
+        }
+      ]
     },
     {
-      "year": 2,
-      "real_year": 2016
-    },
-    {
-      "year": 3,
-      "real_year": 2017
-    },
-    {
-      "year": 4,
-      "real_year": 2018
-    },
-    {
-      "year": 5,
-      "real_year": 2019
-    },
-    {
-      "year": 6,
-      "real_year": 2020
-    },
-    {
-      "year": 7,
-      "real_year": 2021
-    },
-    {
-      "year": 8,
-      "real_year": 2022
-    },
-    {
-      "year": 9,
-      "real_year": 2023
-    },
-    {
-      "year": 10,
-      "real_year": 2024
+      "id": "prices",
+      "moment": "After the reveal",
+      "tip": "In 2022, prices in Canada rose 6.8%, the most in 40 years. Canada aims for around 2% a year.",
+      "sources": [
+        {
+          "name": "Statistics Canada",
+          "url": "https://www150.statcan.gc.ca/n1/daily-quotidien/230117/dq230117b-eng.htm"
+        }
+      ]
     }
   ]
 }
