@@ -125,13 +125,14 @@ export function ClockBar({
     go(to);
   };
   /** A button that moves the clock. One with nowhere to go stays in place, so the keyboard doesn't
-   *  lose it. */
+   *  lose it. One waiting for hold or sell still passes its press on: the clock itself stops at the
+   *  choice, and knows of one made a moment ago before this bar does. */
   const step = (label: ReactNode, to: Step | null, kind = '', anchor?: string) => (
     <button
       data-tour={anchor}
       type="button"
       className={`clock__btn${kind && ` clock__btn--${kind}`}`}
-      aria-disabled={to === null}
+      aria-disabled={to === null || (waiting && kind !== 'back')}
       onClick={() => to !== null && move(to)}
     >
       {label}
@@ -142,7 +143,7 @@ export function ClockBar({
       <Whole text={label} /> <span aria-hidden="true">›</span>
     </>
   );
-  const ahead = (to: Step) => (atEnd || waiting ? null : to);
+  const ahead = (to: Step) => (atEnd ? null : to);
 
   const nextButton =
     next &&
@@ -155,7 +156,7 @@ export function ClockBar({
       ) : (
         onward(next)
       ),
-      waiting ? null : (from) => nextMoment(moments, from)?.day ?? from,
+      (from) => nextMoment(moments, from)?.day ?? from,
       'next',
       teacher ? undefined : 'next-moment',
     );

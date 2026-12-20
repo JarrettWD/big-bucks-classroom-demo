@@ -285,6 +285,27 @@ test('a press right after choosing in the drop counts too', async ({ page }) => 
   await expect(time(page)).toContainText('Year 7 · Month 3');
 });
 
+test('a press in the same instant as the choice counts, and one before it does nothing', async ({
+  page,
+}) => {
+  await page.goto('./kid?plan=balanced&day=1907');
+  await expect(page.getByRole('heading', { name: DEMO_TEXT.dropTitle })).toBeVisible();
+  await rapid(page, '+1 year', 2);
+  await rapid(page, 'Next:', 2);
+  await expect(page).toHaveURL(/day=1907$/);
+  await expect(page.getByRole('heading', { name: DEMO_TEXT.dropTitle })).toBeVisible();
+  // Both presses before the page has drawn anything new.
+  await page.evaluate((hold) => {
+    const button = (words: string) =>
+      [...document.querySelectorAll('button')].find((b) => b.textContent === words)!;
+    const year = button('+1 year');
+    button(hold).click();
+    year.click();
+  }, DEMO_TEXT.hold);
+  await expect(time(page)).toContainText('Year 7 · Month 3');
+  await expect(page).toHaveURL(/choice=hold/);
+});
+
 test('big market days: the 5 biggest, then all of them', async ({ page }) => {
   await page.goto('./kid/graphs?plan=balanced&day=3654&g=funds');
   await page.getByRole('button', { name: 'Since you bought' }).click();

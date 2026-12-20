@@ -150,7 +150,7 @@
   flex-direction: column;
   gap: 0.5rem;
   height: 100%;
-  padding: 0.9rem 1rem;
+  padding: 0.9rem min(1rem, 4vw);
   border: 2px solid var(--bb-purple-soft);
   border-radius: 10px;
   color: var(--bb-ink);
@@ -193,7 +193,7 @@
 }
 .plan__suggested {
   align-self: flex-start;
-  padding: 0.1rem 0.6rem;
+  padding: 0.1rem min(0.6rem, 2vw);
   border-radius: 6px;
   background: var(--bb-gold);
   font-weight: 600;
