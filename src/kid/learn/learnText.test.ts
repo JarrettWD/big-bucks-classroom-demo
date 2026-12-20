@@ -49,7 +49,9 @@ describe('what-if wording teaches, never scolds', () => {
 describe('the reflection box', () => {
   it('says the teacher can see it, and that it can be skipped', () => {
     expect(TEXT.reflectTitle).toBe('Why did you sell?');
-    expect(TEXT.reflectNote).toBe('Your teacher can see this.');
+    expect(TEXT.reflectNote).toBe(
+      'In the full version, your teacher can see this. In this demo, nothing is saved.',
+    );
     expect(TEXT.reflectSkipNote).toBe('You can skip this.');
   });
 });

@@ -25,6 +25,8 @@
   --bb-font-brand: 'Fredoka', system-ui, sans-serif;
   /* The edge around cards. */
   --bb-line: #e3ddf6;
+  /* The space around things: no wider than this with very large text, so the words have the room. */
+  --pad: min(1rem, 5vw);
   --bb-font-body: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 }
 

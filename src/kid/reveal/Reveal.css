@@ -48,6 +48,9 @@
   padding: 0;
   list-style: none;
 }
+.top5 {
+  container-type: inline-size;
+}
 .top5 li {
   display: grid;
   grid-template-columns: 2rem minmax(0, 1fr) auto;
@@ -70,6 +73,15 @@
 .top5__more {
   grid-column: 2 / -1;
   color: var(--bb-ink-soft);
+}
+/* Very large text on a phone: everything in a row goes under the name. */
+@container (max-width: 17rem) {
+  .top5 li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .top5__more {
+    grid-column: auto;
+  }
 }
 .replay li {
   display: grid;

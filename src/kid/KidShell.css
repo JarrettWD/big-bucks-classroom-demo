@@ -36,6 +36,10 @@
   background: var(--bb-purple);
   color: var(--bb-white);
 }
+button.kid__switch {
+  border: 0;
+  background: transparent;
+}
 .kid__hi {
   flex: 1;
   min-width: min-content; /* a word never splits: "Change plan" goes below instead */
@@ -53,13 +57,12 @@
   font-weight: 600;
   text-decoration: underline;
 }
-
 .kid__main:focus {
   outline: none;
 }
 .kid__main {
   flex: 1;
-  padding: 1rem 1rem 6rem;
+  padding: 1rem var(--pad) 6rem;
 }
 
 .kid__tabs {
@@ -101,4 +104,21 @@
 .kid__tab.active {
   color: var(--bb-purple);
   box-shadow: inset 0 3px 0 var(--bb-purple);
+}
+/* A phone: smaller, so the page itself starts sooner. */
+@media (max-width: 599px) {
+  .kid__top {
+    gap: 0 0.25rem;
+    padding: 0.1rem 0.25rem 0.1rem 1rem;
+  }
+  .kid__hi {
+    flex: 1 1 auto;
+    font-size: 1.1rem;
+  }
+  .kid__switch {
+    padding: 0 0.6rem;
+  }
+  .kid__main {
+    padding-top: 0.75rem;
+  }
 }

@@ -86,7 +86,7 @@
   color: var(--bb-white);
   font-family: var(--bb-font-heading);
   font-weight: 700;
-  font-size: 1.1rem;
+  font-size: min(1.1rem, 7.5vw);
   text-align: center;
   text-decoration: none;
 }
@@ -117,7 +117,7 @@
   flex-direction: column;
   align-items: flex-start;
   gap: 0.5rem;
-  padding: 1rem;
+  padding: var(--pad);
   border-radius: 12px;
   background: var(--bb-white);
   border: 2px solid var(--bb-purple-soft);
@@ -156,7 +156,7 @@
 
 /* ---- hero ---- */
 .hero {
-  padding: 1.25rem 1.25rem 1rem;
+  padding: 1.25rem min(1.25rem, 5vw) 1rem;
   border-radius: 12px;
   background: var(--bb-purple);
   color: var(--bb-white);
@@ -171,7 +171,7 @@
   margin: 0.25rem 0 0;
   font-family: var(--bb-font-heading);
   font-weight: 700;
-  font-size: clamp(2.4rem, 11vw, 3.6rem);
+  font-size: clamp(min(2.4rem, 11vw), 11vw, 3.6rem);
   line-height: 1.1;
   overflow-wrap: anywhere;
 }
@@ -193,7 +193,7 @@
   flex-direction: column;
   gap: 0.75rem;
   min-width: 0;
-  padding: 1rem;
+  padding: var(--pad);
   border-radius: 12px;
   background: var(--bb-white);
   border: 1px solid var(--bb-line);
@@ -214,7 +214,7 @@
   margin: 0;
   font-family: var(--bb-font-heading);
   font-weight: 700;
-  font-size: clamp(1.9rem, 8vw, 2.4rem);
+  font-size: clamp(min(1.9rem, 12vw), 8vw, 2.4rem);
   line-height: 1.1;
   color: var(--bb-ink);
   overflow-wrap: anywhere;
@@ -227,6 +227,9 @@
   margin: 0;
   color: var(--bb-ink-soft);
   line-height: 1.6;
+}
+.card__small {
+  font-size: 0.9rem;
 }
 .card__note strong {
   color: var(--bb-ink);
@@ -247,7 +250,7 @@
 
 .pairs {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
   gap: 0.5rem;
   margin: 0;
 }
@@ -462,6 +465,7 @@
 
 /* ---- activity ---- */
 .activity {
+  container-type: inline-size;
   display: grid;
   margin: 0;
   padding: 0;
@@ -556,4 +560,24 @@ button.activity__row:hover,
 }
 .home__activity .btn {
   align-self: flex-start;
+}
+/* Very large text on a phone: the amount goes under the words, and so does the icon's space. */
+@container (max-width: 15rem) {
+  .activity__row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.1rem;
+  }
+  .activity__icon {
+    line-height: 1;
+  }
+  .activity__row .activity__amount {
+    text-align: left;
+  }
+  .fund {
+    grid-template-areas: 'text' 'move' 'spark';
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .fund .dot--big {
+    display: none;
+  }
 }

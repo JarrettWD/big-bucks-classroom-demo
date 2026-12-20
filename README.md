@@ -11,7 +11,7 @@ all made up. Prices are illustrative, not actual market data. Nothing here is fi
 
 - Every screen reads data through one function, `demoRead` in `src/demo/demoData.ts`.
   It answers from the made-up JSON in `public/demo-data/`, the money engine's own figures
-  (see the README there).
+  (see `docs/demo-data.md`).
 - The three plans, whose data each shows, and the addresses are in `src/demo/plans.ts`. A student
   screen's address has the plan and the class clock's day: `/kid/graphs?plan=balanced&day=1908`.
 - The quiz and which plan its answers suggest are in `src/demo/quiz.ts`. The answers, hold or sell,
@@ -21,6 +21,10 @@ all made up. Prices are illustrative, not actual market data. Nothing here is fi
 - The class's averages, mixes, points and results are worked out when the data is made.
   `src/demo/classData.ts` only looks up the day.
 - The teacher view is in `src/teacher/`, with its discussion questions in `questions.ts`.
+- What the full version must do differently, such as keeping the real years on a server until the teacher
+  triggers the reveal, is in `docs/full-version.md`.
+- On a phone the class clock is one row, and opens for the timeline and the other buttons. The teacher
+  view's Present button makes everything bigger for a classroom screen (`Teacher.css`).
 - The reveal (`src/kid/reveal/`) is the only screen that loads `reveal.json`, the only file with
   real years in it.
 - The teacher walkthrough is in `src/demo/tour.ts` (its words, the screen each step opens, and the
@@ -48,6 +52,7 @@ all made up. Prices are illustrative, not actual market data. Nothing here is fi
 | `npm test`          | Unit tests (Vitest), including the fund and family word scan |
 | `npm run build`     | Type-check and build                                          |
 | `npm run test:e2e`  | The journeys, the tour, accessibility, and layout at six sizes |
+| `npm run check:names -- --all` | Looks for your private names in every tracked file |
 
 Git hooks (turn them on once with `git config core.hooksPath .githooks`):
 

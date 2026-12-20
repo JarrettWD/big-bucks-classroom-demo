@@ -15,6 +15,9 @@ export const TEXT = [
   { name: 'normal', scale: 1 },
   { name: 'large-text', scale: 1.3 },
 ];
+/** Phones go up to 200%. */
+export const textFor = (width: number) =>
+  width < 600 ? [...TEXT, { name: 'double-text', scale: 2 }] : TEXT;
 
 interface Problem {
   what: string;
@@ -63,10 +66,11 @@ export async function layoutProblems(page: Page): Promise<Problem[]> {
       ['.gic__top', '.gic__amount', '.gic__terms'],
       ['.gic__ready', 'span', '.btn'],
       ['.kid__top', '.kid__hi', '.kid__switch'],
-      ['.clock', '.clock__now', '.clock__btns'],
+      ['.clock', '.clock__now', '.clock__more > .clock__btns'],
+      ['.clock__row', '.clock__toggle', '.clock__btns'],
       ['.clock__time', '.clock__month', '.clock__day'],
-      ['.clock', '.clock__now', '.strip'],
-      ['.clock', '.clock__btns', '.strip'],
+      ['.clock', '.clock__now', '.clock__more > .strip'],
+      ['.clock__more', '.clock__btns', '.strip'],
       ['.plan', '.plan__name', '.plan__split'],
       ['.roster__row', '.roster__name', '.roster__total'],
       ['.roster__row', '.roster__mix', '.roster__more'],
@@ -98,11 +102,13 @@ export async function layoutProblems(page: Page): Promise<Problem[]> {
         .forEach((u) => overlap(t, u) && problems.push({ what: 'tabs overlap', where: '' })),
     );
 
-    // No word is split over two lines in the header, the clock or the plan cards.
-    for (const el of document.querySelectorAll('.kid__top *, .clock *, .plan *'))
+    // No word is split over two lines, anywhere. ("1-year" may break at its hyphen, except in the
+    // header, the clock and the plan cards.)
+    for (const el of document.querySelectorAll('#root *'))
       for (const node of el.childNodes) {
-        if (node.nodeType !== 3 || !visible(el)) continue;
-        for (const m of node.textContent!.matchAll(/\S+/g)) {
+        if (node.nodeType !== 3 || !visible(el) || el.closest('.sr-only, svg, textarea')) continue;
+        const word = el.closest('.kid__top, .clock, .plan') ? /\S+/g : /[\p{L}\p{N}$¢.,%'’]+/gu;
+        for (const m of node.textContent!.matchAll(word)) {
           const range = document.createRange();
           range.setStart(node, m.index);
           range.setEnd(node, m.index + m[0].length);

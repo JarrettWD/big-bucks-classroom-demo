@@ -1,6 +1,7 @@
 /* "Did you know?": a quiet card at the top of the page. */
 .tip {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.4rem;
   max-width: 1100px;
   margin: 0 auto 1rem;
@@ -67,6 +68,7 @@
 }
 .tips {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.75rem;
   margin: 0;
   padding: 0;
@@ -74,6 +76,7 @@
 }
 .tips__one {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.3rem;
   padding-bottom: 0.5rem;
   border-bottom: 1px solid var(--bb-line);

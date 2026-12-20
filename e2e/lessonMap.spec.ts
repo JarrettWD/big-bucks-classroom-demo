@@ -17,7 +17,7 @@ test('the timeline: every dot jumps to its moment, forward and back', async ({ p
   await expect(page.locator('.strip__dot')).toHaveCount(9);
   await dot(page, 'Year 4, Month 11: The Year 4 dip').click();
   await expect(time(page)).toContainText('Year 4 · Month 11');
-  await expect(just(page)).toHaveText('Year 4, Month 11: The low point of the Year 4 dip');
+  await expect(just(page)).toHaveText('Year 4, Month 11: Funds near their Year 4 lows');
   await expect(page).toHaveURL(/\/graphs\?plan=balanced&day=1429&g=funds$/);
   await expect(page.locator('.strip__dot[aria-current="step"]')).toHaveAccessibleName(
     'Year 4, Month 11: The Year 4 dip',
@@ -75,11 +75,15 @@ test('the timeline by keyboard: the dots in order, each with its name showing', 
 test('the years are under the dots on wider screens, and not on phones', async ({ page }) => {
   await page.setViewportSize({ width: 800, height: 1280 });
   await page.goto('./teacher?day=1');
-  await expect(page.locator('.strip__year:visible')).toHaveText(
-    ['Y1', 'Y1', 'Y1', 'Y2', 'Y4', 'Y6', 'Y6', 'Y8', 'Y10'],
-    { useInnerText: true },
-  );
+  await expect(page.locator('.strip__year:visible')).toHaveCount(9);
+  expect(
+    await page
+      .locator('.strip__year')
+      .evaluateAll((all) => all.map((e) => e.getAttribute('data-year'))),
+  ).toEqual(['Y1', 'Y1', 'Y1', 'Y2', 'Y4', 'Y6', 'Y6', 'Y8', 'Y10']);
   await page.setViewportSize({ width: 412, height: 915 });
+  await page.locator('.clock__toggle').click();
+  await expect(page.locator('.strip__dot')).toHaveCount(9);
   await expect(page.locator('.strip__year:visible')).toHaveCount(0);
   // There the line runs from edge to edge, with the marker whole on day 1.
   expect((await page.locator('.strip__here').boundingBox())!.x).toBeGreaterThanOrEqual(0);
@@ -138,6 +142,7 @@ test('the teacher: Next has no stop at the drop, and the line leads to the quest
   ]) {
     await page.setViewportSize(size);
     await page.evaluate(() => window.scrollTo(0, 0));
+    if (size.width < 600) await page.locator('.clock__toggle').click();
     await just(page).click();
     const asks = page.locator('#questions-year6_bottom');
     await expect(asks).toBeFocused();

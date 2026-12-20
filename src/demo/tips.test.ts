@@ -63,6 +63,10 @@ describe('the tips', () => {
     for (const c of ['hold', 'sell'] as const)
       expect(tipNow(balanced, 1900, SELL_DAY, c)?.id).toBe('selling');
   });
+  it('cite only sources that open and say it: no NZ Herald or FCNB', () => {
+    const urls = DAY_TIPS.flatMap((t) => t.sources.map((s) => s.url ?? ''));
+    expect(urls.join(' ')).not.toMatch(/nzherald|fcnb|cra-arc/);
+  });
   it('the teacher’s list is the class’s, up to today', () => {
     expect(ids(classTips(40))).toEqual([
       'first_deposit',

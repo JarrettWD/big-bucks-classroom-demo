@@ -90,7 +90,7 @@ export const MOMENTS: (Omit<Moment, 'day'> & { find: (d: MomentData) => number |
   {
     id: 'year4_dip',
     label: 'The Year 4 dip',
-    happened: 'The low point of the Year 4 dip',
+    happened: 'Funds near their Year 4 lows',
     find: (d) => lowest(worstFund(d.prices, 4)),
   },
   {
@@ -108,7 +108,7 @@ export const MOMENTS: (Omit<Moment, 'day'> & { find: (d: MomentData) => number |
   {
     id: 'year8_slide',
     label: 'The Year 8 slide',
-    happened: 'The low point of the Year 8 slide',
+    happened: 'The Year 8 slide',
     find: (d) => lowest(worstFund(d.prices, 8)),
   },
   {

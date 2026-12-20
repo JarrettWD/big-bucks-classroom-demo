@@ -3,13 +3,13 @@
 The teacher walkthrough, word for word: 10 steps, then "Now try it yourself". Steps 7 and 9 have
 two parts. The words live in `src/demo/tour.ts`, and a test checks that this file matches.
 
-The curriculum tags have not been checked against the published Alberta curriculum.
+Linked to Alberta's draft grades 7–9 curriculum (piloting 2026/27).
 
 ## Step 1 of 10: What this is
 
 Your students live through 10 years of money in one term. They save, invest and make choices, and see what each one leads to.
 
-**Curriculum tag:** Grades 7–9 Career Education and Financial Literacy (Alberta draft)
+**Curriculum tag:** Career Education and Financial Literacy · Linked to Alberta's draft grades 7–9 curriculum (piloting 2026/27)
 
 ## Step 2 of 10: What kind of investor are you?
 
@@ -31,7 +31,7 @@ In this demo, students pick one of three ready-made plans. In the full version, 
 
 ## Step 5 of 10: The class clock
 
-You control time. Press Next to jump to the next moment worth discussing, or move ahead a month or a year. The timeline shows the whole unit at a glance.
+Press Next to jump to the next moment worth discussing, or move ahead a month or a year. The timeline shows the whole unit. In this demo, each screen has its own clock. In the full version, your clock moves the whole class.
 
 **Curriculum tag:** Grade 8: comparing saving and investing over time
 
@@ -63,13 +63,13 @@ At the end, students learn which real years shaped their prices. Then comes the 
 
 See the whole class at a glance, with questions ready for each big moment. In the full version, students sign in with teacher-made logins: no student emails or personal details.
 
-**Curriculum tag:** Tracks the grade 8 outcomes
+**Curriculum tag:** Supports the grade 8 outcomes
 
-## Step 9 of 10, part 2 of 2: Your teacher view
+## Step 9 of 10, part 2 of 2: What students see
 
 Students see how they compare with the class average. You can also turn on a board that rewards patience, not money.
 
-**Curriculum tag:** Tracks the grade 8 outcomes
+**Curriculum tag:** Supports the grade 8 outcomes
 
 ## Step 10 of 10: Coming soon
 

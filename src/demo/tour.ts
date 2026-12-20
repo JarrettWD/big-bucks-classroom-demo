@@ -49,7 +49,7 @@ export const STEPS: Step[] = [
     title: 'What this is',
     words:
       'Your students live through 10 years of money in one term. They save, invest and make choices, and see what each one leads to.',
-    tag: 'Grades 7–9 Career Education and Financial Literacy (Alberta draft)',
+    tag: "Career Education and Financial Literacy · Linked to Alberta's draft grades 7–9 curriculum (piloting 2026/27)",
     at: '/',
     anchor: 'welcome',
   },
@@ -88,7 +88,7 @@ export const STEPS: Step[] = [
     n: 5,
     title: 'The class clock',
     words:
-      'You control time. Press Next to jump to the next moment worth discussing, or move ahead a month or a year. The timeline shows the whole unit at a glance.',
+      'Press Next to jump to the next moment worth discussing, or move ahead a month or a year. The timeline shows the whole unit. In this demo, each screen has its own clock. In the full version, your clock moves the whole class.',
     tag: 'Grade 8: comparing saving and investing over time',
     at: '/kid?plan=balanced&day=1&quiz=111&tips=off',
     anchor: 'clock-bar',
@@ -138,17 +138,17 @@ export const STEPS: Step[] = [
     title: 'Your teacher view',
     words:
       'See the whole class at a glance, with questions ready for each big moment. In the full version, students sign in with teacher-made logins: no student emails or personal details.',
-    tag: 'Tracks the grade 8 outcomes',
+    tag: 'Supports the grade 8 outcomes',
     at: '/teacher?plan=balanced&day=1908&choice=hold&quiz=111',
     anchor: 'teacher-class',
   },
   {
     id: '9b',
     n: 9,
-    title: 'Your teacher view',
+    title: 'What students see',
     words:
       'Students see how they compare with the class average. You can also turn on a board that rewards patience, not money.',
-    tag: 'Tracks the grade 8 outcomes',
+    tag: 'Supports the grade 8 outcomes',
     at: '/kid?plan=balanced&day=2003&choice=hold&quiz=111&board=on&tips=off',
     anchor: 'class-cards',
   },
@@ -172,14 +172,14 @@ export const ENDING = {
   title: 'Now try it yourself',
   feedback: 'Give feedback (2 minutes)',
   tries: [
-    { words: 'Pick a different plan.', to: '/plans?quiz=111' },
+    { words: 'Pick a different plan.', to: '/plans' },
     {
       words: 'Jump to Year 6 and make your own choice.',
-      to: '/kid?plan=balanced&day=1907&quiz=111',
+      to: '/kid?plan=balanced&day=1907',
     },
     {
       words: "Turn on 'Will my money buy as much next year?'",
-      to: '/kid?plan=balanced&day=400&quiz=111',
+      to: '/kid?plan=balanced&day=400',
       inflation: true,
     },
   ],
@@ -198,6 +198,12 @@ export const TOUR_TEXT = {
 export function tourAt(id: string): string {
   const at = STEPS.find((s) => s.id === id)?.at ?? '/next';
   return `${at}${at.includes('?') ? '&' : '?'}tour=${id}`;
+}
+/** The address to stay on when the tour closes: its sample answers, choice and switches go with it. */
+export function afterTour(pathname: string, search: string): string {
+  const q = new URLSearchParams(search);
+  for (const key of ['tour', 'tips', 'quiz', 'choice', 'board']) q.delete(key);
+  return q.size ? `${pathname}?${q}` : pathname;
 }
 /** Whether the page under the tour is locked. */
 export const tourLocks = (id: string | null) =>

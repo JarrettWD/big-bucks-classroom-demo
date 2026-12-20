@@ -19,6 +19,7 @@
 /* The tabs, always in one row: each takes the room its word needs, then an equal share of the rest */
 .graphs__tabs {
   display: flex;
+  flex-wrap: wrap; /* only when the words themselves don't fit: very large text */
   gap: 0.25rem;
   padding: 0.25rem;
   border-radius: 10px;
@@ -36,7 +37,7 @@
   scroll-margin-top: 5.5rem;
 }
 .graphs__tab {
-  flex: 1 1 auto;
+  flex: 1 1 min-content;
   min-height: 48px;
   min-width: min-content; /* never narrower than its longest word */
   padding: 0.25rem min(0.35rem, 1.2vw);

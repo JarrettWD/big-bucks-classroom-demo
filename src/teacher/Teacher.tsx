@@ -2,7 +2,7 @@
 // talk over, and the switches. The day and the switches live in the address, along with the plan
 // of whoever came from a student screen, so the way back keeps their place.
 
-import { useEffect, useState, type MouseEvent } from 'react';
+import { useEffect, useLayoutEffect, useState, type MouseEvent } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { BadgeIcon } from '../components/Icon';
 import { classRows, spotlight, type ClassRow } from '../demo/classData';
@@ -47,8 +47,18 @@ const QUESTIONS_AT = {
   },
 };
 
+/** For a projector: everything is in rem, so a bigger root makes it all bigger (Teacher.css). */
+const isPresenting = (search: string) => new URLSearchParams(search).get('present') === 'on';
+
 export default function Teacher() {
   const { search } = useLocation();
+  const big = isPresenting(search);
+  useLayoutEffect(() => {
+    if (!big) return;
+    const root = document.documentElement;
+    root.classList.add('presenting');
+    return () => root.classList.remove('presenting');
+  }, [big]);
   const navigate = useNavigate();
   const asked = dayFromAddress(search) ?? START_DAY;
   const [shown, setShown] = useState<ClassView | null>(null);
@@ -104,6 +114,7 @@ export default function Teacher() {
   const rows = classRows(list, summary, day);
   const settings = settingsFrom(search);
   const board = settings.board === true;
+  const presenting = isPresenting(search);
   // The student's own clock still can't pass the drop without a choice.
   const place = placeFrom(search);
   const choice = day < SELL_DAY ? null : (place?.choice ?? null);
@@ -124,6 +135,14 @@ export default function Teacher() {
         />
         <header className="kid__top">
           <h1 className="kid__hi">{DEMO_TEXT.teacherView}</h1>
+          <button
+            type="button"
+            className="kid__switch teacher__present"
+            aria-pressed={presenting}
+            onClick={() => change('present', presenting ? null : 'on')}
+          >
+            {presenting ? DEMO_TEXT.stopPresenting : DEMO_TEXT.present}
+          </button>
           <Link to={`/teacher/plan${search}`} className="kid__switch">
             {DEMO_TEXT.unitPlan}
           </Link>

@@ -135,6 +135,7 @@ export default function Statements() {
               <>
                 <StatementLines st={st} basic={basic} />
                 <p className="muted">{interestNote(st.month)}</p>
+                <p className="muted">{TEXT.rounding}</p>
               </>
             )}
           </section>

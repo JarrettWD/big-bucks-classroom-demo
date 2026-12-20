@@ -19,6 +19,7 @@ import {
   fromOldLink,
   kidPath,
   placeFrom,
+  SELL_DAY,
   settingsFrom,
   START_DAY,
   withSettings,
@@ -103,6 +104,9 @@ function Frame({ place }: { place: Place }) {
     setAsked(true);
     setSawInflation(true);
   }, []);
+  // No tip beside the drop's choice, or saved up for after it: the choice comes first.
+  const choosing = choice === null && day === SELL_DAY;
+  if (asked && choosing) setAsked(false);
   const main = useRef<HTMLElement>(null);
 
   if (!clock.shown || !view)
@@ -119,7 +123,7 @@ function Frame({ place }: { place: Place }) {
 
   const newest = tipNow(plan, step.from, view.day, choice);
   const tip = asked && !closed.includes(INFLATION_TIP.id) ? INFLATION_TIP : newest;
-  const tipFits = !settings.noTips && !/\/(reveal|tips)$/.test(pathname);
+  const tipFits = !choosing && !settings.noTips && !/\/(reveal|tips)$/.test(pathname);
 
   return (
     <KidViewContext.Provider value={view}>

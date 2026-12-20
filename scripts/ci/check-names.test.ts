@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { linesWithNames, parseNames } from './check-names.ts';
+import { linesWithNames, parseNames, report } from './check-names.ts';
 
 describe('names check', () => {
   it('reads one name per line, skipping blanks and # notes', () => {
@@ -21,6 +21,15 @@ describe('names check', () => {
   it('treats special characters in a name as plain text', () => {
     expect(linesWithNames('a.b', ['a+b'])).toEqual([]);
     expect(linesWithNames('see a+b here', ['a+b'])).toEqual([1]);
+  });
+
+  it('reports files, lines and file names, but never the name', () => {
+    const entry = (path: string, text: string) => ({ path, read: () => Buffer.from(text) });
+    const found = report(
+      [entry('a.ts', 'fine\nzorblat'), entry('b.ts', 'fine'), entry('zorblat.png', '\0zorblat')],
+      ['Zorblat'],
+    );
+    expect(found).toEqual(['a.ts: line 2', 'zorblat.png: its name']);
   });
 
   it('finds nothing with an empty list', () => {

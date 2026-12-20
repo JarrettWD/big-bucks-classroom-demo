@@ -152,17 +152,18 @@ const CSS = `
 .ch-label{font-size:${LABEL}rem;fill:var(--ch-soft);paint-order:stroke;stroke:var(--ch-card);stroke-width:4px;stroke-linejoin:round;}
 .ch-label--paid{font-weight:600;}
 .ch-head p{margin:0;}
-.ch-head__value{font-family:var(--ch-font-big);font-weight:600;font-size:2.2rem;line-height:1.15;color:var(--ch-ink);font-variant-numeric:tabular-nums;overflow-wrap:anywhere;}
+.ch-head__value{font-family:var(--ch-font-big);font-weight:600;font-size:min(2.2rem,11vw);line-height:1.15;color:var(--ch-ink);font-variant-numeric:tabular-nums;overflow-wrap:anywhere;}
 .ch-head__change{font-weight:700;color:var(--ch-soft);}
 .ch-head__change--up{color:var(--ch-up);}
 .ch-head__change--down{color:var(--ch-down);}
 .ch-head__note{color:var(--ch-soft);font-weight:500;font-size:0.9rem;}
 .ch-figures__box{container-type:inline-size;min-width:0;}
-.ch-figures{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(8.5rem,100%),1fr));gap:0.5rem 1.25rem;margin:0;}
+.ch-figures{display:flex;flex-wrap:wrap;gap:0.5rem 1.25rem;margin:0;}
+.ch-figures>div{flex:1 1 8.5rem;min-width:min-content;max-width:100%;}
 .ch-figures dd.ch-figures__note{font-family:var(--ch-font);font-weight:600;font-size:0.9rem;line-height:1.35;overflow-wrap:normal;}
-@container (max-width:28rem){.ch-figures>div:has(.ch-figures__note){grid-column:1/-1;}}
+@container (max-width:28rem){.ch-figures>div:has(.ch-figures__note){flex-basis:100%;}}
 .ch-figures dt{color:var(--ch-soft);font-weight:600;font-size:0.9rem;}
-.ch-figures dd{margin:0;font-family:var(--ch-font-big);font-weight:600;font-size:1.7rem;line-height:1.2;color:var(--ch-ink);font-variant-numeric:tabular-nums;overflow-wrap:anywhere;}
+.ch-figures dd{margin:0;font-family:var(--ch-font-big);font-weight:600;font-size:min(1.7rem,11vw);line-height:1.2;color:var(--ch-ink);font-variant-numeric:tabular-nums;overflow-wrap:break-word;}
 .ch-figures dd.ch-figures--up{color:var(--ch-up);}
 .ch-figures dd.ch-figures--down{color:var(--ch-down);}
 .ch-pills{align-self:flex-start;display:flex;flex-wrap:wrap;gap:0.15rem;max-width:100%;padding:0.2rem;border-radius:10px;background:var(--ch-pill);}

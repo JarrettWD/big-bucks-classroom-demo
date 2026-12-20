@@ -4,7 +4,7 @@
 // shows. Full-page screenshots go to test-results/layout/.
 import { expect, test, type Page } from '@playwright/test';
 import { DEMO_TEXT } from '../src/demo/demoText.ts';
-import { check, SIZES, TEXT } from './layoutCheck';
+import { check, SIZES, textFor } from './layoutCheck';
 
 const at = (screen: string, day: number, plan = 'balanced') =>
   `./kid${screen}?plan=${plan}&day=${day}`;
@@ -12,7 +12,7 @@ const at = (screen: string, day: number, plan = 'balanced') =>
 /** Each text size, in each font. */
 async function everyText(page: Page, name: string) {
   for (const wide of [false, true])
-    for (const text of TEXT)
+    for (const text of textFor(page.viewportSize()!.width))
       await check(page, `${name}-${text.name}${wide ? '-wide' : ''}`, text.scale, wide);
 }
 
@@ -43,10 +43,18 @@ for (const size of SIZES) {
       await page.goto(at('', day));
       await expect(page.getByRole('heading', { name: /Total worth/ })).toBeVisible();
       await expect(page.locator('.clock__time')).toContainText(words);
-      // Whose clock it is, or what just happened.
-      await expect(page.locator('.clock__label')).not.toBeEmpty();
-      await expect(page.getByText(DEMO_TEXT.banner)).toBeVisible();
+      await expect(page.locator('.demo-banner')).toBeVisible();
       await everyText(page, `home-day${day}-${size.name}`);
+      // The phone's clock, opened.
+      const toggle = page.locator('.clock__toggle');
+      const phone = await toggle.isVisible();
+      if (phone) await toggle.click();
+      await expect(page.locator('.strip')).toBeVisible();
+      // Whose clock it is, or what just happened.
+      await expect(page.locator('.clock__label').first()).not.toBeEmpty();
+      if (phone) {
+        await everyText(page, `clock-day${day}-${size.name}`);
+      }
     }
     await page.goto(at('/graphs', 1908));
     await expect(page.locator('.graph__figure svg').first()).toBeVisible();
@@ -109,6 +117,7 @@ for (const size of SIZES) {
     await everyText(page, `unit-plan-${size.name}`);
     // The longest dot's name, showing.
     await page.goto('./teacher?day=1');
+    if (size.width < 600) await page.locator('.clock__toggle').click();
     for (const n of [1, 3, 4, 6, 7, 9]) {
       await page.locator(`li:nth-child(${n}) > .strip__dot`).focus();
       await page.keyboard.press('Shift');

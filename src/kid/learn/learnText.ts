@@ -6,6 +6,10 @@ import { formatRate } from '../../lib/format';
 import { formatCents } from '../../lib/money';
 import { fundLabel } from '../fundNames';
 
+/** Wherever interest shows, and in the glossary. */
+export const ROUNDING =
+  'This demo rounds interest up to the next cent, in your favour. Banks usually round to the nearest cent.';
+
 export const TEXT = {
   // Modes
   simpler: 'Simpler view',
@@ -48,12 +52,14 @@ export const TEXT = {
   } as Record<string, string>,
   // Reflection
   reflectTitle: 'Why did you sell?',
-  reflectNote: 'Your teacher can see this.',
+  reflectNote: 'In the full version, your teacher can see this. In this demo, nothing is saved.',
   reflectSkipNote: 'You can skip this.',
   reflectSave: 'Save',
   reflectSkip: 'Skip',
   reflectSaved: 'Saved. You can find it in your history.',
   whyISold: 'Why I sold:',
+  // Interest
+  rounding: ROUNDING,
   // Statements
   statementsLink: 'Your statements',
   statementsTitle: 'Your statements',

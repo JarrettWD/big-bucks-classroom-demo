@@ -45,7 +45,15 @@ const gic = (r: ActivityRow) => (r.gic_term ? `${termLabel(r.gic_term)} GIC` : '
 const at = (r: ActivityRow) => (r.rate !== null ? ` at ${formatRate(r.rate)}` : '');
 
 /** The line's note as the student reads it: its dates in class time. */
-export const noteOf = (r: ActivityRow) => (r.note ? rewordDates(r.note, r.on_day) : null);
+export const noteOf = (r: ActivityRow) =>
+  r.note ? rewordDates(withoutCloseTime(r.note), r.on_day) : null;
+
+/** "Waiting for tomorrow's 3:00 pm close (Jan 2)": the hour differs from year to year, so it goes. */
+const withoutCloseTime = (note: string) =>
+  note.replace(
+    /^Waiting for .*?\d{1,2}:\d\d [ap]m close \(([^)]+)\)/,
+    "Goes through at the day's close on $1",
+  );
 
 /** A correction's title names what it fixes. */
 export function correctionTitle(r: ActivityRow): string {

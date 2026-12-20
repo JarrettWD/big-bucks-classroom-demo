@@ -6,7 +6,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from
 import { useLocation, useNavigate } from 'react-router-dom';
 import { rememberInflation } from '../kid/learn/inflationSwitch';
 import { FeedbackLink } from './FeedbackLink';
-import { DONE, ENDING, STEPS, TOUR_TEXT, tourAt, tourFrom } from './tour';
+import { afterTour, DONE, ENDING, STEPS, TOUR_TEXT, tourAt, tourFrom } from './tour';
 import './TourGuide.css';
 
 const GAP = 12;
@@ -124,11 +124,7 @@ export function TourGuide() {
   }, [id, placed]);
 
   const go = (to: string) => void navigate(to);
-  const close = () => {
-    const q = new URLSearchParams(search);
-    for (const key of ['tour', 'tips']) q.delete(key);
-    go(q.size ? `${pathname}?${q}` : pathname);
-  };
+  const close = () => go(afterTour(pathname, search));
   // From anywhere: on the last step the focus can be on the page itself.
   useEffect(() => {
     if (!id) return;

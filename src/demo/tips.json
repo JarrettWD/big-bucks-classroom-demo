@@ -27,8 +27,8 @@
       "more": "Here, if you break a GIC early you get your money back but no interest.",
       "sources": [
         {
-          "name": "FCNB, ABCs of Investing",
-          "url": "https://fcnb.ca/sites/default/files/2024-12/ABCs%20of%20Investing.pdf"
+          "name": "CDIC, Five things to know about GICs",
+          "url": "https://www.cdic.ca/articles/five-things-to-know-about-gic/"
         },
         { "name": "How this demo works" }
       ]
@@ -79,7 +79,7 @@
       "tip": "Divide 72 by the yearly interest rate to estimate how many years your money takes to double. At 6%, that's about 12 years.",
       "more": "It's an estimate that works best below about 20%. It works for debt too: money owed doubles just as fast.",
       "sources": [
-        { "name": "OSC, GetSmarterAboutMoney", "url": "https://getsmarteraboutmoney.ca/?p=3482" }
+        { "name": "OSC, Get Smarter About Money", "url": "https://getsmarteraboutmoney.ca/?p=3482" }
       ]
     },
     {
@@ -95,11 +95,11 @@
       "day": 1907,
       "needs": "choice",
       "tip": "The market's biggest up days often come within days of its biggest down days, so selling after a drop can mean missing the bounce.",
-      "more": "Seven of the US market's 10 best days in three decades came within a week of one of its 10 worst.",
+      "more": "Over more than three decades, the typical gap between one of the US market's 10 worst days and one of its 10 best was just seven days.",
       "sources": [
         {
-          "name": "NZ Herald (Craigs Investment Partners)",
-          "url": "https://www.nzherald.co.nz/business/the-myth-of-missing-best-days-in-market-investing/ZDH2BOO2LBBSXGFAGNFN7FBWKE"
+          "name": "Morningstar Australia",
+          "url": "https://www.morningstar.com.au/personal-finance/you-can-beat-stock-market-by-avoiding-its-worst-days-you-wont"
         }
       ]
     },
@@ -117,7 +117,12 @@
       "day": 3654,
       "tip": "At 18, or 19 in some provinces, Canadians can open a Tax-Free Savings Account (TFSA). Interest and investment growth inside it are generally tax-free.",
       "more": "You need to live in Canada and have a Social Insurance Number.",
-      "sources": [{ "name": "Canada Revenue Agency", "url": "https://www.cra-arc.gc.ca/tfsa" }]
+      "sources": [
+        {
+          "name": "Canada Revenue Agency",
+          "url": "https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/tax-free-savings-account/opening.html"
+        }
+      ]
     }
   ],
   "inflation": {

@@ -22,7 +22,7 @@
   width: min(100vw - 1rem, 30rem);
   max-height: 60dvh;
   overflow-y: auto;
-  padding: 0.9rem 1rem;
+  padding: 0.9rem var(--pad);
   border: 2px solid var(--bb-purple);
   border-radius: 12px;
   background: var(--bb-white);

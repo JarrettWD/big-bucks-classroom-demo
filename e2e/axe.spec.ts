@@ -23,9 +23,22 @@ const SCREENS: Record<string, string> = {
   tips: '/kid/tips?plan=balanced&day=1002',
   reveal: '/kid/reveal?plan=balanced&day=3654&choice=hold',
   teacher: '/teacher?day=1908',
+  presenting: '/teacher?day=1908&present=on',
   'unit plan': '/teacher/plan',
   ...Object.fromEntries([...STEPS.map((s) => s.id), DONE].map((id) => [`tour ${id}`, tourAt(id)])),
 };
+
+test('no accessibility problems: the clock on a phone, closed and open', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto('./kid?plan=balanced&day=1878');
+  const toggle = page.locator('.clock__toggle');
+  for (const open of ['false', 'true']) {
+    await expect(toggle).toHaveAttribute('aria-expanded', open);
+    const { violations } = await new AxeBuilder({ page }).include('#root').analyze();
+    expect(violations.map((v) => v.id)).toEqual([]);
+    await toggle.click();
+  }
+});
 
 for (const [name, at] of Object.entries(SCREENS))
   test(`no accessibility problems: ${name}`, async ({ page }) => {

@@ -333,6 +333,7 @@ function SavingsCard({ data }: { data: HomeData }) {
           )}
         </p>
       )}
+      <p className="muted card__small">{LEARN.rounding}</p>
     </section>
   );
 }

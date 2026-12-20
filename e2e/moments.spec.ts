@@ -56,6 +56,7 @@ test('quiz, plan, the drop, then sell', async ({ page }) => {
   await page.getByRole('button', { name: DEMO_TEXT.sell }).click();
   await expect(page).toHaveURL(/choice=sell/);
   await expect(page.getByRole('heading', { name: /Why did you sell/ })).toBeVisible();
+  await expect(page.getByText(/In this demo, nothing is saved/)).toBeVisible();
   await page.getByRole('button', { name: 'Save' }).click();
   await expect(page.getByText(DEMO_TEXT.notSaved)).toBeVisible();
   await press(page, 'Next: The bottom of the Year 6 drop');
@@ -100,6 +101,10 @@ test('Play stops at the drop, and the choice holds on every screen and on Back',
   await page.getByRole('button', { name: DEMO_TEXT.sell }).click();
   await expect(page).toHaveURL(/graphs.*choice=sell/);
   await expect(page.getByText(DEMO_TEXT.sold)).toBeVisible();
+  // Stopped, not paused: it doesn't set off again by itself.
+  await page.clock.runFor(5000);
+  await expect(time(page)).toContainText('day 21');
+  await expect(page.getByRole('button', { name: 'Play' })).toBeEnabled();
   await page.goBack();
   await expect(page).toHaveURL(/\/kid\?.*choice=sell/);
   await expect(card(page, 'drop-choice')).toHaveCount(0);
@@ -183,16 +188,20 @@ test('the patience board: off until switched on, with nicknames and points only'
   await page.getByRole('switch', { name: DEMO_TEXT.boardSwitch }).click();
   await page.getByRole('link', { name: DEMO_TEXT.teacherBack }).click();
   const board = card(page, 'patience-board');
-  await expect(board.locator('.board__row')).toHaveCount(6);
+  // The top ones, and then the student's own.
+  await expect(board.locator('.board__row')).toHaveCount(7);
+  await expect(board.locator('.board__row').last()).toContainText('Cozy Acorn (you)597');
   await expect(board.locator('.board__row').first()).toContainText('Sunny Compass698');
-  await expect(board).toContainText('You: 597 pts, 83 more to reach the top 5.');
+  await expect(board).toContainText(
+    "You: 597 pts. You're in 15th place. 83 more to reach the top 5.",
+  );
   await expect(board).toContainText(DEMO_TEXT.boardCool);
   await expect(board).not.toContainText('$');
   await board.getByText(DEMO_TEXT.boardHow).click();
   await expect(board).toContainText(DEMO_TEXT.boardMoney);
   // The All in funds holder is on it.
   await page.goto('./kid?plan=funds&day=3654&choice=hold&board=on');
-  await expect(board).toContainText("You: 680 pts. You're in the top 5!");
+  await expect(board).toContainText("You: 680 pts. You're tied for 4th with 2 others.");
   await expect(board.locator('.board__row--me')).toContainText('Rocket Otter (you)');
 });
 

@@ -2,7 +2,7 @@
 // same read names and arguments Big Bucks' database functions take, and gets back
 // { data, error } in the same shape. Screens never know where the data lives.
 //
-// The answers come from compact JSON files under public/demo-data/ (see the README there),
+// The answers come from compact JSON files under public/demo-data/ (see docs/demo-data.md),
 // made from the money engine's own figures. rebuild.ts turns them back into full answers;
 // only these two files know the layout.
 //
@@ -124,12 +124,13 @@ const ADDED: Record<string, (args: Args) => Promise<unknown>> = {
     return classHome(f, String(args.p_account_id), snapshotDay(f.days, dayOf(args)));
   },
   /** The patience board at the newest month's end, by nickname and points. */
-  patience_board: async (args) =>
-    patienceBoard(
-      await file<BoardFile>('class-board.json'),
-      String(args.p_account_id),
-      dayOf(args),
-    ),
+  patience_board: async (args) => {
+    const [board, summary] = await Promise.all([
+      file<BoardFile>('class-board.json'),
+      file<SummaryFile>('class-summary.json'),
+    ]);
+    return patienceBoard(board, summary, String(args.p_account_id), dayOf(args));
+  },
   /** What the plan came to if held, and if sold, once the two have had time to part. */
   both_paths: async (args) => {
     const f = await file<HomeFile>('class-home.json');

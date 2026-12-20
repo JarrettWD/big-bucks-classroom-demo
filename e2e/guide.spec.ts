@@ -3,7 +3,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { DEMO_TEXT } from '../src/demo/demoText.ts';
 import { FEEDBACK_URL } from '../src/demo/links.ts';
 import { DONE, ENDING, STEPS, TOUR_TEXT, tourAt } from '../src/demo/tour.ts';
-import { check, SIZES, TEXT } from './layoutCheck';
+import { check, SIZES, textFor } from './layoutCheck';
 
 const bubble = (page: Page) => page.getByRole('dialog');
 const press = (page: Page, name: string) =>
@@ -71,6 +71,9 @@ test('the whole tour, from the welcome screen to the end', async ({ page, contex
   await press(page, ENDING.tries[1].words);
   await expect(bubble(page)).toHaveCount(0);
   await expect(page.locator('[data-tour="drop-choice"]')).toBeVisible();
+  // None of the tour's own answers come along.
+  await expect(page).toHaveURL(/\/kid\?plan=balanced&day=1907$/);
+  await expect(page.locator('[data-tour="drop-choice"]')).not.toContainText('You said');
   await page.getByRole('button', { name: DEMO_TEXT.sell }).click();
   await expect(page).toHaveURL(/choice=sell/);
   expect(errors).toEqual([]);
@@ -87,6 +90,17 @@ test('the other two ways on from the end', async ({ page }) => {
     'true',
   );
   await expect(page.locator('.infl__line').first()).toBeVisible();
+});
+
+test('closing the tour clears its quiz, choice and board', async ({ page }) => {
+  for (const id of ['3', '7b', '9', '9b']) {
+    await page.goto(`.${tourAt(id)}`);
+    await press(page, TOUR_TEXT.skip);
+    await expect(bubble(page)).toHaveCount(0);
+    await expect(page).not.toHaveURL(/quiz=|choice=|board=|tips=|tour=/);
+  }
+  await expect(page.locator('[data-tour="you-vs-class"]')).toBeVisible();
+  await expect(page.locator('[data-tour="patience-board"]')).toHaveCount(0);
 });
 
 test('a refresh stays on the step; Back, the browser’s Back, and skipping', async ({ page }) => {
@@ -167,7 +181,7 @@ for (const size of [...SIZES, { name: 'projector', width: 1920, height: 1080 }])
       await page.goto(`.${tourAt(id)}`);
       await expect(bubble(page)).toContainText(step?.words ?? ENDING.title);
       for (const wide of [false, true])
-        for (const text of TEXT) {
+        for (const text of textFor(size.width)) {
           const name = `tour-${id}-${size.name}-${text.name}${wide ? '-wide' : ''}`;
           await check(page, name, text.scale, wide, false);
           if (step) await shown(page, step.anchor, name);
@@ -200,8 +214,16 @@ test('tips: one at a time, at the right moments, and not too often', async ({ pa
 });
 
 test('tips: the drop’s, the choice’s and the inflation switch’s', async ({ page }) => {
-  await page.goto('./kid?plan=funds&day=1907');
+  await page.goto('./kid?plan=funds&day=1906');
   await expect(tip(page)).toContainText('never with a guarantee');
+  // Never while hold or sell is on screen, and not the inflation switch's either.
+  await clock(page, DEMO_TEXT.watchDaily);
+  await expect(page.locator('[data-tour="drop-choice"]')).toBeVisible();
+  await expect(tip(page)).toHaveCount(0);
+  await page.locator('[data-tour="inflation-switch"]').click();
+  await expect(page.locator('.infl__line').first()).toBeVisible();
+  await expect(tip(page)).toHaveCount(0);
+  await page.locator('[data-tour="inflation-switch"]').click();
   await page.getByRole('button', { name: DEMO_TEXT.hold, exact: true }).click();
   await expect(tip(page)).toContainText('biggest up days');
   await page.goto('./kid?plan=funds&day=500');
@@ -210,7 +232,7 @@ test('tips: the drop’s, the choice’s and the inflation switch’s', async ({
   await page.locator('[data-tour="inflation-switch"]').click();
   await expect(tip(page)).toContainText('around 2% a year');
   await page.goto('./kid/reveal?plan=funds&day=3654&choice=hold');
-  await expect(page.locator('.reveal__real')).toContainText('In 2008–09');
+  await expect(page.locator('.reveal__real')).toContainText('From late 2007 to early 2009');
   await expect(tip(page)).toHaveCount(0);
 });
 
@@ -238,12 +260,24 @@ test('Coming soon and the menu: every feedback button opens the one form', async
   await context.route(/forms\.gle|google\.com/, (r) =>
     r.fulfill({ contentType: 'text/html', body: 'the form' }),
   );
-  await page.goto('./kid?plan=saver&day=400');
-  await page.getByRole('button', { name: DEMO_TEXT.menu }).click();
-  await expect(page.getByRole('link', { name: DEMO_TEXT.feedback })).toHaveAttribute(
-    'href',
-    FEEDBACK_URL,
-  );
+  // "Give feedback" is for teachers: never on a student's screen.
+  for (const [at, there] of [
+    ['', true],
+    ['teacher?day=400', true],
+    ['next', true],
+    ['quiz', false],
+    ['plans', false],
+    ['kid/reveal?plan=saver&day=3654&choice=hold', false],
+    ['kid/graphs?plan=saver&day=400', false],
+    ['kid?plan=saver&day=400', false],
+  ] as const) {
+    await page.goto(`./${at}`);
+    await page.getByRole('button', { name: DEMO_TEXT.menu }).click();
+    await expect(page.getByRole('link', { name: DEMO_TEXT.startAgain })).toBeVisible();
+    await expect(
+      page.locator('.demo-menu').getByRole('link', { name: DEMO_TEXT.feedback }),
+    ).toHaveCount(there ? 1 : 0);
+  }
   await page.getByRole('link', { name: DEMO_TEXT.soon }).click();
   await expect(page.getByRole('heading', { name: DEMO_TEXT.soonTitle })).toBeVisible();
   await expect(page.locator('.soon__card')).toHaveCount(3);

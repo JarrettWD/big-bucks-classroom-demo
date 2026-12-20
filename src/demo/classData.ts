@@ -73,18 +73,31 @@ export interface Board {
   points: number;
   /** How many more to reach the top 5: 0 is in it. */
   short: number;
+  /** Their own place, and how many others share it. */
+  place: number;
+  tied: number;
+  nickname: string;
 }
 /** The patience board at the newest month's end; null in the first month, before any is counted. */
-export function patienceBoard(f: BoardFile, id: string, day: number): Board | null {
+export function patienceBoard(
+  f: BoardFile,
+  summary: SummaryFile,
+  id: string,
+  day: number,
+): Board | null {
   const m = f.month_ends.filter((n) => n <= day).length - 1;
   const me = f.students[id];
   if (m < 0 || !me) return null;
   const { top, also_tied } = f.months[m];
+  const all = summary.students.map((s) => s.points[m]);
   return {
     top: top.map(([who, nickname, points, place]) => ({ id: who, nickname, points, place })),
     alsoTied: also_tied,
     points: me.points[m],
     short: me.short[m],
+    nickname: summary.students.find((s) => s.id === id)!.nickname,
+    place: all.filter((p) => p > me.points[m]).length + 1,
+    tied: all.filter((p) => p === me.points[m]).length - 1,
   };
 }
 export const planOf = (id: string) => PLANS.find((p) => p.hold === id || p.sell === id);

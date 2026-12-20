@@ -3,7 +3,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { market } from '../test/data';
 import { dayFromAddress } from './plans';
-import { ENDING, STEP_COUNT, STEPS, TOUR, tourAt, tourFrom } from './tour';
+import { afterTour, ENDING, STEP_COUNT, STEPS, TOUR, tourAt, tourFrom } from './tour';
 
 const DOC = 'docs/tour-script.md';
 /** Run with WRITE_TOUR=1 to write the file again after changing the words. */
@@ -18,7 +18,7 @@ function script(): string {
 The teacher walkthrough, word for word: ${STEP_COUNT} steps, then "${ENDING.title}". Steps 7 and 9 have
 two parts. The words live in \`src/demo/tour.ts\`, and a test checks that this file matches.
 
-The curriculum tags have not been checked against the published Alberta curriculum.
+Linked to Alberta's draft grades 7–9 curriculum (piloting 2026/27).
 
 ${steps.join('\n')}
 ## The ending: ${ENDING.title}
@@ -44,6 +44,16 @@ describe('the walkthrough', () => {
     expect(tourFrom(tourAt('done').split('?')[1])).toBe('done');
     expect(tourFrom('tour=99')).toBeNull();
     expect(tourFrom('')).toBeNull();
+  });
+  it('closing it clears its samples, and the ways on never had them', () => {
+    for (const s of STEPS) {
+      const [path, search = ''] = tourAt(s.id).split('?');
+      expect(afterTour(path, search)).not.toMatch(/quiz=|choice=|board=|tips=|tour=/);
+    }
+    expect(afterTour('/kid', '?plan=balanced&day=2003&choice=hold&board=on&tour=9b')).toBe(
+      '/kid?plan=balanced&day=2003',
+    );
+    for (const t of ENDING.tries) expect(t.to).not.toMatch(/quiz=|choice=|board=|tips=/);
   });
   it(`matches ${DOC}`, () => {
     if (process.env.WRITE_TOUR) writeFileSync(DOC, script());

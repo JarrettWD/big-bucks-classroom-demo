@@ -2,6 +2,8 @@
 // children. This puts them in words for grades 7 to 9. The data stays exactly as the engine made
 // it; only the words on screen change. dataWords.test.ts checks every sentence in the files.
 
+import { ROUNDING } from './learn/learnText';
+
 /** The ? explanations, by term. A term that isn't here keeps the data's words. */
 const GLOSSARY: Record<string, string> = {
   'Total worth':
@@ -11,6 +13,7 @@ const GLOSSARY: Record<string, string> = {
   'On hold':
     "Money set aside for something that hasn't gone through yet, so it can't be used twice.",
   Available: 'Money in your savings that you can use right now.',
+  'Interest rate': `How much a bank pays you for keeping your money there, written as a percent per year. ${ROUNDING}`,
   Inflation: 'A general rise in prices over time, so the same money buys a little less later.',
   GIC: 'A Guaranteed Investment Certificate. You lock in your money for a set time and earn a set interest rate. If you take it out early, you lose the interest.',
   Matures: 'When a GIC reaches its end date and pays back your money with its interest.',

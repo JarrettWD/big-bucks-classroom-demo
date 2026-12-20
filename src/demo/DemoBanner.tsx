@@ -17,12 +17,16 @@ export function DemoBanner() {
         className="demo-banner"
         aria-label={`${DEMO_TEXT.banner}. ${DEMO_TEXT.bannerHint}`}
       >
-        {DEMO_TEXT.banner}
+        <span className="demo-banner__long">{DEMO_TEXT.banner}</span>
+        <span className="demo-banner__short">{DEMO_TEXT.bannerShort}</span>
       </Link>
       <DemoMenu />
     </div>
   );
 }
+
+/** Where the menu has "Give feedback": for teachers, never on a student's screen. */
+const FEEDBACK_AT = ['/', '/teacher', '/next'];
 
 function DemoMenu() {
   const { pathname, search } = useLocation();
@@ -73,9 +77,11 @@ function DemoMenu() {
               {DEMO_TEXT.soon}
             </Link>
           </li>
-          <li>
-            <FeedbackLink />
-          </li>
+          {FEEDBACK_AT.includes(pathname.replace(/(.)\/$/, '$1')) && (
+            <li>
+              <FeedbackLink />
+            </li>
+          )}
           <li>
             <Link to="/" onClick={close}>
               {DEMO_TEXT.startAgain}

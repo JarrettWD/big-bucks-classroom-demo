@@ -64,10 +64,10 @@ describe('the line after a jump', () => {
       'Year 1, Month 2: First interest paid',
       'Year 1, Month 4: First dividend paid',
       'Year 2, Month 1: Your first 1-year GIC matured',
-      'Year 4, Month 11: The low point of the Year 4 dip',
+      'Year 4, Month 11: Funds near their Year 4 lows',
       'Year 6, Month 2: The Year 6 drop begins',
       'Year 6, Month 3: The lowest day of the Year 6 drop',
-      'Year 8, Month 12: The low point of the Year 8 slide',
+      'Year 8, Month 12: The Year 8 slide',
       'The end of Year 10',
     ]);
   });

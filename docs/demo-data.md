@@ -1,6 +1,9 @@
 # Demo data
 
-Everything here is made up: the class, the students, every price and every date (the years
+Notes on the files in `public/demo-data/`. They're kept here because everything in `public/` is served
+on the live site.
+
+Everything in them is made up: the class, the students, every price and every date (the years
 2115 to 2125 are invented on purpose). It is not market data and not financial advice. Money is
 always integer cents.
 

@@ -23,6 +23,8 @@ const WORKING_KINDS = new Set([
   'penalty',
 ]);
 
+const INTEREST = new Set(['interest', 'gic_interest']);
+
 export function ActivityList({ rows }: { rows: ActivityRow[] }) {
   const { view, summary } = useKid();
   // Why the student sold, on each sale line (their own words, when they wrote any).
@@ -90,6 +92,7 @@ export function ActivityList({ rows }: { rows: ActivityRow[] }) {
                 <div className="working">
                   <h3 className="working__title">How was this calculated?</h3>
                   <p className="working__text">{working}</p>
+                  {INTEREST.has(r.kind) && <p className="muted">{LEARN.rounding}</p>}
                 </div>
               </div>
             )}

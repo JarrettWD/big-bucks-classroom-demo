@@ -60,7 +60,7 @@ a.clock__just {
   gap: 0.35rem;
 }
 .clock__btn {
-  flex: 1 0 auto;
+  flex: 1 1 auto;
   min-width: 44px;
   min-height: 44px;
   padding: 0.25rem 0.7rem;
@@ -94,16 +94,68 @@ a.clock__just {
   border-color: var(--bb-purple);
   background: var(--bb-purple-tint);
 }
-/* On a phone the timeline comes before the buttons, from edge to edge. */
-@media (max-width: 599px) {
-  .clock .strip {
-    flex-basis: calc(100% + 2rem);
-    margin: 0 -1rem;
-  }
-  .clock__btns {
-    order: 1;
-    flex: 1 1 100%;
-  }
+.clock__more {
+  display: contents;
+}
+/* A phone: one row, and the rest when it's opened. */
+.clock--phone {
+  display: block;
+  padding: 0.25rem 0.5rem;
+}
+.clock__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem;
+}
+.clock__toggle {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 44px;
+  padding: 0 0.5rem;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--bb-ink);
+  text-align: left;
+}
+.clock__toggle:focus-visible {
+  outline-color: var(--bb-ink);
+}
+.clock__toggle .icon {
+  flex: none;
+  color: var(--bb-purple);
+}
+.clock--phone .clock__month {
+  font-size: 1.15rem;
+}
+.clock--phone .clock__btn--next {
+  flex: none;
+  min-height: 44px;
+  padding: 0 1rem;
+}
+.clock--phone .clock__now {
+  padding: 0 0.5rem;
+}
+.clock--phone .clock__more {
+  display: grid;
+  gap: 0.4rem;
+  padding: 0.25rem 0.5rem 0.4rem;
+}
+.clock--phone .clock__more[hidden] {
+  display: none;
+}
+.clock__coming {
+  order: -1;
+  font-weight: 600;
+}
+/* The timeline comes before the buttons, from edge to edge. */
+.clock--phone .strip {
+  order: -1;
+  margin: 0 -1rem;
 }
 @media (min-width: 760px) {
   .clock__btn--next {

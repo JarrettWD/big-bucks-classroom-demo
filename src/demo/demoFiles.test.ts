@@ -44,6 +44,17 @@ describe('the demo data files', () => {
     expect(bytes).toBeLessThan(20e6);
   });
 
+  it('are all that’s served: no notes about them, and nothing says which one has the real years', () => {
+    expect(all.filter((f) => !f.endsWith('.json'))).toEqual([]);
+    const pub = join(ROOT, '..');
+    const served = readdirSync(pub, { recursive: true, encoding: 'utf8' }).filter((f) =>
+      /\.(md|json|txt|html)$/.test(f),
+    );
+    expect(served.filter((f) => /reveal\.json/.test(readFileSync(join(pub, f), 'utf8')))).toEqual(
+      [],
+    );
+  });
+
   it('list exactly the six students you can pick, and have files for just those', () => {
     expect(students.map((s) => s.name)).toEqual(['Jordan', 'Priya', 'Sam', 'Maya', 'Leo', 'Aiden']);
     expect(readdirSync(join(ROOT, 'students')).sort()).toEqual(students.map((s) => s.id).sort());

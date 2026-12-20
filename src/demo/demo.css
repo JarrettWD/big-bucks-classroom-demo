@@ -69,7 +69,23 @@
   font-size: 0.95rem;
   text-align: center;
   text-decoration: none;
-  overflow-wrap: anywhere;
+}
+.demo-banner__short {
+  display: none;
+}
+/* A phone: one short line. */
+@media (max-width: 599px) {
+  .demo-banner {
+    padding: 0 0.25rem 0 0.75rem;
+    justify-content: start;
+    text-align: left;
+  }
+  .demo-banner__long {
+    display: none;
+  }
+  .demo-banner__short {
+    display: inline;
+  }
 }
 .demo-banner:hover {
   text-decoration: underline;
@@ -78,9 +94,10 @@
 .welcome {
   min-height: 100dvh;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   align-content: start;
   gap: 1rem;
-  padding: 1.5rem 1rem 3rem;
+  padding: 1.5rem var(--pad) 3rem;
   background: var(--bb-page);
   color: var(--bb-ink);
 }
@@ -89,8 +106,9 @@
   max-width: 40rem;
   margin: 0 auto;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.75rem;
-  padding: 1.25rem;
+  padding: min(1.25rem, 5vw);
   border-radius: 12px;
   background: var(--bb-white);
   border: 1px solid var(--bb-line);
@@ -103,7 +121,7 @@
   margin: 0;
   font-family: var(--bb-font-heading);
   font-weight: 700;
-  font-size: 1.8rem;
+  font-size: min(1.8rem, 9vw);
   color: var(--bb-purple);
 }
 .brand {
@@ -114,7 +132,7 @@
   margin: 0;
   font-family: var(--bb-font-heading);
   font-weight: 700;
-  font-size: 1.3rem;
+  font-size: min(1.3rem, 9vw);
 }
 .welcome__body {
   font-size: 1.1rem;
@@ -145,7 +163,7 @@
 .plan__name {
   font-family: var(--bb-font-heading);
   font-weight: 700;
-  font-size: 1.3rem;
+  font-size: min(1.3rem, 8vw);
   color: var(--bb-purple);
 }
 .plan__bar {
@@ -202,13 +220,13 @@
   align-items: center;
   justify-content: center;
   min-height: 48px;
-  padding: 0.5rem 1.25rem;
+  padding: 0.5rem min(1.25rem, 5vw);
   border-radius: 10px;
   background: var(--bb-purple);
   color: var(--bb-white);
   font-family: var(--bb-font-heading);
   font-weight: 700;
-  font-size: 1.1rem;
+  font-size: min(1.1rem, 7.5vw);
   text-align: center;
   text-decoration: none;
 }

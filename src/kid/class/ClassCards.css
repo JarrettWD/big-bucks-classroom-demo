@@ -104,6 +104,9 @@
   padding: 0;
   list-style: none;
 }
+.board__list {
+  container-type: inline-size;
+}
 .board__row {
   display: grid;
   grid-template-columns: 1.5rem minmax(0, 1fr) auto;
@@ -112,6 +115,13 @@
   padding: 0.35rem 0.7rem;
   border-radius: 8px;
   background: var(--bb-page);
+}
+/* Very large text on a phone: everything in a row goes under the name. */
+@container (max-width: 15rem) {
+  .board__row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
 }
 .board__row--me {
   background: var(--bb-gold);

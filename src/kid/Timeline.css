@@ -1,17 +1,22 @@
 /* The lesson map. The dots share the width evenly, so on the smallest phone each is 40 px wide
    (44 and up everywhere else), and always at least 44 px tall. */
 .strip {
-  --dot-y: 22px;
   position: relative;
+  container: strip / inline-size;
   flex: 1 0 100%;
   min-width: 0;
 }
+/* Real pixels, until a projector needs them bigger (.presenting, in Teacher.css). */
+.strip > * {
+  --u: 1px;
+  --dot-y: calc(22 * var(--u));
+}
 .strip__line {
   position: absolute;
-  top: calc(var(--dot-y) - 2px);
+  top: calc(var(--dot-y) - 2 * var(--u));
   left: 0;
   right: 0;
-  height: 4px;
+  height: calc(4 * var(--u));
   border-radius: 2px;
   background: var(--bb-purple-soft);
 }
@@ -48,8 +53,8 @@
   position: absolute;
   top: var(--dot-y);
   left: 50%;
-  width: 14px;
-  height: 14px;
+  width: calc(14 * var(--u));
+  height: calc(14 * var(--u));
   box-sizing: border-box;
   border: 3px solid var(--bb-purple);
   border-radius: 50%;
@@ -77,8 +82,8 @@
 .strip__here {
   position: absolute;
   top: var(--dot-y);
-  width: 20px;
-  height: 20px;
+  width: calc(20 * var(--u));
+  height: calc(20 * var(--u));
   box-sizing: border-box;
   border: 3px solid var(--bb-ink);
   border-radius: 50%;
@@ -86,7 +91,8 @@
   transform: translate(-50%, -50%);
   pointer-events: none;
 }
-.strip__year {
+.strip__year,
+.strip__label {
   display: none;
 }
 /* A dot's name, with a mouse over it or the keyboard on it. The outer ones open inwards. */
@@ -107,6 +113,24 @@
   transform: translateX(-50%);
   pointer-events: none;
 }
+/* After a first tap: the name, and Go. */
+.strip__asked .strip__name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.7rem;
+  pointer-events: auto;
+}
+.strip__go {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 1rem;
+  border: 0;
+  border-radius: 8px;
+  background: var(--bb-gold);
+  color: var(--bb-ink);
+  font-weight: 700;
+}
 .strip__dots li:nth-child(-n + 3) .strip__name {
   left: 0;
   transform: none;
@@ -125,11 +149,12 @@
   }
 }
 @media (min-width: 600px) {
-  .strip {
-    --dot-y: 14px;
+  .strip > * {
+    --dot-y: calc(14 * var(--u));
   }
   .strip__dot {
-    padding-top: 25px;
+    padding: calc(25 * var(--u)) 1px 0;
+    vertical-align: top;
   }
   .strip__year {
     display: block;
@@ -137,4 +162,29 @@
     font-size: 0.8rem;
     line-height: 1.3;
   }
+}
+/* From a tablet up, each dot's name is there without asking. */
+@container strip (min-width: 36rem) {
+  .strip__dots li {
+    display: flex;
+  }
+  .strip__dot {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .strip__label {
+    display: block;
+    color: var(--bb-ink);
+    font-size: 0.72rem;
+    line-height: 1.2;
+  }
+}
+@container strip (min-width: 46rem) {
+  .strip__label {
+    font-size: 0.8rem;
+  }
+}
+.strip__year::before {
+  content: attr(data-year);
 }

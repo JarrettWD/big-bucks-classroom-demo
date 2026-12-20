@@ -1,6 +1,6 @@
 .unit {
   min-height: 100dvh;
-  padding: 1rem max(1rem, calc((100% - 48rem) / 2)) 3rem;
+  padding: 1rem max(var(--pad), calc((100% - 48rem) / 2)) 3rem;
   background: var(--bb-page);
   color: var(--bb-ink);
   line-height: 1.5;
@@ -41,7 +41,7 @@
   display: grid;
   gap: 0.35rem;
   margin-top: 1.25rem;
-  padding: 0.9rem 1rem;
+  padding: 0.9rem var(--pad);
   border-radius: 10px;
   background: var(--bb-purple-tint);
 }
@@ -55,7 +55,7 @@
 .unit__one {
   display: grid;
   gap: 0.35rem;
-  padding: 0.9rem 1rem;
+  padding: 0.9rem var(--pad);
   border: 1px solid var(--bb-purple-soft);
   border-radius: 10px;
   background: var(--bb-white);

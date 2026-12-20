@@ -143,6 +143,23 @@ describe('history lines', () => {
     ).toBe(note);
   });
 
+  it('leaves out the hour of the close, which changes from year to year', () => {
+    for (const hour of ['2:00', '3:00'])
+      expect(
+        describeActivity(
+          row({
+            kind: 'request_pending',
+            request_type: 'buy',
+            fund_id: 'big',
+            on_day: '2115-01-01',
+            note: `Waiting for tomorrow's ${hour} pm close (Jan 2) · asked Jan 1`,
+          }),
+        ).detail,
+      ).toBe(
+        "Goes through at the day's close on Year 1, Month 1, day 2 · asked Year 1, Month 1, day 1",
+      );
+  });
+
   it('a corrected-close line shows the units added, with its working kept for the details', () => {
     const line = describeActivity(
       row({

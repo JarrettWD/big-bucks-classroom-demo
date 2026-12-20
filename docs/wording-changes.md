@@ -142,6 +142,26 @@ repeated here. The tour's words are in [tour-script.md](tour-script.md), and the
 | Unit price: What one piece (unit) of a fund costs. Funds are bought and sold in units. | The price of one unit of a fund. Funds are bought and sold in units. |
 | Volatility: How much and how quickly a price jumps up and down. | How much, and how quickly, a price rises and falls. |
 
+## Milestone 6: an independent review's fixes
+
+| Old | New |
+| --- | --- |
+| Class clock: your teacher controls time. | In this demo, each screen has its own clock. In the full version, your teacher's clock moves the whole class. |
+| Class clock: you move the whole class. | In this demo, each screen has its own clock. In the full version, this one moves the whole class. |
+| Why did you sell? Your teacher can see this. | In the full version, your teacher can see this. In this demo, nothing is saved. |
+| The low point of the Year 4 dip | Funds near their Year 4 lows |
+| The low point of the Year 8 slide | The Year 8 slide |
+| Waiting for tomorrow's 3:00 pm close (…) | Goes through at the day's close on … |
+| You: 597 pts, 83 more to reach the top 5. | You: 597 pts. You're in 15th place. 83 more to reach the top 5. |
+| You: 680 pts. You're in the top 5! | You: 680 pts. You're tied for 4th with 2 others. |
+| (new, where interest shows and in the glossary) | This demo rounds interest up to the next cent, in your favour. Banks usually round to the nearest cent. |
+| …(Alberta draft), and the "not yet checked" notes | Linked to Alberta's draft grades 7–9 curriculum (piloting 2026/27) |
+| Tracks the grade 8 outcomes | Supports the grade 8 outcomes |
+
+Tip sources that changed: the TFSA tip cites the Canada Revenue Agency's page on opening one, the GIC
+tip cites CDIC, and the selling tip cites Morningstar Australia. The reveal's tip on 2008 keeps NPR:
+neither Federal Reserve History nor Reuters says the index took until 2013 to recover.
+
 ## Tips that differ from the plan's table
 
 - The 2008 and 2020 tip now cites Federal Reserve History, NPR and Reuters.

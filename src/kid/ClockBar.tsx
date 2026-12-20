@@ -2,13 +2,16 @@
 // buttons that move it. It stands in for the teacher's control of time in the full version.
 
 import {
+  useCallback,
   useEffect,
+  useId,
   useRef,
   useState,
   useSyncExternalStore,
   type MouseEvent,
   type ReactNode,
 } from 'react';
+import { useLocation } from 'react-router-dom';
 import { Icon } from '../components/Icon';
 import { Whole } from '../components/Whole';
 import { addMonths, addWeek, addYear } from '../demo/clock';
@@ -16,6 +19,7 @@ import { DEMO_TEXT } from '../demo/demoText';
 import { canWatchDaily, justHappened, nextDay, nextLabel, nextMoment } from '../demo/lessonMap';
 import type { Moment, MomentId } from '../demo/moments';
 import { SELL_DAY, START_DAY } from '../demo/plans';
+import { STEPS, tourFrom } from '../demo/tour';
 import { dateOf } from '../demo/rebuild';
 import { classDay, END_DATE, FIRST_DATE, formatDay } from '../lib/classTime';
 import { Timeline } from './Timeline';
@@ -27,19 +31,24 @@ export type Step = (from: number) => number;
 const PLAY_MS = 1000;
 
 const STILL = '(prefers-reduced-motion: reduce)';
-function useReducedMotion(): boolean {
+/** A phone, where the clock is one row until it's opened. The same width as in ClockBar.css. */
+const PHONE = '(max-width: 599px)';
+function useMedia(query: string): boolean {
   return useSyncExternalStore(
-    (changed) => {
-      const m = window.matchMedia(STILL);
-      m.addEventListener('change', changed);
-      return () => m.removeEventListener('change', changed);
-    },
-    () => window.matchMedia(STILL).matches,
+    useCallback(
+      (changed) => {
+        const m = window.matchMedia(query);
+        m.addEventListener('change', changed);
+        return () => m.removeEventListener('change', changed);
+      },
+      [query],
+    ),
+    () => window.matchMedia(query).matches,
   );
 }
 
 /** "Year 3 · Month 4" with a smaller "day 12", or "End of Year 10". */
-function ClockDay({ day }: { day: number }) {
+function ClockDay({ day, short = false }: { day: number; short?: boolean }) {
   const date = dateOf(FIRST_DATE, day);
   if (date >= END_DATE) return <span className="clock__month">{formatDay(END_DATE)}</span>;
   const d = classDay(date);
@@ -48,7 +57,8 @@ function ClockDay({ day }: { day: number }) {
       <span className="clock__month">
         Year {d.year} · Month {d.month}
       </span>{' '}
-      <span className="clock__day">day {d.day}</span>
+      {/* Closed up on a phone, the day is only said. */}
+      <span className={short ? 'sr-only' : 'clock__day'}>day {d.day}</span>
     </>
   );
 }
@@ -75,12 +85,20 @@ export function ClockBar({
   questions?: QuestionsAt;
 }) {
   const { day, days, moments } = shown;
-  const still = useReducedMotion();
+  const still = useMedia(STILL);
+  const phone = useMedia(PHONE);
+  // Open on a phone until it's closed again, and while the walkthrough is showing the clock.
+  const [opened, setOpened] = useState(false);
+  const tour = tourFrom(useLocation().search);
+  const open = !phone || opened || STEPS.find((s) => s.id === tour)?.anchor === 'clock-bar';
+  const panel = useId();
   const [playing, setPlaying] = useState(false);
   const waiting = undecided && day === SELL_DAY;
   const atStart = day === START_DAY;
   const atEnd = day === days[days.length - 1];
   const plays = playing && !atEnd && !still && !waiting;
+  // Stopped, not paused: choosing hold or sell doesn't start it again.
+  if (playing && (waiting || atEnd)) setPlaying(false);
   useEffect(() => {
     if (!plays) return;
     const t = setTimeout(() => go((from) => addWeek(days, from)), PLAY_MS);
@@ -89,13 +107,14 @@ export function ClockBar({
 
   // A button that has done its work leaves (Next at the end, day by day after the drop): the keyboard
   // goes to the one there is to press instead.
-  const group = useRef<HTMLDivElement>(null);
+  const bar = useRef<HTMLElement>(null);
   const pressed = useRef<HTMLElement | null>(null);
   useEffect(() => {
     if (!pressed.current || pressed.current.isConnected) return;
     pressed.current = null;
     if (document.activeElement !== document.body) return;
-    group.current!.querySelector<HTMLElement>(`.clock__btn--${atEnd ? 'back' : 'next'}`)?.focus();
+    const to = (kind: string) => bar.current!.querySelector<HTMLElement>(`.clock__${kind}`);
+    (to(atEnd ? 'btn--back' : 'btn--next') ?? to('toggle'))?.focus();
   }, [day, atEnd]);
 
   const next = nextLabel(moments, day, undecided);
@@ -107,9 +126,9 @@ export function ClockBar({
   };
   /** A button that moves the clock. One with nowhere to go stays in place, so the keyboard doesn't
    *  lose it. */
-  const step = (label: ReactNode, to: Step | null, kind = '', tour?: string) => (
+  const step = (label: ReactNode, to: Step | null, kind = '', anchor?: string) => (
     <button
-      data-tour={tour}
+      data-tour={anchor}
       type="button"
       className={`clock__btn${kind && ` clock__btn--${kind}`}`}
       aria-disabled={to === null}
@@ -125,27 +144,76 @@ export function ClockBar({
   );
   const ahead = (to: Step) => (atEnd || waiting ? null : to);
 
+  const nextButton =
+    next &&
+    step(
+      phone ? (
+        <>
+          <span className="sr-only">{next}</span>
+          <span aria-hidden="true">{DEMO_TEXT.next} ›</span>
+        </>
+      ) : (
+        onward(next)
+      ),
+      waiting ? null : (from) => nextMoment(moments, from)?.day ?? from,
+      'next',
+      teacher ? undefined : 'next-moment',
+    );
+  const whose = teacher ? DEMO_TEXT.teacherClock : DEMO_TEXT.clockLabel;
+
   return (
     <section
-      className="clock"
+      className={phone ? 'clock clock--phone' : 'clock'}
       aria-label="Class clock"
       data-tour={teacher ? 'teacher-clock' : 'clock-bar'}
+      ref={bar}
+      onClick={(e) => {
+        pressed.current = (e.target as Element).closest('.clock__btns button');
+      }}
     >
-      <div className="clock__now" aria-live={plays ? 'off' : 'polite'}>
-        <p className="clock__time">
-          <ClockDay day={day} />
-        </p>
-        {/* What just happened, on a moment's day; on the others, whose clock it is. */}
-        <p className="clock__label">
-          {now ? (
-            <JustHappened moment={now} questions={questions} />
-          ) : teacher ? (
-            DEMO_TEXT.teacherClock
-          ) : (
-            DEMO_TEXT.clockLabel
+      {phone && (
+        <div className="clock__row">
+          <button
+            type="button"
+            className="clock__toggle"
+            aria-expanded={open}
+            aria-controls={panel}
+            onClick={() => setOpened(!open)}
+          >
+            <span className="clock__time">
+              <ClockDay day={day} short={!open} />
+            </span>
+            <span className="sr-only">: {DEMO_TEXT.moreClock}</span>
+            <Icon name={open ? 'less' : 'more'} size={1.1} />
+          </button>
+          {nextButton && (
+            <div className="clock__btns" role="group" aria-label="Move the class clock">
+              {nextButton}
+            </div>
           )}
+        </div>
+      )}
+      {/* For a screen reader, when the line that says it is put away. */}
+      {!open && (
+        <p className="sr-only" aria-live={plays ? 'off' : 'polite'}>
+          {now ? justHappened(now) : formatDay(dateOf(FIRST_DATE, day))}
         </p>
-        {waiting && <p className="clock__wait">{DEMO_TEXT.dropWaiting}</p>}
+      )}
+      <div className="clock__now" aria-live={plays ? 'off' : 'polite'}>
+        {!phone && (
+          <p className="clock__time">
+            <ClockDay day={day} />
+          </p>
+        )}
+        {/* What just happened, on a moment's day; on the others, whose clock it is. An opened phone
+            has room for both. */}
+        {open && now && (
+          <p className="clock__label">
+            <JustHappened moment={now} questions={questions} />
+          </p>
+        )}
+        {open && (phone || !now) && <p className="clock__label">{whose}</p>}
+        {open && waiting && <p className="clock__wait">{DEMO_TEXT.dropWaiting}</p>}
         {failed && (
           <p className="clock__failed" role="alert">
             {DEMO_TEXT.dayFailed}{' '}
@@ -155,55 +223,52 @@ export function ClockBar({
           </p>
         )}
       </div>
-      <div
-        className="clock__btns"
-        role="group"
-        aria-label="Move the class clock"
-        ref={group}
-        onClick={(e) => {
-          pressed.current = (e.target as Element).closest('button');
-        }}
-      >
-        {next &&
-          step(
-            onward(next),
-            waiting ? null : (from) => nextMoment(moments, from)?.day ?? from,
-            'next',
-            teacher ? undefined : 'next-moment',
-          )}
-        {canWatchDaily(moments, day) &&
-          step(
-            onward(DEMO_TEXT.watchDaily),
-            ahead((from) => nextDay(moments, days, from)),
-            'daily',
-          )}
-        {!still && (
-          <button
-            type="button"
-            className="clock__btn clock__btn--play"
-            aria-disabled={atEnd || waiting}
-            onClick={() => setPlaying(!plays && !atEnd && !waiting)}
-          >
-            <Icon name={plays ? 'pause' : 'play'} size={1} /> {plays ? 'Pause' : 'Play'}
-          </button>
+      <div className="clock__more" id={panel} hidden={!open}>
+        {open && (
+          <>
+            <div
+              className="clock__btns"
+              role="group"
+              aria-label={phone ? DEMO_TEXT.moreClock : 'Move the class clock'}
+            >
+              {!phone && nextButton}
+              {canWatchDaily(moments, day) &&
+                step(
+                  onward(DEMO_TEXT.watchDaily),
+                  ahead((from) => nextDay(moments, days, from)),
+                  'daily',
+                )}
+              {!still && (
+                <button
+                  type="button"
+                  className="clock__btn clock__btn--play"
+                  aria-disabled={atEnd || waiting}
+                  onClick={() => setPlaying(!plays && !atEnd && !waiting)}
+                >
+                  <Icon name={plays ? 'pause' : 'play'} size={1} /> {plays ? 'Pause' : 'Play'}
+                </button>
+              )}
+              {step(
+                '+1 month',
+                ahead((from) => addMonths(days, from, 1)),
+              )}
+              {step(
+                '+1 year',
+                ahead((from) => addYear(days, from)),
+              )}
+              {step('Back to Year 1', atStart ? null : () => START_DAY, 'back')}
+            </div>
+            {phone && next && <p className="clock__coming">{next}</p>}
+            <Timeline
+              moments={moments}
+              day={day}
+              waiting={waiting}
+              jump={(to) => move(() => to)}
+              tour={teacher ? undefined : 'timeline'}
+            />
+          </>
         )}
-        {step(
-          '+1 month',
-          ahead((from) => addMonths(days, from, 1)),
-        )}
-        {step(
-          '+1 year',
-          ahead((from) => addYear(days, from)),
-        )}
-        {step('Back to Year 1', atStart ? null : () => START_DAY, 'back')}
       </div>
-      <Timeline
-        moments={moments}
-        day={day}
-        waiting={waiting}
-        jump={(to) => move(() => to)}
-        tour={teacher ? undefined : 'timeline'}
-      />
     </section>
   );
 }

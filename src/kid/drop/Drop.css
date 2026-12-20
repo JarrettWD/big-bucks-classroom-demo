@@ -6,7 +6,7 @@
 .drop {
   display: grid;
   gap: 0.6rem;
-  padding: 1rem;
+  padding: var(--pad);
   border: 3px solid var(--bb-purple);
   border-radius: 12px;
   background: var(--bb-white);

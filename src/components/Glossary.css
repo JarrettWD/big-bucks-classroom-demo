@@ -1,5 +1,6 @@
 .explain {
   /* A 22 px purple circle inside a 44 px touch target. */
+  flex: none;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -33,13 +34,15 @@
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  padding: 1rem;
+  padding: var(--pad);
   background: rgb(20 10 60 / 45%);
 }
 .explain__card {
   width: 100%;
   max-width: 420px;
-  padding: 1.25rem;
+  max-height: calc(100dvh - 2 * var(--pad));
+  overflow-y: auto;
+  padding: min(1.25rem, 5vw);
   border-radius: 12px;
   background: var(--bb-white);
   color: var(--bb-ink);
