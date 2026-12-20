@@ -1,5 +1,5 @@
-// The teaching moments: ONE list, for the class clock's "Next moment" and the teacher view's
-// timeline. Each says which day it is by looking at the data, never by hand. The names stay
+// The teaching moments: ONE list, for the class clock's Next button and timeline, the teacher
+// view and the unit plan. Each says which day it is by looking at the data, never by hand. The names stay
 // neutral: what happened and when in the class, nothing about the world outside.
 
 import { FIRST_DATE } from '../lib/classTime';
@@ -13,11 +13,15 @@ export interface MomentData {
 }
 export interface Moment {
   id: MomentId;
+  /** Still to come: "First dividend". */
   label: string;
+  /** Just been: "First dividend paid". */
+  happened: string;
   /** The snapshot that shows it. */
   day: number;
 }
 export type MomentId =
+  | 'first_funds'
   | 'first_interest'
   | 'first_dividend'
   | 'first_gic'
@@ -58,34 +62,68 @@ const firstLine = ({ history }: MomentData, kind: string): number | undefined =>
 };
 
 /** Every moment, and how to find its day. No day (a plan with no GICs): that plan skips it. */
-export const MOMENTS: {
-  id: MomentId;
-  label: string;
-  find: (d: MomentData) => number | undefined;
-}[] = [
+export const MOMENTS: (Omit<Moment, 'day'> & { find: (d: MomentData) => number | undefined })[] = [
+  {
+    id: 'first_funds',
+    label: 'Your funds are bought',
+    happened: 'Your first funds were bought',
+    find: (d) => firstLine(d, 'fund_buy'),
+  },
   {
     id: 'first_interest',
-    label: 'First interest paid',
+    label: 'First interest',
+    happened: 'First interest paid',
     find: (d) => firstLine(d, 'interest'),
   },
-  { id: 'first_dividend', label: 'First dividend', find: (d) => firstLine(d, 'dividend') },
-  { id: 'first_gic', label: 'First 1-year GIC matures', find: (d) => firstLine(d, 'gic_interest') },
-  { id: 'year4_dip', label: 'The Year 4 dip', find: (d) => lowest(worstFund(d.prices, 4)) },
-  { id: 'year6_drop', label: 'The Year 6 drop', find: (d) => dropStarts(worstFund(d.prices, 6)) },
+  {
+    id: 'first_dividend',
+    label: 'First dividend',
+    happened: 'First dividend paid',
+    find: (d) => firstLine(d, 'dividend'),
+  },
+  {
+    id: 'first_gic',
+    label: 'First 1-year GIC matures',
+    happened: 'Your first 1-year GIC matured',
+    find: (d) => firstLine(d, 'gic_interest'),
+  },
+  {
+    id: 'year4_dip',
+    label: 'The Year 4 dip',
+    happened: 'The low point of the Year 4 dip',
+    find: (d) => lowest(worstFund(d.prices, 4)),
+  },
+  {
+    id: 'year6_drop',
+    label: 'The Year 6 drop',
+    happened: 'The Year 6 drop begins',
+    find: (d) => dropStarts(worstFund(d.prices, 6)),
+  },
   {
     id: 'year6_bottom',
     label: 'The bottom of the Year 6 drop',
+    happened: 'The lowest day of the Year 6 drop',
     find: (d) => lowest(worstFund(d.prices, 6)),
   },
-  { id: 'year8_slide', label: 'The Year 8 slide', find: (d) => lowest(worstFund(d.prices, 8)) },
-  { id: 'end', label: 'End of Year 10', find: (d) => d.market.days.at(-1) },
+  {
+    id: 'year8_slide',
+    label: 'The Year 8 slide',
+    happened: 'The low point of the Year 8 slide',
+    find: (d) => lowest(worstFund(d.prices, 8)),
+  },
+  {
+    id: 'end',
+    label: 'End of Year 10',
+    happened: 'The end of Year 10',
+    find: (d) => d.market.days.at(-1),
+  },
 ];
 
 /** A plan's moments in order, each on the first snapshot that shows it. */
 export function findMoments(data: MomentData): Moment[] {
-  return MOMENTS.flatMap(({ id, label, find }) => {
+  return MOMENTS.flatMap(({ id, label, happened, find }) => {
     const on = find(data);
     const day = on === undefined ? undefined : data.market.days.find((n) => n >= on);
-    return day === undefined ? [] : [{ id, label, day }];
+    return day === undefined ? [] : [{ id, label, happened, day }];
   }).sort((a, b) => a.day - b.day);
 }

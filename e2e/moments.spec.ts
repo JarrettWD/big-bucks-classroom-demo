@@ -29,7 +29,7 @@ async function quizToDrop(page: Page) {
   await expect(time(page)).toContainText('day 21');
   await expect(card(page, 'drop-choice')).toContainText(DEMO_TEXT.dropBody);
   await expect(card(page, 'drop-choice')).toContainText("You said you'd wait. What will you do?");
-  for (const name of ['Play', '+1 week', '+1 month', '+1 year', /Next moment/])
+  for (const name of ['Play', DEMO_TEXT.watchDaily, '+1 month', '+1 year', /^Next: Hold or sell/])
     await expect(page.getByRole('button', { name })).toBeDisabled();
 }
 
@@ -39,7 +39,7 @@ test('quiz, plan, the drop, then hold', async ({ page }) => {
   await expect(page).toHaveURL(/choice=hold/);
   await expect(page.getByText(DEMO_TEXT.held)).toBeVisible();
   await expect(page.getByText('Why did you sell?')).toHaveCount(0);
-  await press(page, '+1 week');
+  await press(page, 'Next: The bottom of the Year 6 drop');
   await expect(card(page, 'you-vs-class')).toContainText(
     'You held. 4 of your 24 classmates sold in the Year 6 drop.',
   );
@@ -58,7 +58,7 @@ test('quiz, plan, the drop, then sell', async ({ page }) => {
   await expect(page.getByRole('heading', { name: /Why did you sell/ })).toBeVisible();
   await page.getByRole('button', { name: 'Save' }).click();
   await expect(page.getByText(DEMO_TEXT.notSaved)).toBeVisible();
-  await press(page, '+1 week');
+  await press(page, 'Next: The bottom of the Year 6 drop');
   await expect(card(page, 'you-vs-class')).toContainText(
     'You sold. So did 3 of your 24 classmates.',
   );
@@ -155,7 +155,7 @@ test('the teacher view: the class clock, the list, the moments and the switch', 
     '4 students sold during the Year 6 drop. 21 held on.',
   );
   await expect(page.locator('.lesson--now')).toContainText('Could anyone know this was the lowest');
-  await expect(page.locator('.lesson')).toHaveCount(8);
+  await expect(page.locator('.lesson')).toHaveCount(9);
   for (const n of await page.locator('.lesson__asks').all()) {
     const asks = await n.locator('li').count();
     expect(asks === 2 || asks === 3).toBe(true);

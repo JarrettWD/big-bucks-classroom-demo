@@ -42,13 +42,17 @@
 .clock__wait {
   font-weight: 600;
 }
-/* The teaching moment this day is. */
-.clock__moment {
-  padding: 0 0.6rem;
-  border-radius: 6px;
-  background: var(--bb-gold);
+/* What just happened, on a moment's day. */
+.clock__just {
+  color: var(--bb-ink);
   font-weight: 600;
-  font-size: 0.9rem;
+}
+a.clock__just {
+  display: inline-block;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0.7rem 0;
+  color: var(--bb-purple);
 }
 .clock__btns {
   display: flex;
@@ -72,9 +76,39 @@
 }
 .clock__btn--play {
   min-width: 5.5rem; /* the same width as "Pause", so nothing moves */
+}
+/* The way through the lesson. */
+.clock__btn--next {
+  flex: 1 1 100%;
+  min-height: 48px;
   border-color: var(--bb-purple);
   background: var(--bb-purple);
   color: var(--bb-white);
+  font-weight: 700;
+  font-size: 1.05rem;
+}
+.clock__btn--next:hover {
+  border-color: var(--bb-ink);
+}
+.clock__btn--daily {
+  border-color: var(--bb-purple);
+  background: var(--bb-purple-tint);
+}
+/* On a phone the timeline comes before the buttons, from edge to edge. */
+@media (max-width: 599px) {
+  .clock .strip {
+    flex-basis: calc(100% + 2rem);
+    margin: 0 -1rem;
+  }
+  .clock__btns {
+    order: 1;
+    flex: 1 1 100%;
+  }
+}
+@media (min-width: 760px) {
+  .clock__btn--next {
+    flex: 0 1 auto;
+  }
 }
 .clock__btn[aria-disabled='true'] {
   border-color: var(--bb-purple-tint);

@@ -11,6 +11,7 @@ export const TOUR = {
   home: '/kid?plan=balanced&day=1',
   'clock-bar': '/kid?plan=balanced&day=1',
   'next-moment': '/kid?plan=balanced&day=1',
+  timeline: '/kid?plan=balanced&day=1',
   tip: '/kid?plan=balanced&day=372',
   'inflation-switch': '/kid?plan=balanced&day=400',
   'fund-graph': '/kid/graphs?plan=balanced&day=400&g=funds',
@@ -87,7 +88,7 @@ export const STEPS: Step[] = [
     n: 5,
     title: 'The class clock',
     words:
-      'You control time. Move the whole class ahead a week, a month or a year, or jump to the next moment worth talking about.',
+      'You control time. Press Next to jump to the next moment worth discussing, or move ahead a month or a year. The timeline shows the whole unit at a glance.',
     tag: 'Grade 8: comparing saving and investing over time',
     at: '/kid?plan=balanced&day=1&quiz=111&tips=off',
     anchor: 'clock-bar',

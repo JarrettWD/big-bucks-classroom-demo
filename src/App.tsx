@@ -4,6 +4,7 @@
 //   /quiz             What kind of investor are you?
 //   /plans            the plan picker
 //   /teacher          the teacher view
+//   /teacher/plan     the printable unit plan
 //   /next             Coming soon
 //   /kid              the student's Home
 //   /kid/graphs       Graphs
@@ -36,6 +37,7 @@ import Statements from './kid/learn/Statements';
 import Reveal from './kid/reveal/Reveal';
 import TipsScreen from './kid/tips/TipsScreen';
 import Teacher from './teacher/Teacher';
+import UnitPlan from './teacher/UnitPlan';
 
 // Graphs carries Recharts, so it loads only when the Graphs tab opens.
 const Graphs = lazy(() => import('./kid/graphs/Graphs'));
@@ -62,6 +64,7 @@ export default function App() {
                 <Route path="/plans" element={<PlanPicker />} />
                 <Route path="/next" element={<ComingSoon />} />
                 <Route path="/teacher" element={<Teacher />} />
+                <Route path="/teacher/plan" element={<UnitPlan />} />
                 <Route path="/kid" element={<KidShell />}>
                   <Route index element={<Home />} />
                   <Route path="history" element={<History />} />

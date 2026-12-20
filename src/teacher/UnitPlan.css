@@ -1,0 +1,125 @@
+.unit {
+  min-height: 100dvh;
+  padding: 1rem max(1rem, calc((100% - 48rem) / 2)) 3rem;
+  background: var(--bb-page);
+  color: var(--bb-ink);
+  line-height: 1.5;
+}
+.unit p,
+.unit ul {
+  margin: 0;
+}
+.unit h1,
+.unit h2 {
+  margin: 0;
+  font-family: var(--bb-font-heading);
+  line-height: 1.25;
+}
+.unit h2 {
+  font-size: 1.2rem;
+}
+.unit__bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 1.25rem;
+}
+.unit__head {
+  display: grid;
+  gap: 0.4rem;
+}
+.unit__app {
+  color: var(--bb-purple);
+  font-weight: 700;
+}
+.unit__small {
+  color: var(--bb-ink-soft);
+  font-size: 0.9rem;
+}
+.unit__how {
+  display: grid;
+  gap: 0.35rem;
+  margin-top: 1.25rem;
+  padding: 0.9rem 1rem;
+  border-radius: 10px;
+  background: var(--bb-purple-tint);
+}
+.unit__list {
+  display: grid;
+  gap: 0.75rem;
+  margin: 1.25rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.unit__one {
+  display: grid;
+  gap: 0.35rem;
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--bb-purple-soft);
+  border-radius: 10px;
+  background: var(--bb-white);
+}
+.unit__one ul {
+  padding-left: 1.3rem;
+}
+
+/* Black on white letter paper, with no moment split over two pages. */
+@page unit {
+  size: letter portrait;
+  margin: 0.6in 0.75in;
+}
+@media print {
+  /* From the very top, or the first page comes out blank. */
+  html:has(.unit) {
+    page: unit;
+  }
+  html:has(.unit),
+  html:has(.unit) body {
+    background: #fff;
+  }
+  #root:has(.unit) .demo-bar,
+  .unit__bar {
+    display: none;
+  }
+  .unit {
+    min-height: 0;
+    padding: 0;
+    background: none;
+    font-size: 10pt;
+    line-height: 1.3;
+  }
+  .unit,
+  .unit * {
+    color: #000;
+  }
+  .unit h1 {
+    font-size: 20pt;
+  }
+  .unit h2 {
+    font-size: 12pt;
+  }
+  .unit__small {
+    font-size: 9pt;
+  }
+  .unit__how {
+    gap: 2pt;
+    margin-top: 8pt;
+    padding: 0;
+    background: none;
+  }
+  /* Plain blocks: a grid's rows can be cut by the end of a page. */
+  .unit__list {
+    display: block;
+    margin-top: 10pt;
+  }
+  .unit__one {
+    gap: 2pt;
+    margin-bottom: 8pt;
+    padding: 6pt 0 0;
+    border-width: 1px 0 0;
+    border-color: #000;
+    border-radius: 0;
+    break-inside: avoid;
+  }
+}

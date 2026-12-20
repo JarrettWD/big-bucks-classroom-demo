@@ -31,7 +31,7 @@ In this demo, students pick one of three ready-made plans. In the full version, 
 
 ## Step 5 of 10: The class clock
 
-You control time. Move the whole class ahead a week, a month or a year, or jump to the next moment worth talking about.
+You control time. Press Next to jump to the next moment worth discussing, or move ahead a month or a year. The timeline shows the whole unit at a glance.
 
 **Curriculum tag:** Grade 8: comparing saving and investing over time
 

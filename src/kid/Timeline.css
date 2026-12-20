@@ -1,0 +1,140 @@
+/* The lesson map. The dots share the width evenly, so on the smallest phone each is 40 px wide
+   (44 and up everywhere else), and always at least 44 px tall. */
+.strip {
+  --dot-y: 22px;
+  position: relative;
+  flex: 1 0 100%;
+  min-width: 0;
+}
+.strip__line {
+  position: absolute;
+  top: calc(var(--dot-y) - 2px);
+  left: 0;
+  right: 0;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--bb-purple-soft);
+}
+.strip__done {
+  height: 100%;
+  border-radius: 2px;
+  background: var(--bb-purple);
+}
+.strip__dots {
+  display: flex;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.strip__dots li {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+}
+.strip__dot {
+  position: relative;
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--bb-ink-soft);
+  cursor: pointer;
+}
+.strip__dot::before {
+  content: '';
+  position: absolute;
+  top: var(--dot-y);
+  left: 50%;
+  width: 14px;
+  height: 14px;
+  box-sizing: border-box;
+  border: 3px solid var(--bb-purple);
+  border-radius: 50%;
+  background: var(--bb-white);
+  transform: translate(-50%, -50%);
+}
+.strip__dot--past::before {
+  background: var(--bb-purple);
+}
+.strip__dot:hover::before {
+  background: var(--bb-gold);
+}
+.strip__dot[aria-disabled='true'] {
+  cursor: default;
+}
+.strip__dot[aria-disabled='true']::before {
+  border-color: var(--bb-ink-soft);
+  background: var(--bb-white);
+}
+.strip__dot:focus-visible {
+  outline-color: var(--bb-ink);
+  outline-offset: -3px;
+}
+/* Where the class is. */
+.strip__here {
+  position: absolute;
+  top: var(--dot-y);
+  width: 20px;
+  height: 20px;
+  box-sizing: border-box;
+  border: 3px solid var(--bb-ink);
+  border-radius: 50%;
+  background: var(--bb-gold);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+.strip__year {
+  display: none;
+}
+/* A dot's name, with a mouse over it or the keyboard on it. The outer ones open inwards. */
+.strip__name {
+  display: none;
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + 2px);
+  left: 50%;
+  width: max-content;
+  max-width: min(20rem, 55vw);
+  padding: 0.3rem 0.7rem;
+  border-radius: 6px;
+  background: var(--bb-ink);
+  color: var(--bb-white);
+  font-weight: 600;
+  font-size: 0.9rem;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.strip__dots li:nth-child(-n + 3) .strip__name {
+  left: 0;
+  transform: none;
+}
+.strip__dots li:nth-last-child(-n + 3) .strip__name {
+  right: 0;
+  left: auto;
+  transform: none;
+}
+.strip__dot:focus-visible + .strip__name {
+  display: block;
+}
+@media (hover: hover) {
+  .strip__dot:hover + .strip__name {
+    display: block;
+  }
+}
+@media (min-width: 600px) {
+  .strip {
+    --dot-y: 14px;
+  }
+  .strip__dot {
+    padding-top: 25px;
+  }
+  .strip__year {
+    display: block;
+    font-weight: 600;
+    font-size: 0.8rem;
+    line-height: 1.3;
+  }
+}

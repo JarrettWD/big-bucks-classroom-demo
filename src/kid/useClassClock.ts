@@ -7,7 +7,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useLocation, useNavigate, useNavigationType } from 'react-router-dom';
 import { demoRead, openDay, type Shown } from '../demo/demoData';
 import type { Moment } from '../demo/moments';
-import { clockStop, placeFrom, SELL_DAY, START_DAY, type Choice, type Place } from '../demo/plans';
+import { clockStop, placeFrom, SELL_DAY, type Choice, type Place } from '../demo/plans';
 import { snapshotDay } from '../demo/rebuild';
 import type { Step } from './ClockBar';
 import { tourFrom } from '../demo/tour';
@@ -68,8 +68,8 @@ export function useClassClock({ plan, day, choice }: Place): ClassClock {
         setTries((t) => t + 1);
       }
       const to = step(from);
-      // Starting over: the drop is still to come, so the choice is too.
-      if (to === START_DAY) move(to, null);
+      // Back before the drop's choice: it's still to come again.
+      if (to < SELL_DAY) move(to, null);
       else move(clockStop(from, to, chosen), chosen);
     },
     [move, shown, failed],

@@ -8,6 +8,7 @@ import { PLANS } from './plans';
 const all = { market: market(), prices: prices() };
 const find = (id: string) => findMoments({ ...all, history: history(id) });
 const DAYS = {
+  first_funds: 8,
   first_interest: 36,
   first_dividend: 92,
   first_gic: 372,
@@ -27,6 +28,7 @@ describe('the teaching moments', () => {
     for (const p of PLANS) {
       const rows = history(p.hold).activity;
       const kinds = {
+        first_funds: 'fund_buy',
         first_interest: 'interest',
         first_dividend: 'dividend',
         first_gic: 'gic_interest',

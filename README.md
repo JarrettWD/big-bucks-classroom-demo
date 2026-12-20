@@ -33,6 +33,8 @@ all made up. Prices are illustrative, not actual market data. Nothing here is fi
   grades 7 to 9. `docs/wording-changes.md` lists what changed.
 - The class clock's steps are in `src/demo/clock.ts`, and the teaching moments, one list for every
   feature that needs them, in `src/demo/moments.ts`.
+- What the Next button says, the timeline's dots and the day-by-day stretch are in
+  `src/demo/lessonMap.ts`. The printable unit plan's own words are in `src/teacher/unitPlanText.ts`.
 - Students see "Year 3, Month 4, day 12", never a date. All of that is in `src/lib/classTime.ts`,
   and tests fail if a month's name or a calendar year shows anywhere.
 - Fund ids and names are in one place: `src/demo/fundIds.ts`.

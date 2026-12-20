@@ -2,7 +2,7 @@
 // talk over, and the switches. The day and the switches live in the address, along with the plan
 // of whoever came from a student screen, so the way back keeps their place.
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type MouseEvent } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { BadgeIcon } from '../components/Icon';
 import { classRows, spotlight, type ClassRow } from '../demo/classData';
@@ -13,10 +13,12 @@ import {
   dayFromAddress,
   kidPath,
   placeFrom,
+  SELL_DAY,
   settingsFrom,
   START_DAY,
   withSettings,
 } from '../demo/plans';
+import type { MomentId } from '../demo/moments';
 import { classTips, INFLATION_TIP } from '../demo/tips';
 import { dateOf, snapshotDay } from '../demo/rebuild';
 import { ClockBar, type Step } from '../kid/ClockBar';
@@ -27,6 +29,23 @@ import { FIRST_DATE, formatDay } from '../lib/classTime';
 import { formatCents } from '../lib/money';
 import { QUESTIONS } from './questions';
 import './Teacher.css';
+
+const QUESTIONS_AT = {
+  id: (m: MomentId) => `questions-${m}`,
+  /** Brings them into view below the clock, which can stick to the top, and moves the focus there. */
+  open: (e: MouseEvent<HTMLAnchorElement>) => {
+    const at = document.getElementById(e.currentTarget.hash.slice(1));
+    const head = document.querySelector('.kid__head');
+    if (!at || !head) return;
+    e.preventDefault();
+    const stuck = [head, ...head.children]
+      .filter((x) => getComputedStyle(x).position === 'sticky')
+      .map((x) => x.getBoundingClientRect().height);
+    const top = at.getBoundingClientRect().top + window.scrollY - Math.max(0, ...stuck) - 12;
+    window.scrollTo({ top });
+    at.focus({ preventScroll: true });
+  },
+};
 
 export default function Teacher() {
   const { search } = useLocation();
@@ -87,16 +106,27 @@ export default function Teacher() {
   const board = settings.board === true;
   // The student's own clock still can't pass the drop without a choice.
   const place = placeFrom(search);
+  const choice = day < SELL_DAY ? null : (place?.choice ?? null);
   const back = place
-    ? kidPath({ ...place, day: place.choice ? day : clockStop(START_DAY, day, null) })
+    ? kidPath({ ...place, choice, day: clockStop(START_DAY, day, choice) })
     : withSettings('/plans', settings);
 
   return (
     <div className="kid teacher">
       <div className="kid__head">
-        <ClockBar shown={shown} failed={failed} retry={retry} go={go} teacher />
+        <ClockBar
+          shown={shown}
+          failed={failed}
+          retry={retry}
+          go={go}
+          teacher
+          questions={QUESTIONS_AT}
+        />
         <header className="kid__top">
           <h1 className="kid__hi">{DEMO_TEXT.teacherView}</h1>
+          <Link to={`/teacher/plan${search}`} className="kid__switch">
+            {DEMO_TEXT.unitPlan}
+          </Link>
           <Link to={back} className="kid__switch">
             {DEMO_TEXT.teacherBack}
           </Link>
@@ -124,6 +154,8 @@ export default function Teacher() {
             {moments.map((m) => (
               <li
                 key={m.id}
+                id={QUESTIONS_AT.id(m.id)}
+                tabIndex={-1}
                 className={m.day === day ? 'lesson lesson--now' : 'lesson'}
                 aria-current={m.day === day ? 'step' : undefined}
               >

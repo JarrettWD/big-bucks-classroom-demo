@@ -31,17 +31,20 @@ for (const size of SIZES) {
     await expect(page.locator('.plan')).toHaveCount(3);
     await everyText(page, `plans-${size.name}`);
 
-    // The longest words in the clock bar: two-figure months and days, and a moment's name.
+    // The longest words in the clock bar: two-figure months and days, and the longest
+    // moment on the Next button, and every button the drop has.
     for (const [day, words] of [
       [1, 'Year 1 · Month 1 day 1'],
-      [1908, 'The bottom of the Year 6 drop'],
+      [1878, 'Year 6 · Month 2'],
+      [1908, 'Year 6 · Month 3'],
       [3642, 'Year 10 · Month 12'],
       [3654, 'End of Year 10'],
     ] as const) {
       await page.goto(at('', day));
       await expect(page.getByRole('heading', { name: /Total worth/ })).toBeVisible();
       await expect(page.locator('.clock__time')).toContainText(words);
-      await expect(page.getByText(DEMO_TEXT.clockLabel)).toBeVisible();
+      // Whose clock it is, or what just happened.
+      await expect(page.locator('.clock__label')).not.toBeEmpty();
       await expect(page.getByText(DEMO_TEXT.banner)).toBeVisible();
       await everyText(page, `home-day${day}-${size.name}`);
     }
@@ -96,10 +99,20 @@ for (const size of SIZES) {
   test(`the teacher view fits at ${size.name}`, async ({ page }) => {
     test.setTimeout(240_000);
     await page.setViewportSize({ width: size.width, height: size.height });
-    for (const day of [1, 1908, 3654]) {
+    for (const day of [1, 1878, 1908, 3654]) {
       await page.goto(`./teacher?day=${day}`);
       await expect(page.locator('.roster__row')).toHaveCount(25);
       await everyText(page, `teacher-day${day}-${size.name}`);
+    }
+    await page.goto('./teacher/plan');
+    await expect(page.locator('.unit__one')).toHaveCount(9);
+    await everyText(page, `unit-plan-${size.name}`);
+    // The longest dot's name, showing.
+    await page.goto('./teacher?day=1');
+    for (const n of [1, 3, 4, 6, 7, 9]) {
+      await page.locator(`li:nth-child(${n}) > .strip__dot`).focus();
+      await page.keyboard.press('Shift');
+      await everyText(page, `dot-${n}-${size.name}`);
     }
   });
 }

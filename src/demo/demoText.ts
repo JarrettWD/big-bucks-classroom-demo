@@ -56,6 +56,10 @@ export const DEMO_TEXT = {
   changePlan: 'Change plan',
   clockLabel: 'Class clock: your teacher controls time.',
   teacherClock: 'Class clock: you move the whole class.',
+  nextUp: (label: string) => `Next: ${label}`,
+  timeline: 'Timeline: jump to a moment',
+  watchDaily: 'Watch day by day',
+  seeQuestions: 'see its questions',
   dayFailed: "That day couldn't load, so the clock stayed here.",
 
   loading: 'Loading the demo…',
@@ -110,6 +114,19 @@ export const DEMO_TEXT = {
   luckAsk: "Would you make the same choices if you didn't know when the next drop was coming?",
 
   teacherSample: 'Sample class: no real students.',
+  unitPlan: 'Unit plan',
+  unitIntro:
+    'Pace it your way, for example one year per week over a 10-week unit, stopping at each moment for discussion.',
+  unitSample: 'The class, the students and the prices are made up.',
+  unitHowTitle: 'How a lesson works',
+  unitHow:
+    'Open the teacher view and press Next to move the class to the next moment. Students look at what changed on their own screens, then discuss using the questions below. Each moment makes a good 10–20 minute discussion.',
+  unitPrint: 'Print or save as PDF',
+  unitBack: 'Back to the teacher view',
+  unitHappens: 'What happens',
+  unitDiscuss: 'Discuss',
+  unitTag: 'Curriculum',
+  unitDraft: 'Draft curriculum links: not yet checked against the published Alberta curriculum.',
   teacherBack: 'Student screens',
   glance: 'Class at a glance',
   moments: 'Lesson moments',

@@ -27,7 +27,7 @@ for (const [name, id, split] of [
     await expect(page.getByText("You don't own any yet").first()).toBeVisible();
     // All three have an avatar and badges.
     await expect(page.getByRole('link', { name: 'Your badges' })).toBeVisible();
-    await press(page, '+1 week');
+    await press(page, 'Next: Your funds are bought');
     await expect(time(page)).toHaveText('Year 1 · Month 1 day 8');
     await expect(page.locator('main')).not.toContainText('On hold');
     await expect(page.getByText(/^Yours: \$/).first()).toBeVisible();
@@ -68,8 +68,8 @@ test('every clock button, from the keyboard', async ({ page }) => {
   }
   await key('+1 year');
   await expect(time(page)).toHaveText('End of Year 10');
-  // Nothing past the end: the buttons stay, and do nothing.
-  for (const name of ['+1 week', '+1 month', '+1 year']) {
+  // Nothing past the end: these stay, and do nothing.
+  for (const name of ['+1 month', '+1 year']) {
     await expect(page.getByRole('button', { name })).toBeDisabled();
     await key(name);
   }
@@ -77,10 +77,11 @@ test('every clock button, from the keyboard', async ({ page }) => {
   await expect(page).toHaveURL(/day=3654&choice=hold$/);
 });
 
-test('Next moment goes through them all, on the screen you’re on', async ({ page }) => {
+test('Next goes through them all, on the screen you’re on', async ({ page }) => {
   await page.goto('./kid/graphs?plan=balanced&day=1&g=funds');
   for (const [label, day, when] of [
-    ['First interest paid', 36, 'Year 1 · Month 2'],
+    ['Your funds are bought', 8, 'Year 1 · Month 1'],
+    ['First interest', 36, 'Year 1 · Month 2'],
     ['First dividend', 92, 'Year 1 · Month 4'],
     ['First 1-year GIC matures', 372, 'Year 2 · Month 1'],
     ['The Year 4 dip', 1429, 'Year 4 · Month 11'],
@@ -89,24 +90,24 @@ test('Next moment goes through them all, on the screen you’re on', async ({ pa
     ['The Year 8 slide', 2906, 'Year 8 · Month 12'],
     ['End of Year 10', 3654, 'End of Year 10'],
   ] as const) {
-    await press(page, `Next moment: ${label}`);
     if (day === 1908) {
       // The drop's choice comes first.
+      await press(page, 'Next: Hold or sell?');
       await page.getByRole('button', { name: DEMO_TEXT.hold, exact: true }).click();
-      await press(page, `Next moment: ${label}`);
     }
+    await press(page, `Next: ${label}`);
     await expect(time(page)).toContainText(when);
-    await expect(time(page)).toContainText(label);
+    await expect(page.locator('.clock__just')).toBeVisible();
     await expect(page).toHaveURL(
       new RegExp(`/graphs\\?plan=balanced&day=${day}&g=funds(&choice=hold)?$`),
     );
   }
-  await expect(page.getByRole('button', { name: /Next moment/ })).toBeDisabled();
+  await expect(page.getByRole('button', { name: /^Next:/ })).toHaveCount(0);
 });
 
 test('a plan with no GICs skips the GIC moment', async ({ page }) => {
   await page.goto('./kid?plan=funds&day=92');
-  await expect(page.getByRole('button', { name: 'Next moment: The Year 4 dip' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Next: The Year 4 dip' })).toBeVisible();
 });
 
 test('a refresh keeps the place, and links keep the plan and day', async ({ page }) => {
@@ -195,7 +196,7 @@ test('no flicker: the old figures stay until the new ones are here', async ({ pa
     await new Promise((r) => setTimeout(r, 400));
     await route.continue();
   });
-  for (const label of ['+1 week', '+1 week', '+1 year', '+1 year']) {
+  for (const label of ['+1 month', '+1 month', '+1 year', '+1 year']) {
     const was = await time(page).innerText();
     await press(page, label);
     await expect(time(page)).not.toHaveText(was, { useInnerText: true });
@@ -207,7 +208,7 @@ test.describe('with reduced motion', () => {
   test('there is no Play, and the steps still work', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('./kid?plan=balanced&day=1');
-    await press(page, '+1 week');
+    await press(page, 'Next: Your funds are bought');
     await expect(time(page)).toContainText('day 8');
     await expect(page.getByRole('button', { name: /Play|Pause/ })).toHaveCount(0);
   });
@@ -256,7 +257,7 @@ for (const screen of ['kid?plan=balanced&day=1', 'teacher?day=1'])
     });
     await page.goto(`./${screen}`);
     await expect(time(page)).toContainText('Year 1 · Month 1');
-    await rapid(page, '+1 week', 5);
+    await rapid(page, 'Next:', 2);
     await expect(page).toHaveURL(/day=36\b/);
     await expect(time(page)).toContainText('Year 1 · Month 2 day 5');
     // Different buttons, pressed as fast as a person could.

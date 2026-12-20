@@ -19,7 +19,6 @@ import {
   fromOldLink,
   kidPath,
   placeFrom,
-  SELL_DAY,
   settingsFrom,
   START_DAY,
   withSettings,
@@ -132,7 +131,7 @@ function Frame({ place }: { place: Place }) {
             retry={clock.retry}
             go={clock.go}
             // The address knows the choice first, so a quick press right after it counts.
-            waiting={day === SELL_DAY && choice === null && place.choice === null}
+            undecided={choice === null && place.choice === null}
           />
           <header className="kid__top">
             <span className="kid__hi">{DEMO_TEXT.yourMoney(plan.name)}</span>

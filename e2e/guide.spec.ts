@@ -103,7 +103,7 @@ test('a refresh stays on the step; Back, the browser’s Back, and skipping', as
   await press(page, TOUR_TEXT.skip);
   await expect(bubble(page)).toHaveCount(0);
   await expect(page).not.toHaveURL(/tour=/);
-  await clock(page, '+1 week');
+  await clock(page, 'Next: Your funds are bought');
   await expect(page.locator('.clock__time')).toContainText('day 8');
   // And from the menu, once more.
   await page.getByRole('button', { name: DEMO_TEXT.menu }).click();
@@ -226,7 +226,7 @@ test('the teacher turns tips off, and sees which ones the class has had', async 
   await expect(page.getByRole('heading', { name: /Total worth/ })).toBeVisible();
   await expect(tip(page)).toHaveCount(0);
   await expect(page.getByRole('link', { name: DEMO_TEXT.tipsSoFar })).toHaveCount(0);
-  await clock(page, '+1 week');
+  await clock(page, '+1 month');
   await expect(page).toHaveURL(/tips=off/);
 });
 

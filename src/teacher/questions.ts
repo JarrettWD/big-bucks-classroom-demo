@@ -3,6 +3,10 @@
 import type { MomentId } from '../demo/moments';
 
 export const QUESTIONS: Record<MomentId, string[]> = {
+  first_funds: [
+    'You own a small piece of many companies now. What could make the price go up or down?',
+    'Why might someone split their money between more than one fund?',
+  ],
   first_interest: [
     'Why does the bank pay you to keep money there?',
     'The first payment is small. What could make it grow?',
@@ -27,7 +31,7 @@ export const QUESTIONS: Record<MomentId, string[]> = {
   ],
   year6_bottom: [
     'Could anyone know this was the lowest day?',
-    'Four students sold. What might they have been thinking?',
+    'In this sample class, four students sold. What might they have been thinking?',
     'If you sold, how would you decide when to buy back?',
   ],
   year8_slide: [

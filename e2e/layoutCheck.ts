@@ -65,7 +65,8 @@ export async function layoutProblems(page: Page): Promise<Problem[]> {
       ['.kid__top', '.kid__hi', '.kid__switch'],
       ['.clock', '.clock__now', '.clock__btns'],
       ['.clock__time', '.clock__month', '.clock__day'],
-      ['.clock__time', '.clock__day', '.clock__moment'],
+      ['.clock', '.clock__now', '.strip'],
+      ['.clock', '.clock__btns', '.strip'],
       ['.plan', '.plan__name', '.plan__split'],
       ['.roster__row', '.roster__name', '.roster__total'],
       ['.roster__row', '.roster__mix', '.roster__more'],
@@ -122,7 +123,7 @@ export async function layoutProblems(page: Page): Promise<Problem[]> {
     );
 
     // Buttons in a row keep clear of each other, and so do the plan cards.
-    for (const row of ['.clock__btn', '.plan']) {
+    for (const row of ['.clock__btn', '.strip__dot', '.plan']) {
       const all = [...document.querySelectorAll(row)].filter(visible);
       all.forEach((a, i) =>
         all.slice(i + 1).forEach((b) => {
@@ -140,7 +141,9 @@ export async function layoutProblems(page: Page): Promise<Problem[]> {
     for (const el of document.querySelectorAll(targets)) {
       if (!visible(el)) continue;
       const r = el.getBoundingClientRect();
-      if (r.height < 43.5 || r.width < 43.5)
+      // Nine dots share the smallest phone's width: 40 px each there, and as tall as anything else.
+      const wide = vw < 400 && el.matches('.strip__dot') ? 39.5 : 43.5;
+      if (r.height < 43.5 || r.width < wide)
         problems.push({
           what: `too small to tap (${Math.round(r.width)}×${Math.round(r.height)})`,
           where: label(el),
