@@ -17,7 +17,8 @@ const parts = (p: Plan) =>
   ].filter((x) => x.dollars > 0);
 
 export default function PlanPicker() {
-  const { search } = useLocation();
+  const { search, state } = useLocation();
+  const again = (state as { again?: boolean } | null)?.again === true;
   const settings = settingsFrom(search);
   const { quiz } = settings;
   const suggested = quiz ? suggest(quiz) : null;
@@ -27,6 +28,7 @@ export default function PlanPicker() {
         <h1 id="h-pick" className="welcome__sub">
           {DEMO_TEXT.pickHeading}
         </h1>
+        {again && <p className="welcome__again">{DEMO_TEXT.pickAgain}</p>}
         <p className="welcome__note">{DEMO_TEXT.pickNote}</p>
         <ul className="welcome__plans">
           {PLANS.map((p) => (

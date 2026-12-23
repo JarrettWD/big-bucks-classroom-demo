@@ -12,6 +12,7 @@ const SCREENS: Record<string, string> = {
   'home at a tip': '/kid?plan=balanced&day=372&board=on',
   'home at the drop': '/kid?plan=funds&day=1907',
   'home after selling': '/kid?plan=balanced&day=1907&choice=sell',
+  'home after holding': '/kid?plan=balanced&day=1907&choice=hold',
   'home at the end': '/kid?plan=saver&day=3654&choice=hold&board=on&pic=animal',
   graphs: '/kid/graphs?plan=balanced&day=1908',
   'graphs: mix': '/kid/graphs?plan=balanced&day=1908&g=mix',

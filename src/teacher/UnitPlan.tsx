@@ -64,7 +64,7 @@ export default function UnitPlan() {
         <h2 id="h-how">{DEMO_TEXT.unitHowTitle}</h2>
         <p>{DEMO_TEXT.unitHow}</p>
       </section>
-      <ol className="unit__list">
+      <ol className="unit__list" data-tour="unit-plan">
         {moments.map((m) => (
           <li key={m.id} className="unit__one">
             <h2>{whenAndWhat(m)}</h2>

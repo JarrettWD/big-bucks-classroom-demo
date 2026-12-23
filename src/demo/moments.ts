@@ -3,6 +3,7 @@
 // neutral: what happened and when in the class, nothing about the world outside.
 
 import { FIRST_DATE } from '../lib/classTime';
+import { SELL_DAY } from './plans';
 import { numberOf, type HistoryFile, type MarketFile, type PricesFile } from './rebuild';
 
 export interface MomentData {
@@ -60,6 +61,14 @@ const firstLine = ({ history }: MomentData, kind: string): number | undefined =>
   const days = history.activity.filter(([, , row]) => row.kind === kind).map(([from]) => from);
   return days.length ? Math.min(...days) : undefined;
 };
+
+/** When somebody who sold in the drop buys funds again; null if they never do. */
+export function buyBackDay(history: HistoryFile): number | null {
+  const days = history.activity
+    .filter(([from, , row]) => row.kind === 'fund_buy' && from > SELL_DAY)
+    .map(([, , row]) => numberOf(FIRST_DATE, String(row.on_day)));
+  return days.length ? Math.min(...days) : null;
+}
 
 /** Every moment, and how to find its day. No day (a plan with no GICs): that plan skips it. */
 export const MOMENTS: (Omit<Moment, 'day'> & { find: (d: MomentData) => number | undefined })[] = [

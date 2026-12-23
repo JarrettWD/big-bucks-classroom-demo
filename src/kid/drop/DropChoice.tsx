@@ -1,8 +1,9 @@
 // The Year 6 drop: hold, or sell everything. The clock waits here until one is chosen. Selling
 // brings up Big Bucks' "Why did you sell?" (not saved).
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, type RefObject } from 'react';
 import { DEMO_TEXT } from '../../demo/demoText';
+import { monthOf } from '../../demo/lessonMap';
 import { SELL_DAY, type Choice } from '../../demo/plans';
 import { recall } from '../../demo/quiz';
 import { Reflection } from '../learn/Reflection';
@@ -16,12 +17,29 @@ export function DropChoice({
   choice,
   quiz,
   choose,
+  justChoseRef,
+  buyBack,
+  onward,
 }: {
   day: number;
   choice: Choice | null;
   quiz?: string;
   choose: (choice: Choice) => void;
+  /** The choice was made just now, on this screen. */
+  justChoseRef: RefObject<boolean>;
+  /** The day somebody who sold buys funds again. */
+  buyBack: number | null;
+  /** Moves the clock to the next moment. */
+  onward: () => void;
 }) {
+  const said = useRef<HTMLParagraphElement>(null);
+  useEffect(() => {
+    if (choice === null || !justChoseRef.current) return;
+    justChoseRef.current = false;
+    // Back to the top: there a phone shows both this and the clock's Next.
+    window.scrollTo({ top: 0 });
+    said.current?.focus({ preventScroll: true });
+  }, [choice, justChoseRef]);
   const asking = choice === null && day === SELL_DAY;
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
@@ -50,9 +68,14 @@ export function DropChoice({
   return (
     <div className="drop__after">
       {day === SELL_DAY && (
-        <p className="drop__said" role="status">
-          {choice === 'sell' ? DEMO_TEXT.sold : DEMO_TEXT.held}
-        </p>
+        <div className="drop__said" data-tour="drop-said">
+          <p ref={said} tabIndex={-1}>
+            {choice === 'sell' ? DEMO_TEXT.sold(buyBack && monthOf(buyBack)) : DEMO_TEXT.held}
+          </p>
+          <button type="button" className="btn" onClick={onward}>
+            {DEMO_TEXT.onward} <span aria-hidden="true">›</span>
+          </button>
+        </div>
       )}
       {choice === 'sell' && <Reflection />}
     </div>

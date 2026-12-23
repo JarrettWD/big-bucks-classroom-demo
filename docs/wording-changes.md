@@ -168,3 +168,23 @@ neither Federal Reserve History nor Reuters says the index took until 2013 to re
 - After the reveal, the 2022 tip says "In 2022, prices in Canada rose 6.8%, the most in 40 years.
   Canada aims for around 2% a year."
 - Where the plan's source was "Big Bucks engine", the tip says "How this demo works".
+
+## Milestone 6.1: after a play-through
+
+| Old | New |
+| --- | --- |
+| You held. Move the class clock to see what happens next. | You held. Press Continue to see what happens next. |
+| You sold. Your funds sell at the next market close. Move the class clock to see what happens next. | You sold. In this demo, you'll buy your funds back in Year 7, Month 3. In the full version, you'd choose when. |
+| Change plan | Start over with a different plan |
+| (new, on the plan picker after that link) | Choosing a plan starts the 10 years over, from Year 1. |
+| Year 1 was really 2015. | The ups and downs you just lived through followed real market history from 2015 to 2024. (and the three moments; see `reveal.json`) |
+
+"Tell me more" now follows the table in [logo-and-tips-for-6.1.md](logo-and-tips-for-6.1.md), except:
+
+- **Risk:** the Year 6 drop is "36% to 37%", from the data, not "about 35%". (The three funds were down 34%
+  on the day students choose, and 36% to 37% the day after, at the lowest.)
+- **Risk and rate change:** these tips can show before Year 6 and at the start of Year 8's rises, so they say
+  "funds fall" and "the rate rises", not "fell" and "rose".
+- **Big drop:** Japan's "1989 high" is "its old high". Real years wait for the reveal.
+- **Big drop, risk, inflation and both reveal tips:** sentences that only repeated the short line above them
+  were left out.

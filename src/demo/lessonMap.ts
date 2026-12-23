@@ -25,7 +25,7 @@ export function nextLabel(moments: Moment[], day: number, undecided: boolean): s
 }
 
 /** "Year 1, Month 4". */
-const monthOf = (day: number) => formatMonth(dateOf(FIRST_DATE, day));
+export const monthOf = (day: number) => formatMonth(dateOf(FIRST_DATE, day));
 
 /** "Year 1, Month 4: First dividend". */
 export const whenAndWhat = (m: Moment): string =>

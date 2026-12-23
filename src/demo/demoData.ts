@@ -22,7 +22,7 @@ import {
   type HomeFile,
   type SummaryFile,
 } from './classData';
-import { findMoments, type Moment } from './moments';
+import { buyBackDay, findMoments, type Moment } from './moments';
 import { PLANS, studentFor, type Choice, type Place } from './plans';
 import {
   bigMarketDays,
@@ -107,6 +107,13 @@ const ADDED: Record<string, (args: Args) => Promise<unknown>> = {
       file<HistoryFile>(`students/${encodeURIComponent(String(args.p_account_id))}/history.json`),
     ]);
     return findMoments({ market, prices, history });
+  },
+  /** The day the plan that sold in the drop buys its funds back. */
+  buy_back: async (args) => {
+    const history = await file<HistoryFile>(
+      `students/${encodeURIComponent(String(args.p_account_id))}/history.json`,
+    );
+    return buyBackDay(history);
   },
   /** A fund's big market days in a range, each with how far it moved that day. */
   big_market_days: async (args) => {
@@ -251,6 +258,8 @@ export async function openClass(asked: number): Promise<ClassView> {
 
 export interface Reveal {
   years: { year: number; real_year: number }[];
+  /** What really happened in those years. */
+  story: string;
   /** Tips that name real years, so they wait for the reveal. */
   tips: Tip[];
 }

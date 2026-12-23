@@ -78,6 +78,9 @@ export async function layoutProblems(page: Page): Promise<Problem[]> {
       ['.lesson__top', '.lesson__name', '.btn'],
       ['.vs', '.vs__rows', '.vs__chart'],
       ['.demo-bar', '.demo-banner', '.demo-menu'],
+      ['.demo-banner', '.small-logo', '.demo-banner__long'],
+      ['.demo-banner', '.small-logo', '.demo-banner__short'],
+      ['.drop__said', 'p', '.btn'],
       ['.tip__top', '.tip__title', '.tip__close'],
     ];
     const overlap = (a: DOMRect, b: DOMRect) =>

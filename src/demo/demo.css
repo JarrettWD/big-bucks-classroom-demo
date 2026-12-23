@@ -61,6 +61,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  gap: 0.35rem 1rem;
   min-height: 44px;
   padding: 0.35rem 1rem;
   background: var(--bb-gold);
@@ -70,15 +71,29 @@
   text-align: center;
   text-decoration: none;
 }
+.small-logo {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.small-logo svg {
+  display: block;
+  height: min(2.1rem, 9vw);
+}
 .demo-banner__short {
   display: none;
 }
 /* A phone: one short line. */
 @media (max-width: 599px) {
   .demo-banner {
+    gap: 0.5rem;
     padding: 0 0.25rem 0 0.75rem;
     justify-content: start;
     text-align: left;
+  }
+  .small-logo__name {
+    display: none !important;
   }
   .demo-banner__long {
     display: none;
@@ -124,9 +139,10 @@
   font-size: min(1.8rem, 9vw);
   color: var(--bb-purple);
 }
-.brand {
-  font-family: var(--bb-font-brand);
-  font-weight: 600;
+.welcome__logo {
+  display: block;
+  width: min(21rem, 100%);
+  margin-top: 0.5rem;
 }
 .welcome__sub {
   margin: 0;
@@ -136,6 +152,12 @@
 }
 .welcome__body {
   font-size: 1.1rem;
+}
+.welcome__again {
+  padding: 0.75rem 1rem;
+  border-radius: 10px;
+  background: var(--bb-purple-tint);
+  font-weight: 600;
 }
 .welcome__plans {
   display: grid;

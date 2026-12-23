@@ -10,9 +10,8 @@
   color: var(--bb-white);
   text-align: center;
 }
-.offline img {
-  border-radius: 22%;
-  opacity: 0.9;
+.offline__logo {
+  width: min(20rem, 80vw);
 }
 .offline h1 {
   margin: 0;

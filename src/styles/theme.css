@@ -21,8 +21,6 @@
   --opt-gic: #a82250;
   --opt-gic-text: #a82250;
   --bb-font-heading: 'Figtree', system-ui, sans-serif;
-  /* The Big Bucks name only. */
-  --bb-font-brand: 'Fredoka', system-ui, sans-serif;
   /* The edge around cards. */
   --bb-line: #e3ddf6;
   /* The space around things: no wider than this with very large text, so the words have the room. */

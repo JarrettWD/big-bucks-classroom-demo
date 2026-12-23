@@ -24,13 +24,14 @@ export const TOUR = {
   'teacher-clock': '/teacher?day=1908',
   'teacher-class': '/teacher?day=1908',
   'teacher-moments': '/teacher?day=1908',
+  'unit-plan': '/teacher/plan',
   'coming-soon': '/next',
 } as const;
 
 export interface Step {
   /** Its name in the address. Steps 7 and 9 have two parts. */
   id: string;
-  /** The "3" of "Step 3 of 10". */
+  /** The "3" of "Step 3 of 11". */
   n: number;
   title: string;
   words: string;
@@ -78,7 +79,7 @@ export const STEPS: Step[] = [
     n: 4,
     title: 'The plan picker',
     words:
-      'In this demo, students pick one of three ready-made plans. In the full version, they choose any split they like.',
+      'In this demo, students pick one of three ready-made plans. In the full version, students can move their money any time, and choose any split they like.',
     tag: 'Grade 8: saving, investing and risk',
     at: '/plans?quiz=111',
     anchor: 'plan-picker',
@@ -155,6 +156,15 @@ export const STEPS: Step[] = [
   {
     id: '10',
     n: 10,
+    title: 'Plan your unit',
+    words: 'Every moment, its discussion questions and curriculum link, ready to print.',
+    tag: 'Supports the grade 8 outcomes',
+    at: '/teacher/plan?plan=balanced&day=1908&choice=hold&quiz=111',
+    anchor: 'unit-plan',
+  },
+  {
+    id: '11',
+    n: 11,
     title: 'Coming soon',
     words:
       'These are the topics we could build next. Which would help your class most? Tap one to tell us.',

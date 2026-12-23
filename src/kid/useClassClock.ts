@@ -14,7 +14,7 @@ import { tourFrom } from '../demo/tour';
 
 export interface ClassClock {
   /** null until the first day has loaded. */
-  shown: (Shown & { moments: Moment[] }) | null;
+  shown: (Shown & { moments: Moment[]; buyBack: number | null }) | null;
   /** The day asked for couldn't be loaded. */
   failed: boolean;
   retry: () => void;
@@ -79,13 +79,17 @@ export function useClassClock({ plan, day, choice }: Place): ClassClock {
   useEffect(() => {
     let live = true;
     const place = { plan, choice: chosen };
+    const sold = { p_account_id: plan.sell };
     void (async () => {
       try {
         const next = await openDay({ ...place, day: wanted });
         const moments = await demoRead<Moment[]>('teaching_moments', { p_account_id: plan.hold });
         if (!moments.data) throw new Error(moments.error?.message);
+        // Only somebody who sold is told when they buy back.
+        const back = chosen === 'sell' ? await demoRead<number>('buy_back', sold) : null;
+        if (back?.error) throw new Error(back.error.message);
         if (!live) return;
-        setShown({ ...next, moments: moments.data });
+        setShown({ ...next, moments: moments.data, buyBack: back?.data ?? null });
         setFailed(false);
         // The next year, ready early. If it fails, it's asked for again when the clock gets there.
         await openDay({ ...place, day: next.day + 366 }).catch(() => undefined);

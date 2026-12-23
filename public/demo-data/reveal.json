@@ -1,16 +1,47 @@
 {
   "years": [
-    { "year": 1, "real_year": 2015 },
-    { "year": 2, "real_year": 2016 },
-    { "year": 3, "real_year": 2017 },
-    { "year": 4, "real_year": 2018 },
-    { "year": 5, "real_year": 2019 },
-    { "year": 6, "real_year": 2020 },
-    { "year": 7, "real_year": 2021 },
-    { "year": 8, "real_year": 2022 },
-    { "year": 9, "real_year": 2023 },
-    { "year": 10, "real_year": 2024 }
+    {
+      "year": 1,
+      "real_year": 2015
+    },
+    {
+      "year": 2,
+      "real_year": 2016
+    },
+    {
+      "year": 3,
+      "real_year": 2017
+    },
+    {
+      "year": 4,
+      "real_year": 2018
+    },
+    {
+      "year": 5,
+      "real_year": 2019
+    },
+    {
+      "year": 6,
+      "real_year": 2020
+    },
+    {
+      "year": 7,
+      "real_year": 2021
+    },
+    {
+      "year": 8,
+      "real_year": 2022
+    },
+    {
+      "year": 9,
+      "real_year": 2023
+    },
+    {
+      "year": 10,
+      "real_year": 2024
+    }
   ],
+  "story": "The ups and downs you just lived through followed real market history from 2015 to 2024. The Year 4 dip was the late-2018 sell-off. The Year 6 drop was the 2020 pandemic crash. The Year 8 slide was 2022, when inflation and interest rates jumped.",
   "tips": [
     {
       "id": "history",
@@ -29,7 +60,8 @@
           "name": "Reuters, on Investing.com",
           "url": "https://www.investing.com/news/stock-market-news/say-goodbye-to-the-shortest-bear-market-in-sp-500-history-2270085"
         }
-      ]
+      ],
+      "more": "The 2020 fall was about a third, in weeks. Same kind of drop, very different recoveries."
     },
     {
       "id": "prices",
@@ -40,7 +72,8 @@
           "name": "Statistics Canada",
           "url": "https://www150.statcan.gc.ca/n1/daily-quotidien/230117/dq230117b-eng.htm"
         }
-      ]
+      ],
+      "more": "The last higher year was 1982, at 10.9%. That burst of inflation is why the Year 8 savings rate jumped."
     }
   ]
 }

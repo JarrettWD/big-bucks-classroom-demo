@@ -55,7 +55,9 @@ export const DEMO_TEXT = {
     'In this demo you choose a ready-made plan. In the full version, students choose any split they like.',
 
   yourMoney: (plan: string) => `Your money, ${plan} plan`,
-  changePlan: 'Change plan',
+  changePlan: 'Start over with a different plan',
+  /** On the picker, for somebody who came from that link. */
+  pickAgain: 'Choosing a plan starts the 10 years over, from Year 1.',
   clockLabel:
     "In this demo, each screen has its own clock. In the full version, your teacher's clock moves the whole class.",
   teacherClock:
@@ -80,8 +82,11 @@ export const DEMO_TEXT = {
   dropWaiting: 'Choose hold or sell to keep going.',
   hold: 'Hold',
   sell: 'Sell everything',
-  held: 'You held. Move the class clock to see what happens next.',
-  sold: 'You sold. Your funds sell at the next market close. Move the class clock to see what happens next.',
+  held: 'You held. Press Continue to see what happens next.',
+  /** When they buy back comes from the data: "Year 7, Month 3". */
+  sold: (when: string | null | 0) =>
+    `You sold.${when ? ` In this demo, you'll buy your funds back in ${when}.` : ''} In the full version, you'd choose when.`,
+  onward: 'Continue',
 
   pathsTitle: 'Two paths from the drop',
   pathsNote: 'The path that sold bought funds again a year later, in Year 7, Month 3.',
@@ -106,7 +111,6 @@ export const DEMO_TEXT = {
 
   seeReveal: 'See the reveal',
   revealTitle: 'The reveal',
-  revealYear: (real: number) => `Year 1 was really ${real}.`,
   revealShape: 'You just lived through 10 years shaped like real market history.',
   revealPrices: 'Prices in this demo are illustrative.',
   resultTitle: 'Your result',

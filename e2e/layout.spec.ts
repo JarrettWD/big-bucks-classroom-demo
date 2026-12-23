@@ -2,9 +2,14 @@
 // desktop, with normal and large text, in the normal font and a wide one. Nothing may spill
 // sideways, be cut off or overlap, every button is at least 44 px, and no calendar month or year
 // shows. Full-page screenshots go to test-results/layout/.
+import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 import { DEMO_TEXT } from '../src/demo/demoText.ts';
+import type { DayTip } from '../src/demo/tips.ts';
 import { check, SIZES, textFor } from './layoutCheck';
+
+const DAY_TIPS = (JSON.parse(readFileSync('src/demo/tips.json', 'utf8')) as { tips: DayTip[] })
+  .tips;
 
 const at = (screen: string, day: number, plan = 'balanced') =>
   `./kid${screen}?plan=${plan}&day=${day}`;
@@ -87,6 +92,12 @@ for (const size of SIZES) {
     await page.goto(at('', 1907) + '&choice=sell');
     await expect(page.getByRole('heading', { name: /Why did you sell/ })).toBeVisible();
     await everyText(page, `sold-${size.name}`);
+    await page.goto(at('', 1907) + '&choice=hold');
+    await expect(page.getByText(DEMO_TEXT.held)).toBeVisible();
+    await everyText(page, `held-${size.name}`);
+    await page.getByRole('link', { name: DEMO_TEXT.changePlan }).click();
+    await expect(page.getByText(DEMO_TEXT.pickAgain)).toBeVisible();
+    await everyText(page, `start-over-${size.name}`);
     await page.goto(at('', 3654, 'funds') + '&choice=hold&board=on');
     await expect(page.getByRole('heading', { name: DEMO_TEXT.pathsTitle })).toBeVisible();
     await page.getByText(DEMO_TEXT.boardHow).click();
@@ -141,6 +152,20 @@ for (const size of SIZES)
     await page.getByRole('button', { name: DEMO_TEXT.menu }).click();
     await expect(page.getByRole('link', { name: DEMO_TEXT.startAgain })).toBeVisible();
     await everyText(page, `coming-soon-${size.name}`);
+  });
+
+for (const size of SIZES)
+  test(`every tip, told in full, fits at ${size.name}`, async ({ page }) => {
+    test.setTimeout(240_000);
+    await page.setViewportSize({ width: size.width, height: size.height });
+    for (const t of DAY_TIPS) {
+      await page.goto(at('', t.day) + (t.day >= 1907 ? '&choice=hold' : ''));
+      const tip = page.locator('.tip');
+      await tip.getByRole('button', { name: DEMO_TEXT.tipMore }).click();
+      await expect(tip).toContainText(t.tip);
+      await expect(tip).toContainText(t.more!);
+      await everyText(page, `tip-${t.id}-${size.name}`);
+    }
   });
 
 test('the banner opens the welcome screen', async ({ page }) => {

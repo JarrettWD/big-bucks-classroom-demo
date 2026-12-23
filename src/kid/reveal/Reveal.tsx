@@ -81,8 +81,8 @@ export default function Reveal() {
         <h1 id="h-reveal" className="hero__label">
           {DEMO_TEXT.revealTitle}
         </h1>
-        <p className="reveal__year">{DEMO_TEXT.revealYear(reveal.years[0].real_year)}</p>
         <p className="reveal__shape">{DEMO_TEXT.revealShape}</p>
+        <p className="reveal__story">{reveal.story}</p>
         <p className="reveal__small">{DEMO_TEXT.revealPrices}</p>
       </section>
 

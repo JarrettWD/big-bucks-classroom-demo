@@ -1,6 +1,7 @@
 // "You're offline": shown instead of the app whenever there's no connection.
 
 import { useSyncExternalStore } from 'react';
+import { Logo } from './Logo';
 import './Offline.css';
 
 function subscribe(cb: () => void) {
@@ -24,12 +25,7 @@ export function useOnline(): boolean {
 export function OfflineScreen() {
   return (
     <main className="offline">
-      <img
-        src={`${import.meta.env.BASE_URL}icons/big-bucks-icon.svg`}
-        alt=""
-        width={96}
-        height={96}
-      />
+      <Logo on="purple" className="offline__logo" />
       <h1>You're offline</h1>
       <p>
         Big Bucks Classroom needs an internet connection. Your screen will return when you're back

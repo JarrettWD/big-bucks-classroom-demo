@@ -16,13 +16,13 @@
 .reveal .hero p {
   margin-top: 0.4rem;
 }
-.reveal__year {
+.reveal__shape {
   font-family: var(--bb-font-heading);
   font-weight: 700;
-  font-size: 2rem;
+  font-size: 1.5rem;
 }
-.reveal__shape {
-  font-size: 1.2rem;
+.reveal__story {
+  font-size: 1.15rem;
 }
 .reveal__lesson,
 .reveal__ask {

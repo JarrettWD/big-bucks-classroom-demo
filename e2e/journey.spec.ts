@@ -34,7 +34,8 @@ for (const [name, id, split] of [
     // Nobody's name is on any screen.
     expect(await page.locator('body').innerText()).not.toMatch(/Jordan|Priya|Sam\b|Maya|Leo|Aiden/);
     // And back to the picker.
-    await page.getByRole('link', { name: 'Change plan' }).click();
+    await page.getByRole('link', { name: DEMO_TEXT.changePlan }).click();
+    await expect(page.getByText(DEMO_TEXT.pickAgain)).toBeVisible();
     await expect(page.getByRole('heading', { name: DEMO_TEXT.pickHeading })).toBeVisible();
   });
 

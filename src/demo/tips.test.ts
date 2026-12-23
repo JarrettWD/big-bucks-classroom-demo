@@ -1,6 +1,6 @@
 // The tips: on the right days, one at a time, and never too often.
 import { describe, expect, it } from 'vitest';
-import { market, history, readData } from '../test/data';
+import { market, history, prices, readData } from '../test/data';
 import { PLANS, SELL_DAY } from './plans';
 import { classTips, DAY_TIPS, INFLATION_TIP, STAYS, tipNow, tipsSoFar } from './tips';
 
@@ -82,6 +82,48 @@ describe('the tips', () => {
     const { tips } = readData<{ tips: { tip: string }[] }>('reveal.json');
     expect(tips).toHaveLength(2);
     for (const t of tips) expect(words(t)).toMatch(/\b20\d\d\b/);
+  });
+  it('the figures about this demo match its data', () => {
+    const more = (id: string) => DAY_TIPS.find((t) => t.id === id)!.more!;
+    // Year 6: each fund's fall from its high to its lowest close.
+    const falls = Object.values(prices().funds).map(({ days, closes }) => {
+      const upTo = closes.slice(0, days.indexOf(1908) + 1);
+      return Math.round((1 - upTo.at(-1)! / Math.max(...upTo)) * 100);
+    });
+    expect([Math.min(...falls), Math.max(...falls)]).toEqual([36, 37]);
+    expect(more('fund_risk')).toContain('funds fall 36% to 37% in a few weeks');
+    // Year 8: savings from 0.25% to 3.5%.
+    const rates = market().reads.current_rates as [number, { vehicle: string; rate: number }[]][];
+    const savings = (day: number) =>
+      rates
+        .filter(([from]) => from <= day)
+        .at(-1)![1]
+        .find((r) => r.vehicle === 'savings')!.rate;
+    expect([savings(1), savings(2557), savings(2922)]).toEqual([0.5, 0.25, 3.5]);
+    expect(more('rates_rise')).toContain(
+      'In Year 8 of this demo, the savings rate rises from 0.25% to 3.5%.',
+    );
+    // Big Companies pays 1.8% a year, in four parts.
+    const paid = history('s01').activity.filter(
+      ([, , r]) => r.kind === 'dividend' && r.fund_id === 'big',
+    );
+    for (const [, , r] of paid) {
+      expect(r.note).toContain('× 1.8% ÷ 4');
+      expect(['01', '04', '07', '10']).toContain(String(r.on_day).slice(5, 7));
+    }
+    expect(more('dividend')).toContain(
+      'at 1.8% a year earns about $9 a year, about $2.25 each time',
+    );
+    expect(500 * 0.018).toBeCloseTo(9);
+    expect((300 * 100 * 0.005) / 365).toBeCloseTo(0.4, 1);
+    expect(1.02 ** 10 * 100).toBeCloseTo(122, 0);
+  });
+  it('“Tell me more” adds to the short line, and never repeats a sentence of it', () => {
+    const { tips } = readData<{ tips: { tip: string; more?: string }[] }>('reveal.json');
+    for (const t of [...DAY_TIPS, INFLATION_TIP, ...tips]) {
+      expect(t.more).toBeTruthy();
+      for (const s of t.tip.split(/(?<=\.) /)) expect(t.more).not.toContain(s);
+    }
   });
   it('the compound interest and Rule of 72 figures are right', () => {
     expect(Math.round(1000 * 1.05 ** 10)).toBe(1629);

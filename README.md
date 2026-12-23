@@ -37,6 +37,9 @@ all made up. Prices are illustrative, not actual market data. Nothing here is fi
   grades 7 to 9. `docs/wording-changes.md` lists what changed.
 - The class clock's steps are in `src/demo/clock.ts`, and the teaching moments, one list for every
   feature that needs them, in `src/demo/moments.ts`.
+- The logo is drawn in `src/components/Logo.tsx` (its shapes are in `logoPaths.ts`), so it needs no font.
+  The app and browser-tab icons are in `public/icons/`, and the design notes, with the sponsor version
+  for later, in `docs/logo-and-tips-for-6.1.md`.
 - What the Next button says, the timeline's dots and the day-by-day stretch are in
   `src/demo/lessonMap.ts`. The printable unit plan's own words are in `src/teacher/unitPlanText.ts`.
 - Students see "Year 3, Month 4, day 12", never a date. All of that is in `src/lib/classTime.ts`,
@@ -67,7 +70,8 @@ Actions → Deploy to GitHub Pages → Run workflow.
 
 ## Credits
 
-- Icons: Lucide (ISC, some from Feather, MIT). Fonts: Figtree and Fredoka (OFL 1.1). The licences are in
+- Icons: Lucide (ISC, some from Feather, MIT). Font: Figtree (OFL 1.1). The logo's letters are
+  drawn from Fredoka (OFL 1.1). The licences are in
   `public/licences/`.
 - Animal pictures: see `public/avatars/ATTRIBUTION.md`.
 

@@ -100,7 +100,7 @@ test('Play stops at the drop, and the choice holds on every screen and on Back',
   await page.getByRole('link', { name: 'Graphs', exact: true }).click();
   await page.getByRole('button', { name: DEMO_TEXT.sell }).click();
   await expect(page).toHaveURL(/graphs.*choice=sell/);
-  await expect(page.getByText(DEMO_TEXT.sold)).toBeVisible();
+  await expect(page.getByText(DEMO_TEXT.sold('Year 7, Month 3'))).toBeVisible();
   // Stopped, not paused: it doesn't set off again by itself.
   await page.clock.runFor(5000);
   await expect(time(page)).toContainText('day 21');
@@ -126,8 +126,8 @@ test('the reveal: only at the end, and only then are its files asked for', async
   await page.getByRole('link', { name: DEMO_TEXT.seeReveal }).click();
   const reveal = card(page, 'reveal');
   for (const words of [
-    'Year 1 was really 2015.',
     DEMO_TEXT.revealShape,
+    'The ups and downs you just lived through followed real market history from 2015 to 2024. The Year 4 dip was the late-2018 sell-off. The Year 6 drop was the 2020 pandemic crash. The Year 8 slide was 2022, when inflation and interest rates jumped.',
     DEMO_TEXT.revealPrices,
     DEMO_TEXT.replayTitle,
     DEMO_TEXT.replayStays,
@@ -136,6 +136,7 @@ test('the reveal: only at the end, and only then are its files asked for', async
     DEMO_TEXT.luckAsk,
   ])
     await expect(reveal).toContainText(words);
+  await expect(reveal).not.toContainText('Year 1 was really');
   await expect(page.locator('.top5 li')).toHaveCount(5);
   await expect(page.locator('.top5 li').nth(0)).toContainText('Pixel Falcon');
   await expect(page.locator('.top5 li').nth(1)).toContainText('Rocket Otter (you)');

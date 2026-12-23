@@ -5,9 +5,12 @@
       "moment": "The first deposit",
       "day": 1,
       "tip": "Money in a Canadian bank's savings account is protected up to $100,000 per category if the bank fails.",
-      "more": "The Canada Deposit Insurance Corporation (CDIC) covers savings, chequing and GICs at member banks, for free and automatically.",
+      "more": "The Canada Deposit Insurance Corporation (CDIC) protects savings, chequing and GICs at member banks up to $100,000 per category, interest included, for free and automatically. Categories such as a TFSA or a joint account are covered separately, so one person can be protected for more. It doesn't cover stocks, mutual funds, ETFs or crypto.",
       "sources": [
-        { "name": "CDIC", "url": "https://www.cdic.ca/your-coverage/how-deposit-insurance-works/" }
+        {
+          "name": "CDIC",
+          "url": "https://www.cdic.ca/your-coverage/how-deposit-insurance-works/"
+        }
       ]
     },
     {
@@ -15,8 +18,12 @@
       "moment": "The first fund purchase",
       "day": 8,
       "tip": "A fund holds small pieces of many companies, so one company's bad day matters less. That's called diversification.",
-      "more": "An index fund copies a whole market instead of picking companies.",
-      "sources": [{ "name": "General definition" }]
+      "more": "A fund pools many people's money to buy shares in many companies. In a fund of 100 equal-sized companies, one company falling 50% moves the fund only about 0.5%. An index fund simply copies a market list instead of picking companies, which usually keeps its fees low.",
+      "sources": [
+        {
+          "name": "General definition"
+        }
+      ]
     },
     {
       "id": "first_gic",
@@ -24,13 +31,15 @@
       "day": 22,
       "needs": "gic",
       "tip": "A GIC (Guaranteed Investment Certificate) is a loan to a bank for a set time, at a rate it promises in advance.",
-      "more": "Here, if you break a GIC early you get your money back but no interest.",
+      "more": "A GIC is a loan to a bank for a set time, and in return the bank guarantees your rate. Longer terms usually pay more. In this demo, breaking a GIC early gives your money back with no interest; real banks' rules vary, and some GICs can't be cashed early at all.",
       "sources": [
         {
           "name": "CDIC, Five things to know about GICs",
           "url": "https://www.cdic.ca/articles/five-things-to-know-about-gic/"
         },
-        { "name": "How this demo works" }
+        {
+          "name": "How this demo works"
+        }
       ]
     },
     {
@@ -38,15 +47,22 @@
       "moment": "The first interest paid",
       "day": 36,
       "tip": "Interest is what a bank pays you for keeping your money there. Here it's worked out every day and paid once a month.",
-      "more": "Each day earns a tiny fraction of a cent; a month of them adds up to real money.",
-      "sources": [{ "name": "How this demo works" }]
+      "more": "A bank pays interest because it lends your deposit to others at a higher rate. This demo works out interest every day (balance × rate ÷ 365, or 366 in a leap year) and pays it monthly, rounding up to the next cent in your favour. Example: $300 at 0.5% earns about 0.4¢ a day, or about 12¢ a month.",
+      "sources": [
+        {
+          "name": "General definition"
+        },
+        {
+          "name": "How this demo works"
+        }
+      ]
     },
     {
       "id": "fund_risk",
       "moment": "A few weeks after buying funds",
       "day": 50,
       "tip": "Funds can lose value, and deposit insurance doesn't cover them. That's the trade-off for a chance at faster growth.",
-      "more": "CDIC doesn't cover stocks, mutual funds or ETFs.",
+      "more": "Fund prices rise and fall, with no guarantee, and CDIC doesn't cover them. In this demo's Year 6 drop, funds fall 36% to 37% in a few weeks, while savings and GICs don't fall at all.",
       "sources": [
         {
           "name": "Financial Consumer Agency of Canada",
@@ -59,8 +75,12 @@
       "moment": "The first dividend",
       "day": 92,
       "tip": "A dividend is a share of a company's profits paid to its owners. Your fund passes them on to you.",
-      "more": "Here, dividends arrive four times a year: Months 1, 4, 7 and 10.",
-      "sources": [{ "name": "How this demo works" }]
+      "more": "Companies may share part of their profits as dividends. A fund collects them from all its companies and passes them on. In this demo they arrive in Months 1, 4, 7 and 10. Example: $500 in the Big Companies Fund at 1.8% a year earns about $9 a year, about $2.25 each time.",
+      "sources": [
+        {
+          "name": "How this demo works"
+        }
+      ]
     },
     {
       "id": "gic_renewed",
@@ -68,8 +88,12 @@
       "day": 372,
       "needs": "gic",
       "tip": "When you renew a GIC with its interest, you start earning interest on your interest. That's compound interest.",
-      "more": "$1,000 at 5% a year, renewed for 10 years, grows to about $1,629.",
-      "sources": [{ "name": "Worked out: $1,000 × 1.05¹⁰" }]
+      "more": "$1,000 at 5% for 10 years: simple interest on the $1,000 alone gives $1,500. Renewing with the interest each year gives about $1,629. The extra $129 is interest earned on interest.",
+      "sources": [
+        {
+          "name": "Worked out: $1,000 × 1.05¹⁰"
+        }
+      ]
     },
     {
       "id": "rule_of_72",
@@ -77,9 +101,12 @@
       "day": 736,
       "needs": "gic",
       "tip": "Divide 72 by the yearly interest rate to estimate how many years your money takes to double. At 6%, that's about 12 years.",
-      "more": "It's an estimate that works best below about 20%. It works for debt too: money owed doubles just as fast.",
+      "more": "Divide 72 by the yearly rate. At 3%, money doubles in about 24 years; at 6%, about 12; at 9%, about 8. It works for debt too: an unpaid credit card balance at 20% doubles in about 3.6 years.",
       "sources": [
-        { "name": "OSC, Get Smarter About Money", "url": "https://getsmarteraboutmoney.ca/?p=3482" }
+        {
+          "name": "OSC, Get Smarter About Money",
+          "url": "https://getsmarteraboutmoney.ca/?p=3482"
+        }
       ]
     },
     {
@@ -87,7 +114,12 @@
       "moment": "The Year 6 drop",
       "day": 1878,
       "tip": "Big drops have happened many times. The US and Canadian markets have recovered from every one so far, but never on a schedule and never with a guarantee.",
-      "sources": [{ "name": "General market history" }]
+      "sources": [
+        {
+          "name": "General market history"
+        }
+      ],
+      "more": "Some recoveries took months, others years. Japan's market once took about 34 years to regain its old high."
     },
     {
       "id": "selling",
@@ -95,7 +127,7 @@
       "day": 1907,
       "needs": "choice",
       "tip": "The market's biggest up days often come within days of its biggest down days, so selling after a drop can mean missing the bounce.",
-      "more": "Over more than three decades, the typical gap between one of the US market's 10 worst days and one of its 10 best was just seven days.",
+      "more": "Over more than three decades, the typical gap between one of the US market's 10 worst days and one of its 10 best was just seven days. Selling after a drop locks in the loss, and coming out ahead means being right twice: when to sell and when to buy back.",
       "sources": [
         {
           "name": "Morningstar Australia",
@@ -108,15 +140,20 @@
       "moment": "Interest rates start to climb",
       "day": 2619,
       "tip": "When inflation runs high, the Bank of Canada raises its key interest rate, and savings and GIC rates usually rise with it.",
-      "more": "Raising the rate slows spending and brings inflation down; cutting it does the opposite.",
-      "sources": [{ "name": "Bank of Canada", "url": "https://www.bankofcanada.ca/?p=248335" }]
+      "more": "When inflation runs high, the Bank of Canada raises its key interest rate to slow spending. Banks follow, so savings and GIC rates usually rise, and so do loan rates. In Year 8 of this demo, the savings rate rises from 0.25% to 3.5%.",
+      "sources": [
+        {
+          "name": "Bank of Canada",
+          "url": "https://www.bankofcanada.ca/?p=248335"
+        }
+      ]
     },
     {
       "id": "tfsa",
       "moment": "The end of the unit",
       "day": 3654,
       "tip": "At 18, or 19 in some provinces, Canadians can open a Tax-Free Savings Account (TFSA). Interest and investment growth inside it are generally tax-free.",
-      "more": "You need to live in Canada and have a Social Insurance Number.",
+      "more": "At 18 (19 in some provinces), Canadians with a Social Insurance Number can open a Tax-Free Savings Account. Interest, dividends and growth inside it are generally tax-free, even when you take the money out. It can hold savings, GICs and funds.",
       "sources": [
         {
           "name": "Canada Revenue Agency",
@@ -129,7 +166,7 @@
     "id": "inflation",
     "moment": "When a student turns on “Will my money buy as much next year?”",
     "tip": "Canada aims to keep inflation around 2% a year.",
-    "more": "If your savings earn less than inflation, your money buys a little less each year.",
+    "more": "At 2%, $100 of groceries costs about $122 after 10 years. If your savings grow more slowly than prices, your money buys less, even though the number goes up.",
     "sources": [
       {
         "name": "Bank of Canada",

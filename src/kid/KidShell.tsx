@@ -15,6 +15,7 @@ import {
 import { Icon, type IconName } from '../components/Icon';
 import { LAST } from '../demo/classData';
 import { DEMO_TEXT } from '../demo/demoText';
+import { nextMoment } from '../demo/lessonMap';
 import {
   fromOldLink,
   kidPath,
@@ -108,6 +109,8 @@ function Frame({ place }: { place: Place }) {
   const choosing = choice === null && day === SELL_DAY;
   if (asked && choosing) setAsked(false);
   const main = useRef<HTMLElement>(null);
+  /** Hold or sell was pressed here, rather than loaded from the address. */
+  const justChoseRef = useRef(false);
 
   if (!clock.shown || !view)
     return clock.failed ? (
@@ -139,7 +142,11 @@ function Frame({ place }: { place: Place }) {
           />
           <header className="kid__top">
             <span className="kid__hi">{DEMO_TEXT.yourMoney(plan.name)}</span>
-            <Link to={withSettings('/plans', settings)} className="kid__switch">
+            <Link
+              to={withSettings('/plans', settings)}
+              state={{ again: true }}
+              className="kid__switch"
+            >
               {DEMO_TEXT.changePlan}
             </Link>
             <Link to={view.to('').replace('/kid', '/teacher')} className="kid__switch">
@@ -154,7 +161,19 @@ function Frame({ place }: { place: Place }) {
             day={clock.shown.day}
             choice={choice}
             quiz={quiz}
-            choose={clock.choose}
+            choose={(c) => {
+              justChoseRef.current = true;
+              clock.choose(c);
+            }}
+            justChoseRef={justChoseRef}
+            buyBack={clock.shown.buyBack}
+            onward={() => {
+              // Always the moment after the choice, so a double tap doesn't skip one.
+              const next = nextMoment(clock.shown!.moments, SELL_DAY)!.day;
+              clock.go((from) => Math.max(from, next));
+              window.scrollTo({ top: 0 });
+              main.current?.focus({ preventScroll: true });
+            }}
           />
           {tip && tipFits && !closed.includes(tip.id) && (
             <TipCard

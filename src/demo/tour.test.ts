@@ -31,8 +31,8 @@ ${ENDING.tries.map((t) => `- ${t.words}`).join('\n')}
 }
 
 describe('the walkthrough', () => {
-  it('has 10 steps in order, each at a real part of a real day', () => {
-    expect([...new Set(STEPS.map((s) => s.n))]).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+  it('has 11 steps in order, each at a real part of a real day', () => {
+    expect([...new Set(STEPS.map((s) => s.n))]).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]);
     for (const s of STEPS) {
       expect(TOUR).toHaveProperty(s.anchor);
       const day = dayFromAddress(s.at.split('?')[1] ?? '');

@@ -126,7 +126,7 @@ test('a refresh stays on the step; Back, the browser’s Back, and skipping', as
 });
 
 test('turning a phone sideways and back keeps the part in view', async ({ page }) => {
-  for (const id of ['5', '7b', '10']) {
+  for (const id of ['5', '7b', '10', '11']) {
     const { anchor } = STEPS.find((s) => s.id === id)!;
     await page.setViewportSize({ width: 412, height: 915 });
     await page.goto(`.${tourAt(id)}`);
@@ -139,7 +139,7 @@ test('turning a phone sideways and back keeps the part in view', async ({ page }
 });
 
 test('on the last step, Tab goes on to the cards, and Esc still closes it', async ({ page }) => {
-  await page.goto(`.${tourAt('10')}`);
+  await page.goto(`.${tourAt('11')}`);
   await expect(page.locator('#h-tour')).toBeFocused();
   let on = '';
   for (let i = 0; i < 12 && !on.includes('soon__go'); i++) {
@@ -194,7 +194,7 @@ test('tips: one at a time, at the right moments, and not too often', async ({ pa
   await page.goto('./kid?plan=balanced&day=1');
   await expect(tip(page)).toContainText('protected up to $100,000');
   await page.getByRole('button', { name: DEMO_TEXT.tipMore }).click();
-  await expect(tip(page)).toContainText('CDIC) covers savings');
+  await expect(tip(page)).toContainText('CDIC) protects savings');
   await page.getByRole('button', { name: DEMO_TEXT.tipClose }).click();
   await expect(tip(page)).toHaveCount(0);
   await expect(page.locator('.kid__main')).toBeFocused();

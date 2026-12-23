@@ -4,6 +4,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Icon } from '../components/Icon';
+import { SmallLogo } from '../components/Logo';
 import { DEMO_TEXT } from './demoText';
 import { FeedbackLink } from './FeedbackLink';
 import { tourAt } from './tour';
@@ -15,8 +16,9 @@ export function DemoBanner() {
       <Link
         to="/"
         className="demo-banner"
-        aria-label={`${DEMO_TEXT.banner}. ${DEMO_TEXT.bannerHint}`}
+        aria-label={`${DEMO_TEXT.name}. ${DEMO_TEXT.banner}. ${DEMO_TEXT.bannerHint}`}
       >
+        <SmallLogo />
         <span className="demo-banner__long">{DEMO_TEXT.banner}</span>
         <span className="demo-banner__short">{DEMO_TEXT.bannerShort}</span>
       </Link>

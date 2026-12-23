@@ -6,8 +6,8 @@
   color: var(--bb-ink);
 }
 
-/* The plan's name and "Change plan" stay on top. With room to spare the class clock does too;
-   on a phone it would cover too much, so it scrolls away with the demo banner. */
+/* The plan's name and "Start over…" stay on top. With room to spare the class clock does too.
+   On a phone they'd cover too much, so all of it scrolls away with the demo banner. */
 .kid__head {
   display: contents;
 }
@@ -42,7 +42,7 @@ button.kid__switch {
 }
 .kid__hi {
   flex: 1;
-  min-width: min-content; /* a word never splits: "Change plan" goes below instead */
+  min-width: min-content; /* a word never splits: the links go below instead */
   font-family: var(--bb-font-heading);
   font-weight: 700;
   font-size: 1.35rem;
@@ -108,15 +108,18 @@ button.kid__switch {
 /* A phone: smaller, so the page itself starts sooner. */
 @media (max-width: 599px) {
   .kid__top {
+    position: static; /* it scrolls away too */
     gap: 0 0.25rem;
-    padding: 0.1rem 0.25rem 0.1rem 1rem;
+    padding: 0.1rem 0.25rem 0.1rem 0.65rem;
   }
   .kid__hi {
     flex: 1 1 auto;
+    padding-left: 0.35rem;
     font-size: 1.1rem;
   }
   .kid__switch {
-    padding: 0 0.6rem;
+    padding: 0 0.35rem;
+    font-size: 0.95rem;
   }
   .kid__main {
     padding-top: 0.75rem;
